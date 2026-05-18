@@ -113,7 +113,10 @@ export default function Home() {
               <div className="screen-glare" />
               <div className="screen-status-text">
                 * SYSTEM SUSPENDED *<br />
-                [ NO SIGNAL ]
+                [ NO SIGNAL ]<br />
+                <span className="power-hint-text" style={{ fontSize: '7.5px', color: '#ffbb33', textShadow: '0 0 8px rgba(255, 187, 51, 0.8)', display: 'block', marginTop: '6px' }}>
+                  ▶ CLICK RED POWER BUTTON TO START ◀
+                </span>
               </div>
             </div>
 
