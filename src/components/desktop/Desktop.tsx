@@ -212,6 +212,14 @@ export default function Desktop() {
       openWindow('settings');
       // Dispatch custom event as backup for when SettingsApp is already mounted
       window.dispatchEvent(new CustomEvent('open-settings-section', { detail: { section: 'wallpaper' } }));
+    } else if (action === 'get-info-desktop') {
+      openWindow('settings');
+      window.dispatchEvent(new CustomEvent('flash-dynamic-island', { detail: 'System Info: Opened ⚙️' }));
+      playSystemSound('click');
+    } else if (action.startsWith('get-info:')) {
+      openWindow('finder');
+      window.dispatchEvent(new CustomEvent('flash-dynamic-island', { detail: 'Folder Info: Opened 📂' }));
+      playSystemSound('click');
     }
   };
 

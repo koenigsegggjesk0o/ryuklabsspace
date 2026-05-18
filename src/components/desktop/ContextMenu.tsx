@@ -36,14 +36,26 @@ export default function ContextMenu({ onAction }: ContextMenuProps) {
             if (targetIconId) onAction(`delete-folder:${targetIconId}`);
           }
         },
-        { label: 'Get Info', icon: '/icons/finder.png', shortcut: '⌘I' }
+        { 
+          label: 'Get Info', 
+          icon: '/icons/finder.png', 
+          shortcut: '⌘I',
+          action: () => {
+            if (targetIconId) onAction(`get-info:${targetIconId}`);
+          }
+        }
       ];
     }
 
     return [
       { label: 'New Folder', icon: '/icons/folder.png', action: () => onAction('new-folder') },
       { label: 'New Sticky Note', icon: '/icons/catatan-keep.png', action: () => onAction('new-sticky') },
-      { label: 'Get Info', icon: '/icons/finder.png', shortcut: '⌘I' },
+      { 
+        label: 'Get Info', 
+        icon: '/icons/finder.png', 
+        shortcut: '⌘I',
+        action: () => onAction('get-info-desktop')
+      },
       { label: '', divider: true },
       { label: 'Change Wallpaper...', icon: '/icons/galery.png', action: () => onAction('change-wallpaper') },
       { label: 'Edit Widgets...', icon: '/icons/setting.png', disabled: true },
