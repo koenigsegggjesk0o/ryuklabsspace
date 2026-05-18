@@ -1,0 +1,67 @@
+import { Project } from '@/types';
+
+export const projects: Project[] = [
+  {
+    id: 'ecommerce-react',
+    title: 'E-Commerce Platform',
+    subtitle: 'Next.js, Tailwind',
+    category: 'Web Apps',
+    thumbnail: '/projects/ecommerce.svg',
+    tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Stripe', 'Prisma'],
+    description: 'A full-featured e-commerce platform with product management, cart system, checkout flow, and payment integration.',
+    link: 'https://example.com',
+    github: 'https://github.com/koenigsegggjesk0o',
+  },
+  {
+    id: 'ai-dashboard',
+    title: 'AI Analytics Dashboard',
+    subtitle: 'Python, React',
+    category: 'Web Apps',
+    thumbnail: '/projects/dashboard.svg',
+    tags: ['React', 'Python', 'FastAPI', 'TensorFlow', 'D3.js'],
+    description: 'Real-time AI analytics dashboard with data visualization, model monitoring, and performance metrics.',
+    link: 'https://example.com',
+    github: 'https://github.com/koenigsegggjesk0o',
+  },
+  {
+    id: 'creative-agency',
+    title: 'Creative Agency',
+    subtitle: 'Vue, GSAP',
+    category: 'Web Apps',
+    thumbnail: '/projects/agency.svg',
+    tags: ['Vue.js', 'GSAP', 'Three.js', 'Nuxt'],
+    description: 'Award-winning creative agency website with immersive 3D animations and smooth scroll experiences.',
+    link: 'https://example.com',
+  },
+  {
+    id: 'mobile-fitness',
+    title: 'Fitness Tracker',
+    subtitle: 'React Native',
+    category: 'Mobile',
+    thumbnail: '/projects/fitness.svg',
+    tags: ['React Native', 'Expo', 'Firebase', 'HealthKit'],
+    description: 'Cross-platform fitness tracking app with workout plans, progress monitoring, and social features.',
+    github: 'https://github.com/koenigsegggjesk0o',
+  },
+  {
+    id: 'design-system',
+    title: 'Design System',
+    subtitle: 'Figma, Storybook',
+    category: 'Design',
+    thumbnail: '/projects/design.svg',
+    tags: ['Figma', 'Storybook', 'React', 'CSS Variables'],
+    description: 'Comprehensive design system with 50+ components, design tokens, and automated documentation.',
+    link: 'https://example.com',
+  },
+  {
+    id: 'weather-app',
+    title: 'Weather App',
+    subtitle: 'Swift, SwiftUI',
+    category: 'Mobile',
+    thumbnail: '/projects/weather.svg',
+    tags: ['Swift', 'SwiftUI', 'WeatherKit', 'CoreLocation'],
+    description: 'Beautiful weather application with animated backgrounds, hourly forecasts, and weather alerts.',
+  },
+];
+
+export const projectCategories = ['All', 'Web Apps', 'Mobile', 'Design'];

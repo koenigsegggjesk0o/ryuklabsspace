@@ -1,0 +1,240 @@
+/* ============================================
+   Notes App — macOS Notes
+   ============================================ */
+
+.notes-app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--window-bg-solid);
+}
+
+.notes-app.sidebar-open .notes-sidebar {
+  border-right: 0.5px solid var(--border-color);
+}
+
+/* Toolbar */
+.notes-toolbar {
+  height: 52px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 0.5px solid var(--border-color);
+  background: var(--window-titlebar-bg);
+  -webkit-app-region: drag;
+}
+
+.notes-toolbar-left,
+.notes-toolbar-center,
+.notes-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  -webkit-app-region: no-drag;
+}
+
+.notes-toolbar-center {
+  gap: 16px;
+}
+
+.notes-toolbar-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border-color);
+  margin: 0 -4px;
+}
+
+.notes-tool-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s;
+  padding: 4px;
+}
+
+.notes-tool-btn:hover {
+  color: var(--text-primary);
+}
+
+.notes-tool-btn.disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.notes-content-area {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.notes-sidebar {
+  width: 240px;
+  min-width: 0;
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 0.5px solid var(--border-color);
+  transition: background 0.4s ease;
+}
+
+/* Editor */
+.notes-editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--window-bg-solid);
+  overflow: hidden;
+}
+
+.notes-editor-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 30px 60px;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.notes-date-stamp {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  margin-bottom: 24px;
+}
+
+.notes-title-input {
+  text-align: center;
+  font-family: var(--font-system);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  outline: none;
+  margin-bottom: 24px;
+}
+
+/* Note List */
+.notes-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.notes-section-label {
+  display: block;
+  padding: 8px 14px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.notes-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  width: 100%;
+  border: none;
+  background: none;
+  cursor: default;
+  text-align: left;
+  transition: background 0.12s ease;
+  border-bottom: 0.5px solid var(--border-color);
+}
+
+.notes-list-item:hover {
+  background: var(--sidebar-item-hover);
+}
+
+.notes-list-item.active {
+  background: var(--accent);
+}
+
+.notes-list-item.active .notes-item-title,
+.notes-list-item.active .notes-item-preview,
+.notes-list-item.active .notes-item-date {
+  color: white;
+}
+
+.notes-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notes-item-preview {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  gap: 6px;
+}
+
+.notes-item-date {
+  color: var(--text-tertiary);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.notes-sidebar-footer {
+  padding: 8px 14px;
+  border-top: 0.5px solid var(--border-color);
+  text-align: center;
+}
+
+.notes-count {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.notes-title-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.notes-body-input {
+  flex: 1;
+  font-family: var(--font-system);
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+}
+
+.notes-body-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.notes-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+  font-size: 14px;
+}

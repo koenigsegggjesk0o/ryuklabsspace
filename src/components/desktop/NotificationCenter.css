@@ -1,0 +1,425 @@
+/* =========================================================
+   Notification Center — macOS Sequoia Premium System Styles
+   ========================================================= */
+
+.notification-center {
+  position: fixed;
+  top: 38px; /* Below MenuBar */
+  right: 12px;
+  bottom: 86px; /* Above Dock */
+  width: 320px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  box-shadow: 
+    0 30px 60px rgba(0, 0, 0, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 1px 0 1px rgba(255, 255, 255, 0.5);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  gap: 16px;
+  user-select: none;
+  scrollbar-width: none; /* Hide default scrollbars */
+}
+
+.notification-center::-webkit-scrollbar {
+  display: none;
+}
+
+[data-theme='dark'] .notification-center {
+  background: rgba(30, 30, 35, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 30px 60px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+    inset 1px 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Date Header */
+.nc-date-header {
+  padding-bottom: 2px;
+}
+
+.nc-date-text {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #1d1d1f;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+[data-theme='dark'] .nc-date-text {
+  color: #ffffff;
+}
+
+/* Real Frosted Glass Widget Tile */
+.nc-widget-card {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-theme='dark'] .nc-widget-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.nc-widget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nc-widget-meta-header {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.nc-widget-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+[data-theme='dark'] .nc-widget-title {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.nc-widget-subtitle {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1d1d1f;
+  line-height: 1.2;
+}
+
+[data-theme='dark'] .nc-widget-subtitle {
+  color: #ffffff;
+}
+
+/* Authentic macOS Calendar Widget */
+.calendar-widget-authentic {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  min-height: 155px;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='dark'] .calendar-widget-authentic {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.calendar-widget-day-name {
+  color: #ff3b30;
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+
+.calendar-widget-date {
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--text-primary);
+  margin-top: -6px;
+  margin-bottom: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+}
+
+.calendar-widget-events {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.calendar-widget-event-line {
+  width: 3px;
+  height: 14px;
+  background-color: #ff3b30;
+  border-radius: 2px;
+}
+
+.calendar-widget-event-text {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+
+/* Reminders Widget Inside */
+.nc-reminders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.nc-reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nc-reminder-checkbox {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #ff9500; /* Reminders Orange */
+  background: transparent;
+  cursor: pointer;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.nc-reminder-checkbox.checked {
+  background: #ff9500;
+  border: none;
+}
+
+.nc-reminder-checkbox.checked::after {
+  content: '';
+  width: 3.5px;
+  height: 6px;
+  border: solid white;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) translate(-0.5px, -0.5px);
+  display: block;
+}
+
+.nc-reminder-text {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #1d1d1f;
+}
+
+[data-theme='dark'] .nc-reminder-text {
+  color: #ffffff;
+}
+
+.nc-reminder-text.checked {
+  text-decoration: line-through;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='dark'] .nc-reminder-text.checked {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Section Headers */
+.nc-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin-top: 4px;
+  text-align: left;
+}
+
+[data-theme='dark'] .nc-section-header {
+  color: #ffffff;
+}
+
+.nc-clear-btn {
+  background: transparent;
+  border: none;
+  color: #007aff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background-color 0.15s;
+}
+
+.nc-clear-btn:hover {
+  background: rgba(0, 122, 255, 0.1);
+}
+
+/* Notifications Container */
+.nc-notifications-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 0;
+  color: rgba(0, 0, 0, 0.3);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 12px;
+}
+
+[data-theme='dark'] .nc-empty {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* Custom Notification Crisp PNG Icons */
+.nc-notif-app-icon-img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* Real Frosted Glass Notification Card */
+.nc-notification-card {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 16px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  position: relative;
+  transition: background-color 0.2s;
+}
+
+[data-theme='dark'] .nc-notification-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.nc-notification-card:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+[data-theme='dark'] .nc-notification-card:hover {
+  background: rgba(40, 40, 40, 0.55);
+}
+
+.nc-notification-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nc-notification-app-name {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='dark'] .nc-notification-app-name {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.nc-notification-time {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.4);
+  margin-left: auto;
+  padding-right: 18px; /* space for close button */
+}
+
+[data-theme='dark'] .nc-notification-time {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.nc-notification-close-btn {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: rgba(0, 0, 0, 0.05);
+  border: none;
+  color: rgba(0, 0, 0, 0.4);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s, background-color 0.15s, color 0.15s;
+}
+
+[data-theme='dark'] .nc-notification-close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.nc-notification-card:hover .nc-notification-close-btn {
+  opacity: 1;
+}
+
+.nc-notification-close-btn:hover {
+  background: rgba(255, 59, 48, 0.2) !important;
+  color: #ff3b30 !important;
+}
+
+.nc-notification-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin-top: 1px;
+}
+
+[data-theme='dark'] .nc-notification-title {
+  color: #ffffff;
+}
+
+.nc-notification-body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-size: 11.5px;
+  color: rgba(0, 0, 0, 0.6);
+  line-height: 1.35;
+}
+
+[data-theme='dark'] .nc-notification-body {
+  color: rgba(255, 255, 255, 0.65);
+}

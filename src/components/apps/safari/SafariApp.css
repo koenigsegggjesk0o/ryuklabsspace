@@ -1,0 +1,280 @@
+/* ============================================
+   Safari App
+   ============================================ */
+
+.safari {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Toolbar */
+.safari-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 0.5px solid var(--border-color);
+  background: var(--window-titlebar-bg);
+  flex-shrink: 0;
+}
+
+.safari-nav-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.safari-nav-btn {
+  width: 28px;
+  height: 24px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--text-secondary);
+  cursor: default;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s ease;
+}
+
+.safari-nav-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.safari-nav-btn:disabled {
+  opacity: 0.3;
+}
+
+/* URL Bar */
+.safari-url-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.safari-url-bar.focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.safari-url-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.safari-url-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  font-family: var(--font-system);
+  font-size: 13px;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.safari-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.safari-action-btn {
+  width: 28px;
+  height: 24px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: default;
+  border-radius: 4px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.1s ease;
+}
+
+.safari-action-btn:hover {
+  background: var(--bg-hover);
+}
+
+/* Content */
+.safari-content {
+  flex: 1;
+  overflow-y: auto;
+  background: #ffffff;
+}
+
+[data-theme='dark'] .safari-content {
+  background: #1c1c1e;
+}
+
+.safari-start-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.safari-greeting {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.safari-subtext {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 40px;
+}
+
+.safari-loading-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 10;
+}
+
+.safari-progress {
+  height: 100%;
+  background: var(--accent);
+  box-shadow: 0 0 4px var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+
+.safari-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #ffffff; /* standard browser backdrop */
+}
+
+[data-theme='dark'] .safari-iframe {
+  background: #1e1e1e;
+}
+
+/* --- Bookmarks Grid --- */
+.safari-bookmarks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 36px;
+}
+
+.safari-bookmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 12px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.safari-bookmark:hover {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color-strong);
+}
+
+.safari-bookmark-icon-svg {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.safari-bookmark-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.safari-bookmark-desc {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  text-align: center;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Favorites (Frequently Visited) */
+.safari-favorites {
+  border-top: 1px solid var(--border-color);
+  padding-top: 20px;
+}
+
+.safari-favorites-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.safari-favorites-row {
+  display: flex;
+  gap: 12px;
+}
+
+.safari-favorite-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 12px;
+  transition: background 0.15s ease;
+}
+
+.safari-favorite-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.safari-favorite-icon-svg {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.safari-favorite-icon-svg svg {
+  width: 12px;
+  height: 12px;
+}
+
+.safari-favorite-label {
+  font-weight: 500;
+}

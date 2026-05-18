@@ -1,0 +1,379 @@
+/* ============================================
+   Tamagotchi Widget — Y2K Kawaii Keychain Device
+   Inspired by real physical Tamagotchi hardware
+   ============================================ */
+
+/* ── Toggle Button (Desktop Corner) ── */
+.tamagotchi-toggle {
+  position: fixed;
+  bottom: 90px;
+  left: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0f0ff, #a8d8ff, #6cb8e6);
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 4px 14px rgba(108, 184, 230, 0.6),
+    0 0 20px rgba(108, 184, 230, 0.25),
+    inset 0 2px 4px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 4px rgba(100, 160, 220, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 9999;
+  user-select: none;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.tamagotchi-toggle:hover {
+  box-shadow:
+    0 4px 20px rgba(108, 184, 230, 0.8),
+    0 0 30px rgba(108, 184, 230, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(100, 160, 220, 0.4);
+}
+
+.tamagotchi-toggle-face {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+.tamagotchi-notify-dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #ff6b6b, #e53e3e);
+  border: 2px solid #fff;
+  box-shadow: 0 0 8px rgba(229, 62, 62, 0.6);
+  animation: notifyPulse 1.2s infinite ease-in-out;
+}
+
+@keyframes notifyPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+/* ── Device Panel Container ── */
+.tamagotchi-device {
+  position: fixed;
+  bottom: 150px;
+  left: 16px;
+  z-index: 10000;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.35));
+}
+
+/* ── Egg-shaped Shell ── */
+.tamagotchi-shell {
+  position: relative;
+  width: 210px;
+  background: radial-gradient(ellipse at 30% 20%, #f0f4ff 0%, #dce8f8 30%, #c0d4f0 60%, #a8c0e0 100%);
+  border: 3px solid #fff;
+  border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+  padding: 20px 16px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  box-shadow:
+    0 0 0 2px rgba(160, 190, 230, 0.5),
+    inset 0 4px 12px rgba(255, 255, 255, 0.7),
+    inset 0 -6px 16px rgba(140, 170, 210, 0.3),
+    0 8px 24px rgba(100, 140, 200, 0.25);
+}
+
+/* ── Decorative beaded chain ── */
+.tamagotchi-chain {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  z-index: 2;
+}
+
+.chain-bead {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #d0d8e8, #a0b0cc);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.15),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.chain-bead.gem {
+  background: radial-gradient(circle at 30% 30%, #b8e0ff, #60b0f0, #3090e0);
+  border-color: rgba(96, 176, 240, 0.6);
+  box-shadow:
+    0 0 6px rgba(96, 176, 240, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.2),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.chain-ring {
+  width: 16px;
+  height: 12px;
+  border: 2.5px solid #c0c8d8;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Decorative corner gems ── */
+.shell-gem {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #80d0ff, #40a0e0);
+  box-shadow:
+    0 0 8px rgba(64, 160, 224, 0.6),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.shell-gem.top-left { top: 28px; left: 14px; }
+.shell-gem.top-right { top: 28px; right: 14px; }
+.shell-gem.mid-left { top: 50%; left: 6px; width: 6px; height: 6px; }
+.shell-gem.mid-right { top: 50%; right: 6px; width: 6px; height: 6px; }
+
+/* ── LCD Screen ── */
+.tamagotchi-screen {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  background: linear-gradient(180deg, #1a3a5c 0%, #0d2240 100%);
+  border-radius: 12px;
+  border: 3px solid #2a4a6a;
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.5),
+    inset 0 0 20px rgba(30, 100, 180, 0.15),
+    0 1px 2px rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+/* LCD glow effect */
+.tamagotchi-screen::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at center, rgba(40, 140, 220, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tamagotchi-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.08) 0px,
+    rgba(0, 0, 0, 0.08) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Pet Sprite ── */
+.tamagotchi-sprite {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: petBounce 2.5s infinite ease-in-out;
+  z-index: 2;
+}
+
+@keyframes petBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.tamagotchi-ascii {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  line-height: 1.3;
+  color: #60d0ff;
+  text-shadow: 0 0 6px rgba(96, 208, 255, 0.7), 0 0 12px rgba(96, 208, 255, 0.3);
+  margin: 0;
+  white-space: pre;
+  user-select: none;
+}
+
+/* ── Stat Bars ── */
+.tamagotchi-stats {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 6;
+}
+
+.stat-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 8px;
+  line-height: 1;
+  width: 14px;
+  text-align: center;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.3));
+}
+
+.stat-bar-track {
+  flex: 1;
+  height: 5px;
+  background-color: rgba(20, 60, 100, 0.6);
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid rgba(60, 120, 180, 0.3);
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  box-shadow: 0 0 6px currentColor;
+  opacity: 0.9;
+}
+
+/* ── Nameplate ── */
+.tamagotchi-nameplate {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: #7090b0;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  padding: 0;
+  margin-top: -2px;
+}
+
+/* ── Action Buttons (3 round physical buttons) ── */
+.tamagotchi-buttons {
+  display: flex;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.tama-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  box-shadow:
+    0 3px 0px rgba(0, 0, 0, 0.15),
+    0 4px 10px rgba(0, 0, 0, 0.15),
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.1);
+  outline: none;
+}
+
+.tama-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0px rgba(0, 0, 0, 0.15),
+    0 1px 4px rgba(0, 0, 0, 0.2),
+    inset 0 2px 3px rgba(255, 255, 255, 0.4);
+}
+
+.tama-btn-feed {
+  background: radial-gradient(circle at 35% 35%, #ffa0a0, #ff6b6b, #e04040);
+}
+.tama-btn-feed:hover {
+  background: radial-gradient(circle at 35% 35%, #ffb0b0, #ff8080, #e85050);
+  box-shadow: 0 3px 0px rgba(0,0,0,0.15), 0 0 12px rgba(255, 107, 107, 0.4), inset 0 2px 3px rgba(255,255,255,0.5);
+}
+
+.tama-btn-play {
+  background: radial-gradient(circle at 35% 35%, #ffe080, #ffd93d, #e0b020);
+}
+.tama-btn-play:hover {
+  background: radial-gradient(circle at 35% 35%, #ffe890, #ffe050, #e8c030);
+  box-shadow: 0 3px 0px rgba(0,0,0,0.15), 0 0 12px rgba(255, 217, 61, 0.4), inset 0 2px 3px rgba(255,255,255,0.5);
+}
+
+.tama-btn-sleep {
+  background: radial-gradient(circle at 35% 35%, #a0d0ff, #74b9ff, #4090e0);
+}
+.tama-btn-sleep:hover {
+  background: radial-gradient(circle at 35% 35%, #b0e0ff, #88c8ff, #50a0f0);
+  box-shadow: 0 3px 0px rgba(0,0,0,0.15), 0 0 12px rgba(116, 185, 255, 0.4), inset 0 2px 3px rgba(255,255,255,0.5);
+}
+
+/* ── Floating Particles ── */
+.tamagotchi-particle {
+  position: absolute;
+  font-size: 14px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Action Bubble ── */
+.tamagotchi-bubble {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(10, 30, 50, 0.75);
+  border: 1px solid rgba(96, 208, 255, 0.5);
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: #60d0ff;
+  text-shadow: 0 0 4px rgba(96, 208, 255, 0.6);
+  z-index: 8;
+}
+
+/* ── Close Button ── */
+.tamagotchi-close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #ff8080, #e04040);
+  border: 2px solid #fff;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.1s ease;
+  outline: none;
+}
+
+.tamagotchi-close:hover {
+  transform: scale(1.15);
+}

@@ -1,0 +1,135 @@
+/* ---------------- BOOT SCREEN OVERLAY ---------------- */
+.boot-overlay {
+  position: fixed; /* Fixed agar selalu menutupi seluruh layar meski di-scroll */
+  top: 0; left: 0; right: 0; bottom: 0;
+  /* Bumbu Rahasia 1: Radial Gradient (Terang di tengah, menggelap di sudut) untuk efek fokus/vignette */
+  background: radial-gradient(circle, #6FB0FF 0%, #467AD2 100%);
+  z-index: 99999; /* Z-index tertinggi agar menutupi UI utama Ryuk OS dan Menubar (10001) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: pixelWipe 0.6s cubic-bezier(0.16, 1, 0.3, 1) 4.2s forwards;
+  will-change: transform; /* Magic: Promotes layer to GPU compositor in advance for buttery-smooth start! */
+  font-family: 'Press Start 2P', monospace; /* Pastikan font retro dipanggil */
+}
+
+/* Bumbu Rahasia 4: Garis Halus Layar TV Tabung (CRT Scanlines) */
+.boot-overlay::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.05) 50%);
+  z-index: 102; /* Di bawah teks agar teks tetap tajam terbaca */
+  background-size: 100% 4px; /* Kerapatan garisnya */
+  pointer-events: none;
+}
+
+/* Tulisan hello. */
+.hello-container {
+  display: flex;
+  gap: 5px;
+  font-size: 4.5rem;
+  z-index: 105;
+  margin-bottom: 50px; /* Didekatkan sedikit agar proporsional dengan teks loading */
+}
+
+.hello-letter {
+  text-shadow: 6px 6px 0px #000;
+  opacity: 0;
+  animation: marioBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.hello-letter:nth-child(1) { color: #E52521; animation-delay: 0.2s; } 
+.hello-letter:nth-child(2) { color: #FBD000; animation-delay: 0.3s; } 
+.hello-letter:nth-child(3) { color: #43B047; animation-delay: 0.4s; } 
+.hello-letter:nth-child(4) { color: #004E98; animation-delay: 0.5s; } 
+.hello-letter:nth-child(5) { color: #E52521; animation-delay: 0.6s; } 
+.hello-letter:nth-child(6) { color: #ffffff; animation-delay: 0.7s; text-shadow: 4px 4px 0px #000; } 
+
+/* Bumbu Rahasia 2: Teks LOADING dengan titik berjalan */
+.loading-text {
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 4px;
+  margin-bottom: 15px;
+  text-shadow: 2px 2px 0px #000;
+  opacity: 0;
+  animation: showBar 0.1s forwards 1.2s;
+}
+
+/* Animasi titik berjalan ( . -> .. -> ... ) */
+.dots::after {
+  content: '';
+  animation: animateDots 1.5s infinite steps(4, end);
+}
+
+/* Kotak Loading Bar Retro (10 blok) */
+.loading-box {
+  width: 250px; 
+  height: 25px;
+  background-color: #1a1a1a; /* Hitam pekat agar kontras */
+  padding: 4px; 
+  border: 4px solid #fff;
+  border-radius: 6px; /* Dibuat sedikit melengkung agar lebih modern */
+  z-index: 105;
+  /* Bumbu Rahasia 3: Subtle Glow pada kotaknya */
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  animation: showBar 0.1s forwards 1.2s;
+  box-sizing: content-box; /* KUNCI ANTI BOCOR: Mencegah Tailwind CSS merusak kalkulasi padding/border */
+}
+
+/* Isi Loading Bar Balok Emas (Premium 3D Ingots) */
+.loading-fill {
+  height: 100%;
+  border-radius: 2px;
+  /* Magic: Gradasi vertikal (cahaya emas) ditimpa dengan garis vertikal (pemisah kotak) */
+  background: 
+    repeating-linear-gradient(90deg, transparent 0px, transparent 21px, #1a1a1a 21px, #1a1a1a 25px),
+    linear-gradient(180deg, #FFF77A 0%, #FFD500 40%, #E59400 100%);
+  width: 0%;
+  /* Efek glow memancar seperti energi sungguhan */
+  box-shadow: 0 0 20px rgba(255, 213, 0, 0.7);
+  animation: fillNESBar 2.5s steps(10, end) 1.5s forwards;
+}
+
+/* Cap Copyright OS Jadul */
+.copyright-text {
+  position: absolute;
+  bottom: 30px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-shadow: 1px 1px 0px rgba(0,0,0,0.5);
+  opacity: 0;
+  animation: showBar 0.5s forwards 1.8s;
+  z-index: 105;
+}
+
+/* KEYFRAMES */
+@keyframes animateDots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
+
+@keyframes marioBounce {
+  0% { opacity: 0; transform: translateY(60px) scale(0.8); }
+  50% { opacity: 1; transform: translateY(-25px) scale(1.1); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes showBar { to { opacity: 1; } }
+
+@keyframes fillNESBar {
+  0% { width: 0%; }
+  100% { width: 250px; } 
+}
+
+@keyframes pixelWipe {
+  0% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(0, -100%, 0); opacity: 1; visibility: hidden; }
+}

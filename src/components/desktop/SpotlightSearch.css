@@ -1,0 +1,180 @@
+.spotlight-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 9999;
+}
+
+.spotlight-container {
+  position: fixed;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  max-width: 90vw;
+  background: rgba(30, 30, 30, 0.65);
+  backdrop-filter: blur(25px) saturate(200%);
+  -webkit-backdrop-filter: blur(25px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  z-index: 10000;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.spotlight-search-bar {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.spotlight-icon {
+  color: rgba(255, 255, 255, 0.5);
+  margin-right: 16px;
+}
+
+.spotlight-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 24px;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-weight: 300;
+  color: white;
+}
+
+.spotlight-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.spotlight-send-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+.spotlight-send-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.spotlight-send-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.spotlight-body {
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.spotlight-matched-app {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  color: white;
+}
+.spotlight-matched-app:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.spotlight-app-icon {
+  margin-right: 12px;
+  font-size: 18px;
+}
+.spotlight-enter-hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.spotlight-chat-history {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spotlight-chat-bubble {
+  display: flex;
+  max-width: 85%;
+}
+
+.spotlight-chat-bubble.user {
+  align-self: flex-end;
+}
+
+.spotlight-chat-bubble.ai {
+  align-self: flex-start;
+  gap: 12px;
+}
+
+.spotlight-chat-ai-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.spotlight-chat-text {
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+  white-space: pre-wrap;
+  display: inline-block;
+}
+
+.spotlight-chat-bubble.user .spotlight-chat-text {
+  background: rgba(0, 122, 255, 0.85);
+  border-radius: 16px 16px 4px 16px;
+  color: white;
+}
+
+.spotlight-chat-bubble.ai .spotlight-chat-text {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px 16px 16px 4px;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.spotlight-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  animation: spotlight-spin 1s linear infinite;
+}
+
+@keyframes spotlight-spin {
+  to { transform: rotate(360deg); }
+}

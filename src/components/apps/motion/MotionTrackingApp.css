@@ -1,0 +1,218 @@
+.zen-workspace {
+  background: #ffffff;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+}
+
+.full-screen-canvas-area {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+}
+
+.zen-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  background: #ffffff;
+}
+
+/* Floating Toggle FAB - TOP RIGHT */
+.toolbar-toggle-fab {
+  position: absolute;
+  top: 25px;
+  right: 25px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(0, 122, 255, 0.8);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1100;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.toolbar-toggle-fab:hover {
+  transform: scale(1.1) rotate(90deg);
+}
+
+/* Base Toolbar Styling - Premium SEQUOIA GLASS */
+.markup-toolbar-pill.zen-style {
+  position: absolute;
+  background: rgba(25, 25, 25, 0.72);
+  backdrop-filter: blur(50px) saturate(210%);
+  -webkit-backdrop-filter: blur(50px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 20px 50px rgba(0,0,0,0.4),
+    0 0 0 1px rgba(255,255,255,0.05) inset;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  will-change: transform, filter, opacity; /* PERFORMANCE */
+}
+
+/* Orientation: HORIZONTAL (Default Bottom) */
+.markup-toolbar-pill.zen-style.horizontal {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%); /* Robust Centering */
+  height: 64px;
+  flex-direction: row;
+  padding: 0 24px;
+  gap: 16px;
+  border-radius: 999px;
+  max-width: 92%;
+}
+
+/* Orientation: VERTICAL (Floating Pro Sidebar) */
+.markup-toolbar-pill.zen-style.vertical {
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%); /* Center vertically on the left */
+  width: 68px;
+  height: auto; 
+  flex-direction: column;
+  padding: 24px 0;
+  gap: 20px;
+  border-radius: 34px;
+  box-shadow: 10px 0 40px rgba(0,0,0,0.5);
+  justify-content: center;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.horizontal .toolbar-group { flex-direction: row; }
+.vertical .toolbar-group { flex-direction: column; }
+
+.pill-tool-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.pill-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.pill-tool-btn.active {
+  background: white;
+  color: #000;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  transform: scale(1.05);
+}
+
+.pill-divider {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.horizontal .pill-divider { width: 1.5px; height: 30px; }
+.vertical .pill-divider { width: 34px; height: 1.5px; }
+
+.pill-color-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pill-color-dot.active {
+  border-color: #007AFF;
+  transform: scale(1.25);
+  box-shadow: 0 0 15px rgba(0, 122, 255, 0.4);
+}
+
+/* Slider Adaptation - PREMIUM LIQUID LOOK */
+.pill-slider {
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  outline: none;
+}
+
+.horizontal .pill-slider { width: 110px; height: 4px; }
+.vertical .pill-slider { width: 120px; height: 4px; transform: rotate(-90deg); margin: 45px 0; }
+
+.pill-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  cursor: grab;
+}
+
+.pill-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.1);
+}
+
+.pill-size-preview {
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.25);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+/* Action Buttons */
+.pill-action-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.pill-action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+/* Hint */
+.zen-hint {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.04);
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 10px;
+  color: rgba(0,0,0,0.4);
+  pointer-events: none;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}

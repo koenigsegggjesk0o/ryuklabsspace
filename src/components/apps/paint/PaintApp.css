@@ -1,0 +1,304 @@
+/* ============================================
+   Paint App — macOS Pixel Paint
+   ============================================ */
+
+.paint-app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--window-bg-solid);
+  color: var(--text-primary);
+  overflow: hidden;
+  font-family: var(--font-system);
+}
+
+/* Mode Tabs — macOS segmented control */
+.paint-mode-selector {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 8px 16px;
+  border-bottom: 0.5px solid var(--border-color);
+  background: var(--window-titlebar-bg);
+  flex-shrink: 0;
+}
+
+.paint-mode-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: none;
+  border: 1px solid var(--border-color);
+  cursor: default;
+  transition: all 0.15s ease;
+}
+
+.paint-mode-tab:first-child {
+  border-radius: 6px 0 0 6px;
+  border-right: none;
+}
+
+.paint-mode-tab:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.paint-mode-tab:hover {
+  background: var(--bg-hover);
+}
+
+.paint-mode-tab.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Toolbar */
+.paint-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  border-bottom: 0.5px solid var(--border-color);
+  background: var(--window-titlebar-bg);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.paint-tools-group {
+  display: flex;
+  background: var(--bg-secondary);
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.paint-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: default;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.paint-tool-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.paint-tool-btn.active {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+/* Grid toggle */
+.paint-grid-toggle-btn {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: default;
+  transition: all 0.12s ease;
+}
+
+.paint-grid-toggle-btn:hover {
+  background: var(--bg-hover);
+}
+
+.paint-grid-toggle-btn.active {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Size Slider */
+.paint-size-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.paint-selector-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.paint-slider {
+  -webkit-appearance: none;
+  width: 90px;
+  height: 3px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  outline: none;
+}
+
+.paint-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  border: 0.5px solid var(--border-color-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: default;
+}
+
+.paint-size-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  min-width: 28px;
+}
+
+/* Actions */
+.paint-actions-group {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.paint-action-btn {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 0.5px solid var(--border-color);
+  border-radius: 6px;
+  cursor: default;
+  transition: background 0.12s ease;
+}
+
+.paint-action-btn:hover {
+  background: var(--bg-hover);
+}
+
+.paint-action-btn.export {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.paint-action-btn.export:hover {
+  background: var(--accent-hover);
+}
+
+/* Workspace — MUST fill remaining height, centered canvas */
+.paint-workspace {
+  flex: 1;
+  min-height: 0; /* Critical: allow flex child to shrink */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  gap: 10px;
+  background: #f5f5f7;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .paint-workspace {
+  background: #1c1c1e;
+}
+
+/* Canvas holder — macOS inset card */
+.paint-canvas-holder {
+  background: var(--bg-primary);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 0 0 1px var(--border-color);
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 1;
+  min-height: 0;
+  max-height: 100%;
+  max-width: 100%;
+}
+
+[data-theme='dark'] .paint-canvas-holder {
+  background: var(--bg-tertiary);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+
+.paint-canvas {
+  background: #ffffff;
+  cursor: crosshair;
+  display: block;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Bottom palette */
+.paint-palette {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--bg-primary);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), inset 0 0 0 1px var(--border-color);
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .paint-palette {
+  background: var(--bg-tertiary);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+
+.paint-active-color-preview {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 2px solid var(--border-color-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+}
+
+.paint-colors-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.paint-color-swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-color-strong);
+  border-radius: 4px;
+  cursor: default;
+  transition: transform 0.1s ease;
+}
+
+.paint-color-swatch:hover {
+  transform: scale(1.15);
+}
+
+.paint-color-swatch.active {
+  transform: scale(1.15);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

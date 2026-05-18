@@ -1,0 +1,162 @@
+/* ============================================
+   Dock — macOS Dock
+   ============================================ */
+
+.dock-wrapper {
+  position: fixed;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9998;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.dock {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 8px 5px;
+  background: var(--dock-bg);
+  backdrop-filter: blur(var(--dock-blur)) saturate(200%);
+  -webkit-backdrop-filter: blur(var(--dock-blur)) saturate(200%);
+  border: 0.5px solid var(--dock-border);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.1);
+  pointer-events: all;
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+
+.dock-separator {
+  width: 1px;
+  height: 32px;
+  background: var(--border-color);
+  margin: 0 4px;
+  align-self: center;
+  opacity: 0.5;
+}
+
+.dock-item-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.dock-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: default;
+  border-radius: 12px;
+  padding: 0;
+  position: relative;
+  will-change: width, height;
+}
+
+.dock-item.bouncing {
+  animation: dockBounce 0.35s ease;
+}
+
+@keyframes dockBounce {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-12px); }
+  50% { transform: translateY(-3px); }
+  70% { transform: translateY(-8px); }
+}
+
+.dock-icon-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dock-svg-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 12px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* Active Indicator */
+.dock-indicator {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  opacity: 0.5;
+  margin-top: 2px;
+}
+
+/* Tooltip */
+.dock-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  background: var(--window-bg);
+  backdrop-filter: blur(20px);
+  border: 0.5px solid var(--border-color-strong);
+  border-radius: 6px;
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ============================================
+   Mobile Responsive Dock
+   ============================================ */
+@media (max-width: 768px) {
+  .dock-wrapper {
+    bottom: 4px;
+    width: calc(100% - 16px);
+    max-width: 400px;
+  }
+
+  .dock {
+    gap: 0;
+    padding: 4px 6px 4px;
+    border-radius: 16px;
+    width: 100%;
+    justify-content: space-evenly;
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+  }
+
+  .dock-separator {
+    display: none;
+  }
+
+  .dock-item {
+    border-radius: 10px;
+  }
+
+  .dock-icon-inner {
+    border-radius: 10px;
+  }
+
+  .dock-indicator {
+    width: 3px;
+    height: 3px;
+    margin-top: 1px;
+  }
+
+  /* No tooltips on mobile */
+  .dock-tooltip {
+    display: none;
+  }
+}

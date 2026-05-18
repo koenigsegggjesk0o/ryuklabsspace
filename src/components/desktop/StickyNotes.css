@@ -1,0 +1,199 @@
+/* ============================================
+   Sticky Notes Widget — Premium Textured macOS Style
+   ============================================ */
+
+.sticky-notes-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.sticky-note-card {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 12px;
+  border: 1px solid;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+/* Realistic Paper fiber / noise texture */
+.paper-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  z-index: 1;
+}
+
+.sticky-note-card:hover {
+  box-shadow: 
+    0 25px 50px rgba(0, 0, 0, 0.16), 
+    0 8px 20px rgba(0, 0, 0, 0.08), 
+    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Dedicated macOS style drag handle */
+.sticky-note-drag-handle {
+  height: 38px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: grab;
+  position: relative;
+  z-index: 2;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sticky-note-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Paper pin clip macOS Sonoma style */
+.sticky-note-pin {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+/* macOS Notes Logo Deco Decoration */
+.mac-note-deco {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.mac-note-deco-yellow-bar {
+  height: 5px;
+  background: #f1c40f;
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+}
+
+.mac-note-deco-lines {
+  flex: 1;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    #bdc3c7 3px,
+    #bdc3c7 4px
+  );
+  margin: 2px;
+  opacity: 0.7;
+}
+
+/* Color dot row */
+.sticky-colors-row {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  margin-right: 10px;
+}
+
+.color-picker-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s ease, border-color 0.2s;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.color-picker-dot:hover {
+  transform: scale(1.25);
+}
+
+.color-picker-dot.active {
+  border-color: #ffffff;
+  transform: scale(1.15);
+}
+
+.color-picker-dot.yellow { background-color: #f1c40f; }
+.color-picker-dot.pink { background-color: #fd79a8; }
+.color-picker-dot.blue { background-color: #0984e3; }
+.color-picker-dot.green { background-color: #00b894; }
+
+/* Close/Delete note trigger */
+.sticky-note-delete {
+  background: rgba(0, 0, 0, 0.05);
+  border: none;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(0, 0, 0, 0.45);
+  padding: 0;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.sticky-note-delete:hover {
+  background: rgba(255, 75, 75, 0.15);
+  color: #ff3b30;
+}
+
+/* Body with paper lines margin & rules */
+.sticky-note-body {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  display: flex;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent 23px,
+    var(--line-color) 23px,
+    var(--line-color) 24px
+  );
+  background-size: 100% 24px;
+}
+
+/* Input notepad content */
+.sticky-note-textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  resize: none;
+  outline: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px; /* Matches background line height perfectly! */
+  padding: 0;
+  margin: 0;
+  cursor: text;
+}
+
+.sticky-note-textarea::placeholder {
+  opacity: 0.35;
+}

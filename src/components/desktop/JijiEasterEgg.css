@@ -1,0 +1,155 @@
+/* ============================================
+   Jiji Easter Egg — Pixel Cat Mascot
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+.jiji-container {
+  position: absolute;
+  bottom: 25%;
+  left: calc(10% + 450px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.jiji-sprite {
+  pointer-events: all;
+  position: relative;
+  width: 250px;
+  height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.jiji-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  -ms-interpolation-mode: nearest-neighbor;
+}
+
+/* Zzz floating animation yang SANGAT SMOOTH DAN BOUNCY */
+.jiji-zzz {
+  position: absolute;
+  top: 65px;       /* Titik kemunculan (spawn) di telinga kiri Jiji */
+  left: 42%;
+  pointer-events: none;
+}
+
+.jiji-zzz span {
+  position: absolute;
+  bottom: 0; left: 0; /* Semua huruf Z berawal di titik nol yang sama */
+  color: #3b2859; /* Ungu gelap kebiruan khas Ghibli */
+  text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.8), -1px -1px 0px rgba(255,255,255,0.8);
+  opacity: 0;
+  font-family: 'Press Start 2P', monospace;
+  /* Animasi gelembung yang melayang ke atas kiri */
+  animation: floatZzz 3s ease-in-out infinite;
+}
+
+/* Jeda kemunculan agar berbaris seperti kereta */
+.jiji-zzz span:nth-child(1) { font-size: 14px; animation-delay: 0s; }
+.jiji-zzz span:nth-child(2) { font-size: 20px; animation-delay: 1s; }
+.jiji-zzz span:nth-child(3) { font-size: 28px; animation-delay: 2s; }
+
+@keyframes floatZzz {
+  0% { opacity: 0; transform: scale(0.5) translate(0px, 0px); }
+  20% { opacity: 1; transform: scale(1.1) translate(-5px, -15px); }
+  50% { opacity: 1; transform: scale(1) translate(-15px, -35px); }
+  80% { opacity: 0.8; transform: scale(1) translate(-25px, -55px); }
+  100% { opacity: 0; transform: scale(0.8) translate(-35px, -75px); }
+}
+
+/* ─── Chat Bubble ─────────────────────────── */
+.jiji-bubble {
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 14px);
+  min-width: 200px;
+  max-width: 280px;
+  padding: 14px 18px;
+  background: #FFFFFF; /* White background inside */
+  border-radius: 0; 
+  box-shadow: 
+    inset 0 0 0 4px #87CEFA, /* Light blue inner border */
+    inset 0 0 0 6px #FFFFFF, 
+    0 -4px 0 0 #000, /* Outer black pixel border */
+    0 4px 0 0 #000,
+    -4px 0 0 0 #000,
+    4px 0 0 0 #000;
+  border: 4px solid #000;
+}
+
+.jiji-bubble-content {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px; /* Pixel font */
+  line-height: 1.8;
+  color: #000; /* Dark text */
+  letter-spacing: 0.05em;
+  word-break: break-word;
+  text-shadow: none; /* Removed shadow for cleaner look */
+}
+
+/* Pixel art tail */
+.jiji-bubble-tail {
+  position: absolute;
+  bottom: -16px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: #FFFFFF;
+  box-shadow: 
+    inset 4px 0 0 #87CEFA,
+    inset 0 4px 0 #87CEFA,
+    4px 4px 0 0 #000,
+    -4px 0 0 0 #000,
+    0 -4px 0 0 #000;
+  transform: rotate(45deg);
+  z-index: -1;
+}
+
+/* Typewriter text */
+.jiji-typewriter {
+  display: inline;
+}
+
+/* Blinking cursor */
+.jiji-cursor {
+  display: inline;
+  font-size: 11px;
+  color: #28c840;
+  margin-left: 1px;
+  vertical-align: baseline;
+}
+
+
+/* ─── Mobile ──────────────────────────────── */
+@media (max-width: 768px) {
+  .jiji-container {
+    bottom: 25%;
+    left: calc(10% + 200px);
+  }
+
+  .jiji-sprite {
+    width: 100px;
+    height: 100px;
+  }
+
+  .jiji-bubble {
+    min-width: 160px;
+    max-width: 220px;
+    padding: 8px 10px;
+  }
+
+  .jiji-bubble-content {
+    font-size: 10px;
+  }
+}

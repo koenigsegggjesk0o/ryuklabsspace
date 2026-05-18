@@ -1,0 +1,181 @@
+/* ============================================
+   Terminal App
+   ============================================ */
+
+.terminal {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--terminal-bg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--terminal-text);
+  overflow: hidden;
+}
+
+/* Tab Bar */
+.terminal-tab-bar {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  background: rgba(38, 38, 40, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0 12px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.terminal-tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: default;
+}
+
+.terminal-tab.active {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.terminal-tab-icon {
+  font-size: 8px;
+}
+
+/* Body */
+.terminal-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 16px;
+  cursor: text;
+  contain: layout style;
+  will-change: transform;
+}
+
+.terminal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.terminal-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+/* Lines */
+.terminal-line {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  min-height: 1.6em;
+}
+
+.terminal-line.ascii {
+  white-space: pre;
+  min-height: 0;
+  contain: layout paint;
+}
+
+.terminal-line.system .system-text {
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+/* ASCII text */
+.ascii-text {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 4px;
+  line-height: 4px;
+  letter-spacing: 0;
+  color: var(--terminal-text);
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  user-select: none;
+  
+  /* Critical Performance Optimizations */
+  contain: strict; /* Tell browser this element doesn't affect anything outside */
+  content-visibility: auto; /* Skip rendering if not on screen */
+  contain-intrinsic-size: 1px 400px; /* Placeholder size for scrolled out content */
+  display: block;
+  overflow: hidden;
+}
+
+/* Prompt */
+.prompt {
+  white-space: nowrap;
+}
+
+.prompt-user {
+  color: var(--terminal-prompt-user);
+  font-weight: 600;
+}
+
+.prompt-sep {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.prompt-cmd {
+  color: var(--terminal-text);
+}
+
+/* Output Text Colors */
+.output-text {
+  color: var(--terminal-text);
+}
+
+.term-cyan {
+  color: #5ac8fa;
+}
+
+.term-green {
+  color: #28c840;
+}
+
+.term-yellow {
+  color: #ff9f0a;
+}
+
+.term-red {
+  color: #ff3b30;
+}
+
+/* Input Line */
+.terminal-input-line {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  min-height: 1.6em;
+}
+
+.terminal-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--terminal-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  caret-color: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+.terminal-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  background: var(--terminal-prompt);
+  animation: cursorBlink 1s step-end infinite;
+  margin-left: -1px;
+  opacity: 0.8;
+}
+
+@keyframes cursorBlink {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0; }
+}

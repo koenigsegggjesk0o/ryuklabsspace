@@ -1,0 +1,443 @@
+/* ============================================
+   Finder App — macOS Finder
+   ============================================ */
+
+.finder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.finder-sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background: #e8e8ea;
+  border-right: 0.5px solid var(--border-color);
+  padding: 8px 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.4s ease;
+}
+
+[data-theme='dark'] .finder-sidebar {
+  background: #1e1e1e;
+}
+
+.finder-sidebar-section {
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.finder-sidebar-section + .finder-sidebar-section {
+  margin-top: 12px;
+}
+
+.finder-sidebar-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sidebar-section-text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  margin-bottom: 2px;
+}
+
+.finder-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-system);
+  font-size: 13px;
+  cursor: default;
+  border-radius: 6px;
+  width: 100%;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.finder-sidebar-item:hover {
+  background: var(--sidebar-item-hover);
+}
+
+.finder-sidebar-item.active {
+  background: var(--sidebar-item-active);
+  color: var(--sidebar-item-active-text);
+  font-weight: 500;
+}
+
+.finder-sidebar-icon {
+  width: 18px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.finder-tag-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Main Content */
+.finder-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Toolbar */
+.finder-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 0.5px solid var(--border-color);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.finder-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.finder-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.finder-nav-btn {
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.1s ease;
+}
+
+.finder-nav-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.finder-nav-btn:disabled {
+  opacity: 0.3;
+}
+
+.finder-path {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-left: 4px;
+}
+
+/* Search */
+.finder-search {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  width: 160px;
+  transition: border-color 0.2s ease, width 0.3s ease;
+}
+
+.finder-search:focus-within {
+  border-color: var(--accent);
+  width: 200px;
+}
+
+.finder-search-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  font-family: var(--font-system);
+  font-size: 12px;
+  color: var(--text-primary);
+  padding: 0;
+}
+
+.finder-search-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* View Toggle */
+.finder-view-toggle {
+  display: flex;
+  background: var(--bg-secondary);
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.finder-view-btn {
+  width: 28px;
+  height: 24px;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  color: var(--text-secondary);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.finder-view-btn.active {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.finder-view-btn:hover:not(.active) {
+  background: var(--bg-hover);
+}
+
+/* Content Area */
+.finder-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Grid View */
+.finder-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  padding: 16px;
+  overflow-y: auto;
+  align-content: start;
+}
+
+.finder-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: default;
+  transition: background 0.12s ease;
+  color: var(--text-primary);
+  font-family: var(--font-system);
+}
+
+.finder-grid-item:hover {
+  background: var(--bg-hover);
+}
+
+.finder-grid-item.selected {
+  background: var(--accent-light);
+}
+
+.finder-item-preview {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.project-thumb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.project-thumb.large {
+  aspect-ratio: 4/3;
+}
+
+.project-thumb-text {
+  font-size: 32px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.project-thumb.large .project-thumb-text {
+  font-size: 48px;
+}
+
+.finder-item-name {
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.finder-item-info {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* List View */
+.finder-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.finder-list-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.finder-list-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  width: 100%;
+  font-family: var(--font-system);
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: default;
+  border-bottom: 0.5px solid var(--border-color);
+  text-align: left;
+  transition: background 0.1s ease;
+}
+
+.finder-list-item:hover {
+  background: var(--bg-hover);
+}
+
+.finder-list-item.selected {
+  background: var(--accent-light);
+}
+
+.finder-list-col {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name-col {
+  flex: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.finder-list-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Detail Panel */
+.finder-detail {
+  border-left: 0.5px solid var(--border-color);
+  background: #e8e8ea;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .finder-detail {
+  background: #1e1e1e;
+}
+
+.finder-detail-inner {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+}
+
+.finder-detail-preview {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.finder-detail-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.finder-detail-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.finder-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.finder-detail-tag {
+  padding: 2px 8px;
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.finder-detail-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.finder-detail-link {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 4px 0;
+  transition: opacity 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.finder-detail-link:hover {
+  opacity: 0.7;
+}

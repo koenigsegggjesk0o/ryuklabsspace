@@ -1,0 +1,250 @@
+.tv-overlay-container {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tv-close-btn {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  color: white;
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10000;
+  transition: all 0.2s ease;
+}
+
+.tv-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+.tv-wrapper {
+  position: relative;
+  width: 800px;
+  height: 600px;
+  max-width: 95vw;
+  max-height: 95vh;
+}
+
+.tv-frame-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* ─── CRT Screen Overlay ─── */
+.tv-crt-screen {
+  position: absolute;
+  top: 15%;      /* Matches the SVG Screen Bezel Y (90/600) */
+  left: 11.25%;  /* Matches the SVG Screen Bezel X (90/800) */
+  width: 62.5%;  /* Matches the SVG Screen Bezel Width (500/800) */
+  height: 66.6%; /* Matches the SVG Screen Bezel Height (400/600) */
+  background-color: #051405; /* Dark green CRT BG */
+  border-radius: 20px;
+  overflow: hidden;
+  color: #42f5ad; /* CRT Glow */
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  padding: 20px;
+  box-sizing: border-box;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.95), 0 0 25px rgba(66, 245, 173, 0.15);
+}
+
+/* CRT Scanlines & Flicker & Curvature Vignette */
+.tv-crt-scanlines {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: 
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), 
+    linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.tv-crt-scanlines::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle, transparent 55%, rgba(0, 0, 0, 0.85) 100%);
+  pointer-events: none;
+  z-index: 11;
+}
+
+.tv-crt-scanlines::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(66, 245, 173, 0.03);
+  pointer-events: none;
+  z-index: 12;
+  animation: tvFlicker 0.15s infinite, tvScroll 12s linear infinite;
+}
+
+@keyframes tvFlicker {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 1.05; }
+}
+
+@keyframes tvScroll {
+  from { background: linear-gradient(rgba(18, 16, 16, 0) 0%, rgba(18, 16, 16, 0.15) 10%, rgba(18, 16, 16, 0) 20%); background-size: 100% 500px; background-position: 0 0; }
+  to { background: linear-gradient(rgba(18, 16, 16, 0) 0%, rgba(18, 16, 16, 0.15) 10%, rgba(18, 16, 16, 0) 20%); background-size: 100% 500px; background-position: 0 500px; }
+}
+
+/* ─── MENU VIEW ─── */
+.tv-menu-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  text-align: center;
+}
+
+.tv-glitch-text {
+  font-size: 18px;
+  text-shadow: 0 0 5px #42f5ad;
+  margin-bottom: 40px;
+  line-height: 1.5;
+}
+
+.tv-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 80%;
+}
+
+.tv-options button {
+  background: none;
+  border: 2px dashed #267a56;
+  color: #42f5ad;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-shadow: 0 0 3px #42f5ad;
+  text-align: left;
+}
+
+.tv-options button:hover {
+  background: rgba(66, 245, 173, 0.1);
+  border-color: #42f5ad;
+  transform: scale(1.02);
+}
+
+.tv-key {
+  color: #ffebcd;
+  margin-right: 10px;
+}
+
+/* ─── VOICE CHAT VIEW ─── */
+.tv-voice-chat-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+  height: 100%;
+}
+
+.tv-back-btn {
+  background: none;
+  border: none;
+  color: #267a56;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  text-align: left;
+  margin-bottom: 10px;
+  padding: 0;
+}
+.tv-back-btn:hover {
+  color: #42f5ad;
+}
+
+.tv-jiji-display {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.tv-jiji-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.tv-status {
+  margin-top: 30px;
+  font-family: 'VT323', monospace;
+  font-size: 24px;
+  color: #42f5ad;
+  text-shadow: 0 0 5px #42f5ad;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tv-status-dot {
+  width: 12px;
+  height: 12px;
+  background-color: #267a56;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.tv-status-dot.active {
+  background-color: #ff0000;
+  box-shadow: 0 0 10px #ff0000;
+  animation: recBlink 1s infinite;
+}
+
+@keyframes recBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ─── DRIVE THRU VIEW ─── */
+.tv-drivethru-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  z-index: 2;
+  height: 100%;
+}
+
+.tv-drivethru-scale {
+  flex: 1;
+  position: relative;
+  /* Scale down the drivethru game to fit inside the CRT screen */
+  transform: scale(0.45);
+  transform-origin: top center;
+  width: 220%; /* Compensate for scale */
+  height: 220%;
+  margin-left: -60%;
+}

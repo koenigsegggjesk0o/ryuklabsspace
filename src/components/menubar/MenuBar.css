@@ -1,0 +1,830 @@
+/* ============================================
+   MenuBar — macOS Menu Bar
+   ============================================ */
+
+.menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--menubar-height);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: transparent;
+  border-bottom: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--menubar-text);
+  margin-top: 4px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme='dark'] .menubar {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.menubar-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding-right: 8px;
+}
+
+/* Menu Items */
+.menubar-item {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 12px;
+  background: none;
+  border: none;
+  color: var(--menubar-text);
+  font-family: var(--font-system);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: default;
+  border-radius: 6px;
+  transition: background 0.1s ease;
+  white-space: nowrap;
+  position: relative;
+  letter-spacing: -0.01em;
+}
+
+.menubar-item:hover,
+.menubar-item.active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] .menubar-item:hover,
+[data-theme='dark'] .menubar-item.active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.menubar-app-name {
+  font-weight: 700;
+}
+
+.menubar-apple {
+  padding: 0 14px;
+}
+
+.menubar-apple svg {
+  display: block;
+}
+
+/* Dropdown */
+.menubar-menu-wrapper {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.menubar-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 240px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(50px) saturate(200%);
+  -webkit-backdrop-filter: blur(50px) saturate(200%);
+  border: 0.5px solid rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.1);
+  z-index: 10000;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .menubar-dropdown {
+  background: rgba(20, 20, 20, 0.45);
+  border: 0.5px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.menubar-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px 12px;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-system);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: default;
+  text-align: left;
+  border-radius: 5px;
+  transition: background 0.08s ease, color 0.08s ease;
+  letter-spacing: -0.01em;
+}
+
+.menubar-dropdown-item:hover:not(.disabled) {
+  background: var(--accent);
+  color: white;
+}
+
+.menubar-dropdown-item:hover:not(.disabled) .shortcut {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.menubar-dropdown-item.disabled {
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.menubar-dropdown-item .shortcut {
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  margin-left: 24px;
+}
+
+.menubar-divider {
+  height: 1px;
+  background: var(--border-color-strong);
+  margin: 6px 12px;
+}
+
+/* System Tray */
+.menubar-tray-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  background: none;
+  border: none;
+  color: var(--menubar-text);
+  cursor: default;
+  border-radius: 5px;
+  transition: background 0.1s ease;
+}
+
+.menubar-tray-icon:hover,
+.menubar-tray-icon.active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] .menubar-tray-icon:hover,
+[data-theme='dark'] .menubar-tray-icon.active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.menubar-clock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--menubar-text);
+  cursor: default;
+  letter-spacing: -0.01em;
+}
+
+.menubar-date {
+  color: var(--menubar-text);
+}
+
+/* ============================================
+   Dynamic Island (MacBook Notch Style)
+   ============================================ */
+.dynamic-island-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10001;
+}
+
+.dynamic-island {
+  position: relative;
+  pointer-events: auto;
+  background: #000000;
+  border-radius: 0 0 22px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  overflow: hidden;
+  cursor: default;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 -0.5px 1px rgba(255, 255, 255, 0.1);
+}
+
+.dynamic-island.expanded {
+  border-radius: 0 0 22px 22px;
+  padding: 0 16px;
+  background: rgba(0, 0, 0, 0.95);
+}
+
+.dynamic-island-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+/* Realistic Sensor Cluster */
+.di-sensor-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: opacity 0.3s ease;
+}
+
+.di-camera {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1e293b;
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.8), 0 0 3px rgba(0, 80, 200, 0.15);
+  flex-shrink: 0;
+  transition: background 0.3s ease;
+}
+
+/* Privacy Indicator (Green Dot) */
+.di-privacy-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 5px rgba(48, 209, 88, 0.5);
+  margin-left: 4px;
+}
+
+/* Expanded Content Styling */
+.di-info-expanded {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.di-app-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.di-app-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.di-app-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.di-app-info span:first-child {
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.di-app-info span:last-child {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.di-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5px;
+  height: 12px;
+  flex: 1;
+}
+
+.di-wave-bar {
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.4);
+  animation: diWave 1.2s ease-in-out infinite;
+}
+
+.di-wave-bar:nth-child(1) { height: 4px; animation-delay: 0s; }
+.di-wave-bar:nth-child(2) { height: 8px; animation-delay: 0.15s; }
+.di-wave-bar:nth-child(3) { height: 6px; animation-delay: 0.3s; }
+.di-wave-bar:nth-child(4) { height: 10px; animation-delay: 0.45s; }
+.di-wave-bar:nth-child(5) { height: 5px; animation-delay: 0.6s; }
+
+@keyframes diWave {
+  0%, 100% { transform: scaleY(0.5); opacity: 0.4; }
+  50% { transform: scaleY(1); opacity: 0.9; }
+}
+
+.di-text {
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 8px;
+}
+
+/* Music Expanded Styles */
+.di-music-expanded {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.di-music-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.di-music-cover {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.di-music-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.di-music-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.di-music-artist {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.di-music-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.di-time-small {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+  font-variant-numeric: tabular-nums;
+  min-width: 30px;
+}
+
+.di-progress-container {
+  flex: 1;
+  height: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.di-progress-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  position: relative;
+}
+
+.di-progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border-radius: 50%;
+  border: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.di-progress-slider:hover::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.di-progress-slider::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: #fff;
+  border-radius: 2px;
+  width: var(--p);
+  pointer-events: none;
+}
+
+.di-ctrl-btns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 8px;
+}
+
+.di-ctrl-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease;
+}
+
+.di-ctrl-btn:hover {
+  transform: scale(1.1);
+}
+
+/* Compact Waveform */
+.di-wave-compact {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 10px;
+  margin-left: 8px;
+}
+
+.di-wave-compact .di-wave-bar {
+  width: 2px;
+  background: #fff;
+  border-radius: 1px;
+  animation: diWaveAnim 0.6s infinite ease-in-out;
+}
+
+.di-wave-compact .di-wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.di-wave-compact .di-wave-bar:nth-child(3) { animation-delay: 0.2s; }
+
+@keyframes diWaveAnim {
+  0%, 100% { height: 3px; }
+  50% { height: 10px; }
+}
+
+/* ============================================
+   Mobile Responsive
+   ============================================ */
+@media (max-width: 768px) {
+  .menubar {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .menubar-left {
+    gap: 0;
+  }
+
+  .menubar-right {
+    gap: 6px;
+    padding-right: 4px;
+  }
+
+  .menubar-item {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .menubar-apple {
+    padding: 0 8px;
+  }
+
+  .menubar-clock {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 2px;
+  }
+
+  /* Dynamic Island — smaller on mobile */
+  .dynamic-island {
+    padding: 0 10px;
+  }
+
+  .dynamic-island.expanded {
+    padding: 0 12px;
+  }
+
+  .di-camera {
+    width: 6px;
+    height: 6px;
+  }
+
+  .di-privacy-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .di-app-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  .di-app-info span:first-child {
+    font-size: 11px;
+  }
+
+  .di-app-info span:last-child {
+    font-size: 9px;
+  }
+
+  .di-info-expanded {
+    gap: 8px;
+    padding: 0 2px;
+  }
+}
+
+/* ============================================
+   Weather Widget Premium macOS Sequoia Styles
+   ============================================ */
+.weather-widget-container {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.weather-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  height: 24px;
+  background: transparent;
+  border: none;
+  color: var(--menubar-text);
+  cursor: pointer;
+}
+
+.weather-toggle:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] .weather-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.weather-toggle.active {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] .weather-toggle.active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.weather-temp {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: var(--font-system);
+  letter-spacing: -0.01em;
+  color: var(--menubar-text);
+}
+
+.weather-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: weather-spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes weather-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* macOS Sequoia Weather Dropover */
+.weather-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 270px;
+  background: rgba(28, 28, 30, 0.82); /* Authentic Apple System Dark Gray */
+  backdrop-filter: blur(35px);
+  -webkit-backdrop-filter: blur(35px);
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  padding: 16px;
+  color: #ffffff;
+  box-shadow: 
+    0 24px 60px rgba(0, 0, 0, 0.4), 
+    0 0 1px rgba(255, 255, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  z-index: 10002;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header Info */
+.weather-header-macos {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.weather-location-macos {
+  font-family: var(--font-system);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.weather-condition-macos {
+  font-family: var(--font-system);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 1px;
+}
+
+/* Temp & Icon Row */
+.weather-main-row-macos {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.weather-temp-giant-macos {
+  font-family: var(--font-system);
+  font-size: 56px;
+  font-weight: 200; /* Apple's elegant thin temperature styling */
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  line-height: 0.9;
+}
+
+.weather-large-icon-box-macos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  padding-top: 4px;
+}
+
+.weather-large-icon-box-macos svg {
+  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.15));
+}
+
+/* Hourly Forecast Container */
+.weather-hourly-container-macos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+  padding-top: 10px;
+}
+
+.weather-section-title-macos {
+  font-family: var(--font-system);
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.weather-hourly-row-macos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.weather-hourly-item-macos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.weather-hour-label {
+  font-family: var(--font-system);
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.weather-hour-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  color: #ffffff;
+}
+
+.weather-hour-temp {
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* Details Grid */
+.weather-details-grid-macos {
+  display: grid;
+  grid-template-cols: 1fr 1fr;
+  gap: 8px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+  padding-top: 12px;
+  width: 100%;
+}
+
+.weather-detail-card-macos {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.05); /* Apple-like translucent cards */
+  border-radius: 10px;
+  text-align: left;
+}
+
+.weather-detail-label-macos {
+  font-family: var(--font-system);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.04em;
+}
+
+.weather-detail-value-macos {
+  font-family: var(--font-system);
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+
+.weather-unit-macos {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.weather-detail-desc-macos {
+  font-family: var(--font-system);
+  font-size: 9px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.45);
+  margin-top: 4px;
+  line-height: 1.25;
+}

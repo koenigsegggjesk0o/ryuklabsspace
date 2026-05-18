@@ -1,0 +1,119 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Desktop from '@/components/desktop/Desktop';
+import BootScreen from '@/components/BootScreen';
+import { playSystemSound } from '@/hooks/useSound';
+
+export default function Home() {
+  const [bootReady, setBootReady] = useState(false);
+  const [powerState, setPowerState] = useState<'booting' | 'on' | 'collapsing-shutdown' | 'collapsing-restart' | 'shutdown'>('booting');
+
+  useEffect(() => {
+    // Sinkronisasi Sinematik:
+    // 1. Desktop dirender di bawah BootScreen tepat di detik ke-4.2 (saat slide up dimulai)
+    const desktopTimer = setTimeout(() => {
+      setBootReady(true);
+    }, 4200);
+
+    // 2. BootScreen di-unmount setelah transisi selesai di detik ke-4.8
+    const powerTimer = setTimeout(() => {
+      setPowerState('on');
+    }, 4800);
+
+    return () => {
+      clearTimeout(desktopTimer);
+      clearTimeout(powerTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleShutdown = () => {
+      setPowerState('collapsing-shutdown');
+      playSystemSound('system-shutdown');
+      
+      // Let the collapse animation finish (350ms) then go to total black shutdown
+      setTimeout(() => {
+        setPowerState('shutdown');
+      }, 350);
+    };
+
+    const handleRestart = () => {
+      setPowerState('collapsing-restart');
+      playSystemSound('system-shutdown');
+      
+      // Let collapse animation finish, then trigger reload to restart the computer
+      setTimeout(() => {
+        window.location.reload();
+      }, 350);
+    };
+
+    window.addEventListener('system-shutdown', handleShutdown);
+    window.addEventListener('system-restart', handleRestart);
+
+    return () => {
+      window.removeEventListener('system-shutdown', handleShutdown);
+      window.removeEventListener('system-restart', handleRestart);
+    };
+  }, []);
+
+  const handlePowerOn = () => {
+    window.location.reload();
+  };
+
+  return (
+    <>
+      {/* Active system */}
+      {powerState === 'booting' && <BootScreen />}
+      {bootReady && powerState !== 'shutdown' && <Desktop />}
+
+      {/* Collapse Transitions */}
+      {(powerState === 'collapsing-shutdown' || powerState === 'collapsing-restart') && (
+        <div className="crt-shutdown-overlay">
+          <div className="crt-shutdown-line" />
+        </div>
+      )}
+
+      {/* Physical CRT monitor cabinet screen with mechanical power button */}
+      {powerState === 'shutdown' && (
+        <div className="shutdown-screen">
+          <div className="monitor-bezel">
+            {/* Curved CRT Glass Screen */}
+            <div className="monitor-screen">
+              <div className="screen-glare" />
+              <div className="screen-status-text">
+                * SYSTEM SUSPENDED *<br />
+                [ NO SIGNAL ]
+              </div>
+            </div>
+
+            {/* Bezel Control Panel */}
+            <div className="bezel-control-bar">
+              {/* Brand logo */}
+              <div className="retro-badge">RYUK OS</div>
+
+              {/* Glowing mechanical red rockable button */}
+              <button
+                className="power-switch-btn"
+                onClick={handlePowerOn}
+                aria-label="Power On System"
+              >
+                <div className="power-btn-glow-dot" />
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="#ffffff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: '8px' }}>
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                  <line x1="12" y1="2" x2="12" y2="12" />
+                </svg>
+              </button>
+
+              {/* Standby LED */}
+              <div className="status-led-group">
+                <span className="led-label">STBY</span>
+                <div className="status-led" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

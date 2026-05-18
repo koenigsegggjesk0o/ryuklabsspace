@@ -1,0 +1,405 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useWindowManager } from '@/contexts/WindowManager';
+import { AnimatePresence } from 'framer-motion';
+import MenuBar from '@/components/menubar/MenuBar';
+import Dock from '@/components/dock/Dock';
+import ControlCenter from '@/components/controlcenter/ControlCenter';
+import DesktopIcon, { FolderIconSVG, SummerExeIconSVG } from '@/components/desktop/DesktopIcon';
+import Window from '@/components/window/Window';
+// import TerminalApp from '@/components/apps/terminal/TerminalApp';
+// import FinderApp from '@/components/apps/finder/FinderApp';
+// import SettingsApp from '@/components/apps/settings/SettingsApp';
+// import SafariApp from '@/components/apps/safari/SafariApp';
+// import MailApp from '@/components/apps/mail/MailApp';
+// import PhotosApp from '@/components/apps/photos/PhotosApp';
+// import MessageApp from '@/components/apps/messages/MessageApp';
+// import NotesApp from '@/components/apps/notes/NotesApp';
+// import SwitchGame from '@/components/desktop/SwitchGame';
+
+const TerminalApp = React.lazy(() => import('@/components/apps/terminal/TerminalApp'));
+const FinderApp = React.lazy(() => import('@/components/apps/finder/FinderApp'));
+const SettingsApp = React.lazy(() => import('@/components/apps/settings/SettingsApp'));
+const SafariApp = React.lazy(() => import('@/components/apps/safari/SafariApp'));
+const MailApp = React.lazy(() => import('@/components/apps/mail/MailApp'));
+const PhotosApp = React.lazy(() => import('@/components/apps/photos/PhotosApp'));
+const MessageApp = React.lazy(() => import('@/components/apps/messages/MessageApp'));
+const NotesApp = React.lazy(() => import('@/components/apps/notes/NotesApp'));
+// Paint and Trash apps removed
+const ArcadeGame = React.lazy(() => import('@/components/desktop/ArcadeGame'));
+const SwitchGame = React.lazy(() => import('@/components/desktop/SwitchGame'));
+const MatrixRain = React.lazy(() => import('@/components/desktop/MatrixRain'));
+const ContextMenu = React.lazy(() => import('@/components/desktop/ContextMenu'));
+const NotificationCenter = React.lazy(() => import('@/components/desktop/NotificationCenter'));
+const StickyNotes = React.lazy(() => import('@/components/desktop/StickyNotes'));
+import JijiEasterEgg from '@/components/desktop/JijiEasterEgg';
+import SpotlightSearch from '@/components/desktop/SpotlightSearch';
+import { playSystemSound } from '@/hooks/useSound';
+import './Desktop.css';
+
+export default function Desktop() {
+  const { openWindow, theme } = useWindowManager();
+  const [flowerClicks, setFlowerClicks] = useState(0);
+  const [showArcade, setShowArcade] = useState(false);
+  const [showSwitch, setShowSwitch] = useState(false);
+  const [showMatrix, setShowMatrix] = useState(false);
+  const [wallpaper, setWallpaper] = useState<{ gradient: string; base: string } | null>({
+    gradient: 'radial-gradient(at 30% 30%, hsla(200,60%,85%,1) 0px, transparent 50%), radial-gradient(at 70% 70%, hsla(210,40%,90%,1) 0px, transparent 50%), radial-gradient(at 50% 50%, hsla(195,50%,80%,1) 0px, transparent 50%)',
+    base: '#e8f0f8'
+  });
+
+  // Listen for wallpaper changes from Settings
+  React.useEffect(() => {
+    // Load saved wallpaper on mount
+    try {
+      const saved = localStorage.getItem('ryuk-wallpaper-v2');
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (data.gradient && data.base) setWallpaper({ gradient: data.gradient, base: data.base });
+      }
+    } catch {}
+
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail?.gradient && detail?.base) {
+        setWallpaper({ gradient: detail.gradient, base: detail.base });
+      }
+    };
+    window.addEventListener('ryuk-wallpaper-change', handler);
+    return () => window.removeEventListener('ryuk-wallpaper-change', handler);
+  }, []);
+
+  // Listen for global keyboard mechanical switch sounds when typing
+  React.useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement;
+      if (activeEl) {
+        const tagName = activeEl.tagName.toLowerCase();
+        const isInput = tagName === 'input' || tagName === 'textarea' || activeEl.hasAttribute('contenteditable');
+        
+        if (isInput) {
+          // Play a distinct mechanical clack for ALL keys!
+          playSystemSound('keypress', e.key);
+        }
+      }
+    };
+    
+    window.addEventListener('keydown', handleGlobalKeyDown, true);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown, true);
+  }, []);
+
+  // Listen for matrix.exe start event from Terminal
+  React.useEffect(() => {
+    const handleStartMatrix = () => setShowMatrix(true);
+    window.addEventListener('start-matrix', handleStartMatrix);
+    return () => window.removeEventListener('start-matrix', handleStartMatrix);
+  }, []);
+
+  const [customFolders, setCustomFolders] = useState<{ id: string; label: string; top: number; right: number }[]>([]);
+  const [selectedIconId, setSelectedIconId] = useState<string | null>(null);
+
+  // Sync selection events from context menu
+  React.useEffect(() => {
+    const handleSelect = (e: Event) => {
+      const id = (e as CustomEvent).detail?.id;
+      if (id) setSelectedIconId(id);
+    };
+    window.addEventListener('select-desktop-icon', handleSelect);
+    return () => window.removeEventListener('select-desktop-icon', handleSelect);
+  }, []);
+
+  // Keyboard Backspace/Delete listener to delete selected custom folder
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.key === 'Backspace' || e.key === 'Delete') && selectedIconId) {
+        if (selectedIconId.startsWith('folder-')) {
+          e.preventDefault();
+          const updated = customFolders.filter(f => f.id !== selectedIconId);
+          setCustomFolders(updated);
+          localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+          setSelectedIconId(null);
+          playSystemSound('minimize');
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedIconId, customFolders]);
+
+  // Load custom folders on mount and clear previous cluttered session data instantly
+  React.useEffect(() => {
+    try {
+      localStorage.removeItem('ryuk-custom-folders');
+      setCustomFolders([]);
+      // Clear with a short timeout to force HMR state purge in active browser tab
+      const timer = setTimeout(() => {
+        setCustomFolders([]);
+        localStorage.removeItem('ryuk-custom-folders');
+      }, 50);
+      return () => clearTimeout(timer);
+    } catch {}
+  }, []);
+
+  const handleContextMenuAction = (action: string) => {
+    if (action === 'new-folder') {
+      const existingCount = 3 + customFolders.length; // 3 default icons on the right
+      const topOffset = 48;
+      const heightPerSlot = 100;
+      const colWidth = 110;
+      
+      const screenH = typeof window !== 'undefined' ? window.innerHeight : 768;
+      const maxSlotsPerCol = Math.max(1, Math.floor((screenH - 180) / heightPerSlot));
+      
+      const colIndex = Math.floor(existingCount / maxSlotsPerCol);
+      const rowIndex = existingCount % maxSlotsPerCol;
+      
+      const top = topOffset + rowIndex * heightPerSlot;
+      const right = 20 + colIndex * colWidth;
+
+      const id = `folder-${Date.now()}`;
+      const newFolder = {
+        id,
+        label: 'Untitled Folder',
+        top,
+        right
+      };
+      const updated = [...customFolders, newFolder];
+      setCustomFolders(updated);
+      localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+      playSystemSound('click');
+    } else if (action.startsWith('delete-folder:')) {
+      const idToDelete = action.replace('delete-folder:', '');
+      const updated = customFolders.filter(f => f.id !== idToDelete);
+      setCustomFolders(updated);
+      localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+      if (selectedIconId === idToDelete) setSelectedIconId(null);
+      playSystemSound('minimize');
+    } else if (action === 'clean-up-folders') {
+      // Rearrange remaining custom folders in neat column rows
+      const topOffset = 48;
+      const heightPerSlot = 100;
+      const colWidth = 110;
+      const screenH = typeof window !== 'undefined' ? window.innerHeight : 768;
+      const maxSlotsPerCol = Math.max(1, Math.floor((screenH - 180) / heightPerSlot));
+
+      const updated = customFolders.map((folder, index) => {
+        const slotIdx = 3 + index; // Keep default 3 icons on far right
+        const colIndex = Math.floor(slotIdx / maxSlotsPerCol);
+        const rowIndex = slotIdx % maxSlotsPerCol;
+        return {
+          ...folder,
+          top: topOffset + rowIndex * heightPerSlot,
+          right: 20 + colIndex * colWidth
+        };
+      });
+      setCustomFolders(updated);
+      localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+      playSystemSound('click');
+    } else if (action === 'delete-all-folders') {
+      setCustomFolders([]);
+      localStorage.removeItem('ryuk-custom-folders');
+      setSelectedIconId(null);
+      playSystemSound('minimize');
+    } else if (action === 'new-sticky') {
+      window.dispatchEvent(new CustomEvent('add-sticky-note', {
+        detail: { x: window.innerWidth / 2 - 120, y: window.innerHeight / 2 - 120 }
+      }));
+    } else if (action === 'change-wallpaper') {
+      try {
+        localStorage.setItem('ryuk-settings-target-section', 'wallpaper');
+      } catch {}
+      openWindow('settings');
+      // Dispatch custom event as backup for when SettingsApp is already mounted
+      window.dispatchEvent(new CustomEvent('open-settings-section', { detail: { section: 'wallpaper' } }));
+    }
+  };
+
+  const handleDesktopClick = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('wallpaper-gradient') || (e.target as HTMLElement).classList.contains('desktop-wallpaper')) {
+      setSelectedIconId(null);
+    }
+  };
+
+  const handleDesktopDoubleClick = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('wallpaper-gradient')) {
+      const x = e.clientX - 110;
+      const y = e.clientY - 10;
+      window.dispatchEvent(new CustomEvent('add-sticky-note', { detail: { x, y } }));
+    }
+  };
+
+  const handleFlowerClick = () => {
+    const newClicks = flowerClicks + 1;
+    setFlowerClicks(newClicks);
+    if (newClicks >= 3) {
+      setShowArcade(true);
+      setFlowerClicks(0); // Reset for next time
+    }
+  };
+
+  return (
+    <div className="desktop" data-theme={theme} onClick={handleDesktopClick} onDoubleClick={handleDesktopDoubleClick}>
+      {/* Wallpaper */}
+      <div 
+        className="desktop-wallpaper" 
+        style={wallpaper ? { backgroundColor: wallpaper.base, transition: 'background-color 0.5s ease' } : undefined}
+        suppressHydrationWarning
+      >
+        <div 
+          className="wallpaper-gradient" 
+          style={wallpaper ? { backgroundImage: wallpaper.gradient, transition: 'background-image 0.5s ease' } : undefined} 
+          suppressHydrationWarning
+        />
+      </div>
+
+      {/* Easter Egg Trigger */}
+      <div 
+        className="easter-egg-trigger"
+        onClick={handleFlowerClick}
+        style={{
+          position: 'absolute',
+          left: '10%',
+          bottom: '25%',
+          width: '500px',
+          height: '500px',
+          cursor: 'pointer',
+          zIndex: 10,
+          opacity: 0.8,
+          transition: 'transform 0.2s',
+          backgroundImage: 'url(/flower.png)',
+          backgroundSize: 'contain',
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: 'center',
+          filter: 'drop-shadow(0 5px 10px rgba(0,0,0,0.3))'
+        }}
+      />
+
+      {/* Arcade Game Overlay (Vertical Gameboy) */}
+      <AnimatePresence>
+        {showArcade && <ArcadeGame onClose={() => setShowArcade(false)} />}
+      </AnimatePresence>
+
+      {/* Switch Game Overlay (Horizontal Switch Lite) */}
+      <AnimatePresence>
+        {showSwitch && (
+          <React.Suspense fallback={null}>
+            <SwitchGame onClose={() => setShowSwitch(false)} />
+          </React.Suspense>
+        )}
+      </AnimatePresence>
+
+      {/* Menu Bar */}
+      <MenuBar />
+
+      {/* Control Center */}
+      <ControlCenter />
+
+      {/* Desktop Icons */}
+      <DesktopIcon
+        id="documents"
+        label="Documents"
+        icon={<FolderIconSVG />}
+        position={{ top: 48, right: 20 }}
+        selected={selectedIconId === 'documents'}
+        onClick={() => setSelectedIconId('documents')}
+        onDoubleClick={() => openWindow('finder')}
+      />
+      <DesktopIcon
+        id="projects"
+        label="Projects"
+        icon={<FolderIconSVG />}
+        position={{ top: 148, right: 20 }}
+        selected={selectedIconId === 'projects'}
+        onClick={() => setSelectedIconId('projects')}
+        onDoubleClick={() => openWindow('finder')}
+      />
+      <DesktopIcon
+        id="summer-exe"
+        label="summer.exe"
+        icon={<SummerExeIconSVG />}
+        position={{ top: 248, right: 20 }}
+        selected={selectedIconId === 'summer-exe'}
+        onClick={() => setSelectedIconId('summer-exe')}
+        href="https://www.summerexe.com/"
+      />
+
+      {/* Custom Created Folders from Right-Click */}
+      {customFolders.map(folder => (
+        <div key={folder.id} data-icon-id={folder.id} style={{ display: 'contents' }}>
+          <DesktopIcon
+            id={folder.id}
+            label={folder.label}
+            icon={<FolderIconSVG />}
+            position={{ top: folder.top, right: folder.right }}
+            selected={selectedIconId === folder.id}
+            onClick={() => setSelectedIconId(folder.id)}
+            onDoubleClick={() => openWindow('finder')}
+          />
+        </div>
+      ))}
+
+
+      {/* Windows */}
+      <Window id="terminal" className="window-dark">
+        <TerminalApp />
+      </Window>
+
+      <Window id="finder">
+        <FinderApp />
+      </Window>
+
+      <Window id="settings">
+        <SettingsApp />
+      </Window>
+
+      <Window id="safari">
+        <SafariApp />
+      </Window>
+
+      <Window id="mail">
+        <MailApp />
+      </Window>
+
+      <Window id="photos">
+        <PhotosApp />
+      </Window>
+
+      <Window id="messages">
+        <MessageApp />
+      </Window>
+
+      <Window id="notes">
+        <NotesApp />
+      </Window>
+
+
+
+      {/* Dock */}
+      <Dock />
+
+      {/* Jiji Easter Egg Mascot */}
+      <JijiEasterEgg onTriggerGame={() => setShowSwitch(true)} />
+
+      {/* Spotlight Search Overlay */}
+      <SpotlightSearch />
+
+      {/* Matrix Rain Fullscreen Overlay (lazy loaded) */}
+      <AnimatePresence>
+        {showMatrix && (
+          <React.Suspense fallback={null}>
+            <MatrixRain onClose={() => setShowMatrix(false)} />
+          </React.Suspense>
+        )}
+      </AnimatePresence>
+
+      {/* Context Menu, Notification Center & Sticky Notes Widget (lazy loaded) */}
+      <React.Suspense fallback={null}>
+        <ContextMenu onAction={handleContextMenuAction} />
+        <NotificationCenter />
+        <StickyNotes />
+      </React.Suspense>
+    </div>
+  );
+}
+
