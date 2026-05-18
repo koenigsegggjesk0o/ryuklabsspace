@@ -7,9 +7,14 @@ import { playSystemSound } from '@/hooks/useSound';
 
 export default function Home() {
   const [bootReady, setBootReady] = useState(false);
-  const [powerState, setPowerState] = useState<'booting' | 'on' | 'collapsing-shutdown' | 'collapsing-restart' | 'shutdown'>('booting');
+  const [powerState, setPowerState] = useState<'booting' | 'on' | 'collapsing-shutdown' | 'collapsing-restart' | 'shutdown'>('shutdown');
 
   useEffect(() => {
+    if (powerState !== 'booting') return;
+
+    // Reset states for booting
+    setBootReady(false);
+
     // Sinkronisasi Sinematik:
     // 1. Desktop dirender di bawah BootScreen tepat di detik ke-4.2 (saat slide up dimulai)
     const desktopTimer = setTimeout(() => {
@@ -25,7 +30,7 @@ export default function Home() {
       clearTimeout(desktopTimer);
       clearTimeout(powerTimer);
     };
-  }, []);
+  }, [powerState]);
 
   useEffect(() => {
     const handleShutdown = () => {
@@ -44,7 +49,10 @@ export default function Home() {
       
       // Let collapse animation finish, then trigger reload to restart the computer
       setTimeout(() => {
-        window.location.reload();
+        setPowerState('shutdown');
+        setTimeout(() => {
+          setPowerState('booting');
+        }, 100);
       }, 350);
     };
 
@@ -58,7 +66,15 @@ export default function Home() {
   }, []);
 
   const handlePowerOn = () => {
-    window.location.reload();
+    // Explicitly resume Web Audio context during user interaction to bypass browser autoplay blocks
+    try {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      const ctx = new AudioContextClass();
+      ctx.resume();
+    } catch (e) {
+      console.warn("AudioContext unlock failed:", e);
+    }
+    setPowerState('booting');
   };
 
   return (
