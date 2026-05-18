@@ -9,7 +9,7 @@ import { JijiProvider } from '@/contexts/JijiContext';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Ryuk Labs',
+  title: 'RyukLabs',
   keywords: ['portfolio', 'developer', 'Ryuk OS', 'interactive', 'creative', 'frontend', 'UI engineer'],
 };
 
