@@ -59,12 +59,9 @@ export default function Home() {
       setPowerState('collapsing-restart');
       playSystemSound('system-shutdown');
       
-      // Let collapse animation finish, then trigger reload to restart the computer
+      // Let collapse animation finish, then transition directly to booting
       setTimeout(() => {
-        setPowerState('shutdown');
-        setTimeout(() => {
-          setPowerState('booting');
-        }, 100);
+        setPowerState('booting');
       }, 350);
     };
 
