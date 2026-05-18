@@ -39,7 +39,7 @@ function getAudioContext() {
 }
 
 export function playSystemSound(
-  type: 'click' | 'open' | 'close' | 'minimize' | 'maximize' | 'error' | 'keypress' | 'spacepress' | 'boot-chime' | 'boot-click' | 'boot-pop' | 'boot-wipe' | 'jiji-meow' | 'jiji-select' | 'jiji-type' | 'jiji-print' | 'jiji-beep' | 'jiji-unlock' | 'game-back' | 'game-close' | 'system-shutdown',
+  type: 'click' | 'open' | 'close' | 'minimize' | 'maximize' | 'error' | 'keypress' | 'spacepress' | 'boot-chime' | 'boot-click' | 'boot-pop' | 'boot-wipe' | 'jiji-meow' | 'jiji-select' | 'jiji-type' | 'jiji-print' | 'jiji-beep' | 'jiji-unlock' | 'game-back' | 'game-close' | 'system-shutdown' | 'system-power-on',
   keyStr?: string,
   customFreq?: number
 ) {
@@ -795,6 +795,38 @@ export function playSystemSound(
       gainSqueal.connect(dest);
       oscSqueal.start(now);
       oscSqueal.stop(now + 0.35);
+    } else if (type === 'system-power-on') {
+      // 🔌 Realistic CRT mechanical switch click + rising high-frequency electrical squeal!
+      // 1. Heavy mechanical "click"
+      const oscClick = ctx.createOscillator();
+      const gainClick = ctx.createGain();
+      oscClick.type = 'triangle';
+      oscClick.frequency.setValueAtTime(150, now);
+      oscClick.frequency.exponentialRampToValueAtTime(30, now + 0.06);
+      
+      gainClick.gain.setValueAtTime(0.35, now);
+      gainClick.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      
+      oscClick.connect(gainClick);
+      gainClick.connect(dest);
+      oscClick.start(now);
+      oscClick.stop(now + 0.06);
+      
+      // 2. High-frequency tube power-on warm up hum / squeal (Sweeping upwards rapidly!)
+      const oscSqueal = ctx.createOscillator();
+      const gainSqueal = ctx.createGain();
+      oscSqueal.type = 'sine';
+      oscSqueal.frequency.setValueAtTime(120, now);
+      oscSqueal.frequency.exponentialRampToValueAtTime(14000, now + 0.6);
+      
+      gainSqueal.gain.setValueAtTime(0, now);
+      gainSqueal.gain.linearRampToValueAtTime(0.12, now + 0.12);
+      gainSqueal.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      
+      oscSqueal.connect(gainSqueal);
+      gainSqueal.connect(dest);
+      oscSqueal.start(now);
+      oscSqueal.stop(now + 0.6);
     }
   } catch (err) {
     console.warn('Web Audio synthesis failed:', err);
@@ -808,7 +840,7 @@ export function useSound() {
     setMuted(globalMuted);
   }, []);
 
-  const play = useCallback((type: 'click' | 'open' | 'close' | 'minimize' | 'maximize' | 'error' | 'keypress' | 'spacepress' | 'boot-chime' | 'boot-click' | 'boot-pop' | 'boot-wipe' | 'jiji-meow' | 'jiji-select' | 'jiji-type' | 'jiji-print' | 'jiji-beep' | 'jiji-unlock' | 'game-back' | 'game-close' | 'system-shutdown', keyStr?: string, customFreq?: number) => {
+  const play = useCallback((type: 'click' | 'open' | 'close' | 'minimize' | 'maximize' | 'error' | 'keypress' | 'spacepress' | 'boot-chime' | 'boot-click' | 'boot-pop' | 'boot-wipe' | 'jiji-meow' | 'jiji-select' | 'jiji-type' | 'jiji-print' | 'jiji-beep' | 'jiji-unlock' | 'game-back' | 'game-close' | 'system-shutdown' | 'system-power-on', keyStr?: string, customFreq?: number) => {
     playSystemSound(type, keyStr, customFreq);
   }, []);
 

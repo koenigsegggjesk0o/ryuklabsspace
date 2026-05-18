@@ -7,7 +7,7 @@ import { playSystemSound } from '@/hooks/useSound';
 
 export default function Home() {
   const [bootReady, setBootReady] = useState(false);
-  const [powerState, setPowerState] = useState<'booting' | 'on' | 'collapsing-shutdown' | 'collapsing-restart' | 'shutdown'>('shutdown');
+  const [powerState, setPowerState] = useState<'powering-on' | 'booting' | 'on' | 'collapsing-shutdown' | 'collapsing-restart' | 'shutdown'>('shutdown');
 
   useEffect(() => {
     if (powerState !== 'booting') return;
@@ -30,6 +30,18 @@ export default function Home() {
       clearTimeout(desktopTimer);
       clearTimeout(powerTimer);
     };
+  }, [powerState]);
+
+  useEffect(() => {
+    if (powerState !== 'powering-on') return;
+
+    playSystemSound('system-power-on');
+
+    const timer = setTimeout(() => {
+      setPowerState('booting');
+    }, 600); // 600ms CRT expand animation duration
+
+    return () => clearTimeout(timer);
   }, [powerState]);
 
   useEffect(() => {
@@ -74,7 +86,7 @@ export default function Home() {
     } catch (e) {
       console.warn("AudioContext unlock failed:", e);
     }
-    setPowerState('booting');
+    setPowerState('powering-on');
   };
 
   return (
@@ -83,10 +95,15 @@ export default function Home() {
       {powerState === 'booting' && <BootScreen />}
       {bootReady && powerState !== 'shutdown' && <Desktop />}
 
-      {/* Collapse Transitions */}
+      {/* Collapse & Expand Transitions */}
       {(powerState === 'collapsing-shutdown' || powerState === 'collapsing-restart') && (
         <div className="crt-shutdown-overlay">
           <div className="crt-shutdown-line" />
+        </div>
+      )}
+      {powerState === 'powering-on' && (
+        <div className="crt-poweron-overlay">
+          <div className="crt-poweron-line" />
         </div>
       )}
 
