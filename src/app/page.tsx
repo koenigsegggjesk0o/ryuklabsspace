@@ -79,7 +79,7 @@ export default function Home() {
 
   return (
     <>
-      {/* Active system */}
+      {/* Active system - force build v2 */}
       {powerState === 'booting' && <BootScreen />}
       {bootReady && powerState !== 'shutdown' && <Desktop />}
 
