@@ -164,8 +164,12 @@ export default function Desktop() {
     let occupantId: string | null = null;
     let isOccupantCustomFolder = false;
 
+    const isOverlap = (t: number, r: number) => {
+      return Math.round((t - TOP_OFFSET) / GRID_HEIGHT) === finalRow && Math.round((r - RIGHT_OFFSET) / GRID_WIDTH) === finalCol;
+    };
+
     for (const [key, pos] of Object.entries(iconPositions)) {
-      if (key !== id && pos.top === finalTop && pos.right === finalRight && !pos.groupId) {
+      if (key !== id && isOverlap(pos.top, pos.right) && !pos.groupId) {
         occupantId = key;
         isOccupantCustomFolder = false;
         break;
@@ -174,7 +178,7 @@ export default function Desktop() {
     
     if (!occupantId) {
       for (const folder of customFolders) {
-        if (folder.id !== id && folder.top === finalTop && folder.right === finalRight && !folder.groupId) {
+        if (folder.id !== id && isOverlap(folder.top, folder.right) && !folder.groupId) {
           occupantId = folder.id;
           isOccupantCustomFolder = true;
           break;
@@ -184,7 +188,7 @@ export default function Desktop() {
 
     if (!occupantId) {
       for (const group of appGroups) {
-        if (group.id !== id && group.top === finalTop && group.right === finalRight) {
+        if (group.id !== id && isOverlap(group.top, group.right)) {
           occupantId = group.id;
           break; // It's an AppGroup
         }
@@ -239,6 +243,8 @@ export default function Desktop() {
     localStorage.setItem('ryuk-custom-folders', JSON.stringify(updatedCustomFolders));
     localStorage.setItem('ryuk-icon-positions', JSON.stringify(updatedIconPositions));
     localStorage.setItem('ryuk-app-groups', JSON.stringify(updatedAppGroups));
+
+    return { deltaX: finalRight - currentRight, deltaY: finalTop - currentTop };
   };
 
   // Handle custom folder deletion from Jiggle Mode 'X' badge
@@ -684,9 +690,9 @@ export default function Desktop() {
                     onEnterJiggleMode={() => setIsJiggleMode(true)}
                     onUpdatePosition={(dx, dy) => {
                       // Allow dragging OUT of the folder
-                      // We give it an arbitrary grid coordinate roughly where the user dragged it
-                      handleUpdatePosition(item.id, dx, dy, item.isCustom);
+                      const result = handleUpdatePosition(item.id, dx, dy, item.isCustom);
                       if (!isJiggleMode) setOpenGroupId(null); // close folder on drop
+                      return result;
                     }}
                     onClick={() => {
                       if (!isJiggleMode) {

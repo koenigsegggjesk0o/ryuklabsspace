@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion, useMotionValue } from 'framer-motion';
+import { motion, useMotionValue, animate } from 'framer-motion';
 import './DesktopIcon.css';
 
 export interface GroupItemData {
@@ -19,7 +19,7 @@ interface AppGroupIconProps {
   selected?: boolean;
   isJiggleMode?: boolean;
   onClick?: () => void;
-  onUpdatePosition?: (dx: number, dy: number) => void;
+  onUpdatePosition?: (dx: number, dy: number) => { deltaX: number; deltaY: number } | void;
 }
 
 export default function AppGroupIcon({
@@ -39,7 +39,6 @@ export default function AppGroupIcon({
 
   return (
     <motion.button
-      layout
       id={id}
       className={`desktop-icon ${selected ? 'selected' : ''} ${isJiggleMode ? 'jiggling' : ''}`}
       style={{ top: position.top, right: position.right, x, y }}
@@ -52,9 +51,19 @@ export default function AppGroupIcon({
       dragMomentum={false}
       onDragEnd={(e: any, info: any) => {
         if (onUpdatePosition) {
-          onUpdatePosition(info.offset.x, info.offset.y);
-          x.set(0);
-          y.set(0);
+          const result = onUpdatePosition(info.offset.x, info.offset.y);
+          if (result) {
+            const { deltaX, deltaY } = result;
+            const currentX = x.get();
+            const currentY = y.get();
+            x.set(currentX + deltaX);
+            y.set(currentY - deltaY);
+            animate(x, 0, { type: 'spring', stiffness: 200, damping: 25 });
+            animate(y, 0, { type: 'spring', stiffness: 200, damping: 25 });
+          } else {
+            x.set(0);
+            y.set(0);
+          }
         }
       }}
       whileDrag={{ scale: 1.15, zIndex: 100, filter: 'drop-shadow(0 15px 15px rgba(0,0,0,0.3))' }}

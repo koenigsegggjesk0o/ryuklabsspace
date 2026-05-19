@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion, useMotionValue } from 'framer-motion';
+import { motion, useMotionValue, animate } from 'framer-motion';
 import { useWindowManager } from '@/contexts/WindowManager';
 import { playSystemSound } from '@/hooks/useSound';
 import './DesktopIcon.css';
@@ -14,7 +14,7 @@ interface DesktopIconProps {
   selected?: boolean;
   isJiggleMode?: boolean;
   onEnterJiggleMode?: () => void;
-  onUpdatePosition?: (dx: number, dy: number) => void;
+  onUpdatePosition?: (dx: number, dy: number) => { deltaX: number; deltaY: number } | void;
   onDoubleClick?: () => void;
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
@@ -59,7 +59,6 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
 
   return (
     <Component
-      layout
       id={id}
       className={`desktop-icon ${selected ? 'selected' : ''} ${isJiggleMode ? 'jiggling' : ''}`}
       style={{ top: position.top, right: position.right, x, y }}
@@ -73,11 +72,23 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
       dragMomentum={false}
       onDragEnd={(e: any, info: any) => {
         if (onUpdatePosition) {
-          onUpdatePosition(info.offset.x, info.offset.y);
-          // Instantly reset Framer Motion's internal transform back to 0
-          // because the parent will update our 'top' and 'right' CSS props!
-          x.set(0);
-          y.set(0);
+          const result = onUpdatePosition(info.offset.x, info.offset.y);
+          if (result) {
+            const { deltaX, deltaY } = result;
+            const currentX = x.get();
+            const currentY = y.get();
+            // Instantly offset the transform to counteract the CSS top/right state change
+            // so the icon doesn't visually jump from the cursor position.
+            x.set(currentX + deltaX);
+            y.set(currentY - deltaY);
+            
+            // Smoothly animate the offset back to 0 (origin)
+            animate(x, 0, { type: 'spring', stiffness: 200, damping: 25 });
+            animate(y, 0, { type: 'spring', stiffness: 200, damping: 25 });
+          } else {
+            x.set(0);
+            y.set(0);
+          }
         }
       }}
       whileDrag={{ scale: 1.15, zIndex: 100, filter: 'drop-shadow(0 15px 15px rgba(0,0,0,0.3))' }}
