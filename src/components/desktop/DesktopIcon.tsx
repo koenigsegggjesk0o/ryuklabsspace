@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion, useMotionValue, animate } from 'framer-motion';
-import { useWindowManager } from '@/contexts/WindowManager';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { playSystemSound } from '@/hooks/useSound';
 import './DesktopIcon.css';
 
@@ -13,25 +12,23 @@ interface DesktopIconProps {
   position: { top: number; right: number };
   selected?: boolean;
   isJiggleMode?: boolean;
-  dragSelectedIds?: string[];
   onEnterJiggleMode?: () => void;
-  onUpdatePosition?: (dx: number, dy: number) => { deltaX: number; deltaY: number } | void;
-  onGroupDrag?: (dx: number, dy: number, sourceId: string) => void;
+  onIconDragStart?: (id: string, e: React.PointerEvent) => void;
   onDoubleClick?: () => void;
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
   href?: string;
 }
 
-export default function DesktopIcon({ id, label, icon, position, selected, isJiggleMode, dragSelectedIds, onEnterJiggleMode, onUpdatePosition, onGroupDrag, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
+export default function DesktopIcon({ id, label, icon, position, selected, isJiggleMode, onEnterJiggleMode, onIconDragStart, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
   const timerRef = React.useRef<NodeJS.Timeout | null>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  const isDraggingRef = React.useRef(false);
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isDraggingRef.current) { isDraggingRef.current = false; return; }
     if (isJiggleMode) {
-      e.preventDefault(); // Prevent <a> tag from opening the URL during Jiggle Mode
+      e.preventDefault();
       return; 
     }
     playSystemSound('click');
@@ -43,12 +40,19 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
     if (onContextMenu) onContextMenu(e);
   };
 
-  const startPress = () => {
-    if (isJiggleMode) return;
-    timerRef.current = setTimeout(() => {
-      playSystemSound('boot-pop');
-      if (onEnterJiggleMode) onEnterJiggleMode();
-    }, 800); // 800ms long press to enter jiggle mode
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (isJiggleMode) {
+      // In jiggle mode: start drag via parent
+      e.preventDefault();
+      e.stopPropagation();
+      if (onIconDragStart) onIconDragStart(id, e);
+    } else {
+      // Not jiggle mode: long press to enter jiggle
+      timerRef.current = setTimeout(() => {
+        playSystemSound('boot-pop');
+        if (onEnterJiggleMode) onEnterJiggleMode();
+      }, 800);
+    }
   };
 
   const cancelPress = () => {
@@ -60,49 +64,19 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
     ? { href, target: "_blank", rel: "noopener noreferrer" } 
     : {};
 
-  const jiggleDuration = 0.25 + (id.length % 3) * 0.05; // Slightly offset jiggle speeds
+  const jiggleDuration = 0.25 + (id.length % 3) * 0.05;
 
   return (
     <Component
       id={id}
       className={`desktop-icon ${selected ? 'selected' : ''} ${isJiggleMode ? 'jiggling' : ''}`}
-      style={{ top: position.top, right: position.right, x, y }}
+      style={{ top: position.top, right: position.right }}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
       onDoubleClick={onDoubleClick}
-      onPointerDown={startPress}
+      onPointerDown={handlePointerDown}
       onPointerUp={cancelPress}
       onPointerLeave={cancelPress}
-      drag={isJiggleMode}
-      dragMomentum={false}
-      onDragEnd={(e: any, info: any) => {
-        const isGroupDrag = dragSelectedIds && dragSelectedIds.length > 1 && dragSelectedIds.includes(id);
-        
-        if (isGroupDrag && onGroupDrag) {
-          // GROUP DRAG: Apply the same delta to all selected icons
-          onGroupDrag(info.offset.x, info.offset.y, id);
-          // Spring back this icon's transform
-          animate(x, 0, { type: 'spring', stiffness: 150, damping: 22 });
-          animate(y, 0, { type: 'spring', stiffness: 150, damping: 22 });
-        } else if (onUpdatePosition) {
-          // SINGLE DRAG: Existing logic
-          const result = onUpdatePosition(info.offset.x, info.offset.y);
-          if (result) {
-            const { deltaX, deltaY } = result;
-            // Compensate for CSS right-based positioning:
-            // After state change, icon jumps to new grid slot.
-            // Set transform to keep icon visually at drop point, then spring to 0.
-            x.set(info.offset.x + deltaX);
-            y.set(info.offset.y - deltaY);
-            animate(x, 0, { type: 'spring', stiffness: 150, damping: 22 });
-            animate(y, 0, { type: 'spring', stiffness: 150, damping: 22 });
-          } else {
-            animate(x, 0, { type: 'spring', stiffness: 150, damping: 22 });
-            animate(y, 0, { type: 'spring', stiffness: 150, damping: 22 });
-          }
-        }
-      }}
-      whileDrag={{ scale: 1.15, zIndex: 100, filter: 'drop-shadow(0 15px 15px rgba(0,0,0,0.3))' }}
       animate={isJiggleMode ? { rotate: [-2.5, 2.5, -2.5] } : { rotate: 0 }}
       whileHover={isJiggleMode ? {} : { scale: 1.04, y: -2 }}
       whileTap={isJiggleMode ? {} : { scale: 0.96 }}
@@ -112,7 +86,6 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
           : { type: 'spring', stiffness: 400, damping: 20 },
         scale: { type: 'spring', stiffness: 400, damping: 20 },
         y: { type: 'spring', stiffness: 400, damping: 20 },
-        x: { type: 'spring', stiffness: 400, damping: 20 }
       }}
       {...componentProps}
     >
