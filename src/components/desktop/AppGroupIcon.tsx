@@ -54,10 +54,9 @@ export default function AppGroupIcon({
           const result = onUpdatePosition(info.offset.x, info.offset.y);
           if (result) {
             const { deltaX, deltaY } = result;
-            const currentX = x.get();
-            const currentY = y.get();
-            x.set(currentX + deltaX);
-            y.set(currentY - deltaY);
+            // Apply absolute delta offset from the new snapped position
+            x.set(deltaX);
+            y.set(-deltaY);
             animate(x, 0, { type: 'spring', stiffness: 200, damping: 25 });
             animate(y, 0, { type: 'spring', stiffness: 200, damping: 25 });
           } else {

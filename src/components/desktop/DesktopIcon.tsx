@@ -78,12 +78,10 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
           const result = onUpdatePosition(info.offset.x, info.offset.y);
           if (result) {
             const { deltaX, deltaY } = result;
-            const currentX = x.get();
-            const currentY = y.get();
-            // Instantly offset the transform to counteract the CSS top/right state change
-            // so the icon doesn't visually jump from the cursor position.
-            x.set(currentX + deltaX);
-            y.set(currentY - deltaY);
+            // The deltaX/deltaY returned from Desktop is already the absolute required offset
+            // from the new snapped position. No need to add currentX/currentY!
+            x.set(deltaX);
+            y.set(-deltaY);
             
             // Smoothly animate the offset back to 0 (origin)
             animate(x, 0, { type: 'spring', stiffness: 200, damping: 25 });
