@@ -98,6 +98,8 @@ export default function Desktop() {
 
   const [customFolders, setCustomFolders] = useState<{ id: string; label: string; top: number; right: number }[]>([]);
   const [selectedIconId, setSelectedIconId] = useState<string | null>(null);
+  const [dragSelection, setDragSelection] = useState<{ startX: number, startY: number, endX: number, endY: number } | null>(null);
+  const [dragSelectedIds, setDragSelectedIds] = useState<string[]>([]);
 
   // Sync selection events from context menu
   React.useEffect(() => {
@@ -247,7 +249,69 @@ export default function Desktop() {
   };
 
   return (
-    <div className="desktop" data-theme={theme} onClick={handleDesktopClick} onDoubleClick={handleDesktopDoubleClick}>
+    <div 
+      className="desktop" 
+      data-theme={theme} 
+      onClick={handleDesktopClick} 
+      onDoubleClick={handleDesktopDoubleClick}
+      onMouseDown={(e) => {
+        const target = e.target as Element;
+        if (target.classList.contains('desktop') || target.classList.contains('desktop-wallpaper') || target.classList.contains('wallpaper-gradient')) {
+          setDragSelection({ startX: e.clientX, startY: e.clientY, endX: e.clientX, endY: e.clientY });
+          setSelectedIconId(null);
+          setDragSelectedIds([]);
+        }
+      }}
+      onMouseMove={(e) => {
+        if (dragSelection) {
+          const newSelection = { ...dragSelection, endX: e.clientX, endY: e.clientY };
+          setDragSelection(newSelection);
+          
+          const left = Math.min(newSelection.startX, newSelection.endX);
+          const top = Math.min(newSelection.startY, newSelection.endY);
+          const right = Math.max(newSelection.startX, newSelection.endX);
+          const bottom = Math.max(newSelection.startY, newSelection.endY);
+
+          const icons = document.querySelectorAll('.desktop-icon');
+          const selected: string[] = [];
+          icons.forEach(icon => {
+            const rect = icon.getBoundingClientRect();
+            if (rect.left < right && rect.right > left && rect.top < bottom && rect.bottom > top) {
+              const id = icon.id || icon.parentElement?.getAttribute('data-icon-id');
+              if (id) selected.push(id);
+            }
+          });
+          setDragSelectedIds(selected);
+        }
+      }}
+      onMouseUp={() => {
+        if (dragSelection) {
+          if (dragSelectedIds.length === 1) {
+            setSelectedIconId(dragSelectedIds[0]);
+          }
+          setDragSelection(null);
+        }
+      }}
+      onMouseLeave={() => {
+        if (dragSelection) {
+          setDragSelection(null);
+        }
+      }}
+    >
+      {/* Drag Selection Box */}
+      {dragSelection && (
+        <div style={{
+          position: 'absolute',
+          border: '1px solid rgba(0, 120, 215, 0.8)',
+          backgroundColor: 'rgba(0, 120, 215, 0.3)',
+          left: Math.min(dragSelection.startX, dragSelection.endX),
+          top: Math.min(dragSelection.startY, dragSelection.endY),
+          width: Math.abs(dragSelection.endX - dragSelection.startX),
+          height: Math.abs(dragSelection.endY - dragSelection.startY),
+          pointerEvents: 'none',
+          zIndex: 40,
+        }} />
+      )}
       {/* Wallpaper */}
       <div 
         className="desktop-wallpaper" 
@@ -309,7 +373,7 @@ export default function Desktop() {
         label="Documents"
         icon={<FolderIconSVG />}
         position={{ top: 48, right: 20 }}
-        selected={selectedIconId === 'documents'}
+        selected={selectedIconId === 'documents' || dragSelectedIds.includes('documents')}
         onClick={() => setSelectedIconId('documents')}
         onDoubleClick={() => openWindow('finder')}
       />
@@ -318,7 +382,7 @@ export default function Desktop() {
         label="Projects"
         icon={<FolderIconSVG />}
         position={{ top: 148, right: 20 }}
-        selected={selectedIconId === 'projects'}
+        selected={selectedIconId === 'projects' || dragSelectedIds.includes('projects')}
         onClick={() => setSelectedIconId('projects')}
         onDoubleClick={() => openWindow('finder')}
       />
@@ -327,7 +391,7 @@ export default function Desktop() {
         label="summer.exe"
         icon={<SummerExeIconSVG />}
         position={{ top: 248, right: 20 }}
-        selected={selectedIconId === 'summer-exe'}
+        selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
         onClick={() => setSelectedIconId('summer-exe')}
         href="https://www.summerexe.com/"
       />
@@ -340,7 +404,7 @@ export default function Desktop() {
             label={folder.label}
             icon={<FolderIconSVG />}
             position={{ top: folder.top, right: folder.right }}
-            selected={selectedIconId === folder.id}
+            selected={selectedIconId === folder.id || dragSelectedIds.includes(folder.id)}
             onClick={() => setSelectedIconId(folder.id)}
             onDoubleClick={() => openWindow('finder')}
           />

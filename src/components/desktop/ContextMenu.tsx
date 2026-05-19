@@ -83,9 +83,11 @@ export default function ContextMenu({ onAction }: ContextMenuProps) {
                                 target.classList.contains('jiji-img');
 
     if (!desktopIcon && !isDesktopBackground) {
-      return; // Fallback to system context menu for other apps
+      // Force custom context menu everywhere to prevent default browser menu
+      e.preventDefault();
+      setMenuType('desktop');
+      setTargetIconId(null);
     }
-    
     e.preventDefault();
     playSystemSound('click');
 

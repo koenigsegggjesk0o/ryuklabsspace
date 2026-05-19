@@ -6,7 +6,7 @@ import { Wifi, Battery, BatteryCharging, Search, SlidersHorizontal, Volume2, Vol
 import { useWindowManager } from '@/contexts/WindowManager';
 import { useSpotify } from '@/contexts/SpotifyContext';
 import { useBattery } from '@/hooks/useBattery';
-import { useSound } from '@/hooks/useSound';
+import { useSound, playSystemSound } from '@/hooks/useSound';
 import {
   FinderIcon, SafariIcon, MailIcon, TerminalIcon, PhotosIcon, SettingsIcon, MessagesIcon, NotesIcon,
 } from '@/components/dock/Dock';
@@ -63,12 +63,13 @@ export default function MenuBar() {
   useEffect(() => {
     if (battery.supported && battery.charging !== prevCharging.current) {
       prevCharging.current = battery.charging;
-      setDiMessage(battery.charging ? 'Charging' : 'On Battery');
+      playSystemSound('beep');
+      setDiMessage(battery.charging ? '🔋 Power Connected ⚡' : '🔋 On Battery');
       setDiExpanded(true);
       const t = setTimeout(() => {
         setDiExpanded(false);
         setTimeout(() => setDiMessage(null), 400); // clear after collapse
-      }, 2500);
+      }, 3500); // stay expanded slightly longer
       return () => clearTimeout(t);
     }
   }, [battery.charging, battery.supported]);
