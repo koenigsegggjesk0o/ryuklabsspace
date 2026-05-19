@@ -224,6 +224,30 @@ export default function Desktop() {
        }
     }
 
+    // --- Cleanup Empty or Single-Item Groups ---
+    updatedAppGroups.forEach(group => {
+      const itemsInGroup = [
+        ...Object.keys(updatedIconPositions).filter(k => updatedIconPositions[k].groupId === group.id).map(k => ({ id: k, isCustom: false })),
+        ...updatedCustomFolders.filter(f => f.groupId === group.id).map(f => ({ id: f.id, isCustom: true }))
+      ];
+      
+      if (itemsInGroup.length <= 1) {
+        // Dismantle the group
+        updatedAppGroups = updatedAppGroups.filter(g => g.id !== group.id);
+        if (openGroupId === group.id) setOpenGroupId(null);
+        
+        // If there's 1 item left, return it to the desktop at the group's old position
+        if (itemsInGroup.length === 1) {
+          const remaining = itemsInGroup[0];
+          if (remaining.isCustom) {
+            updatedCustomFolders = updatedCustomFolders.map(f => f.id === remaining.id ? { ...f, groupId: undefined, top: group.top, right: group.right } : f);
+          } else {
+            updatedIconPositions[remaining.id] = { ...updatedIconPositions[remaining.id], groupId: undefined, top: group.top, right: group.right };
+          }
+        }
+      }
+    });
+
     // Save states
     setCustomFolders(updatedCustomFolders);
     setIconPositions(updatedIconPositions);
@@ -612,15 +636,14 @@ export default function Desktop() {
       <AnimatePresence>
         {openGroupId && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.8, x: "-50%", y: "-50%" }}
+            animate={{ opacity: 1, scale: 1, x: "-50%", y: "-50%" }}
+            exit={{ opacity: 0, scale: 0.8, x: "-50%", y: "-50%" }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             style={{
               position: 'absolute',
               top: '50%',
               left: '50%',
-              transform: 'translate(-50%, -50%)',
               width: 400,
               height: 400,
               backgroundColor: 'rgba(255, 255, 255, 0.4)',

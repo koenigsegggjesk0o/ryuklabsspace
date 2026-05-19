@@ -98,8 +98,8 @@ export default function AppGroupIcon({
         }}
       >
         {items.slice(0, 9).map((item, idx) => (
-          <div key={item.id} style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ transform: 'scale(0.35)' }}>
+          <div key={item.id} style={{ width: 14, height: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+            <div style={{ position: 'absolute', transform: 'scale(0.28)', transformOrigin: 'center' }}>
               {item.icon}
             </div>
           </div>
