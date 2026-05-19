@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useWindowManager } from '@/contexts/WindowManager';
-import { AnimatePresence } from 'framer-motion';
 import MenuBar from '@/components/menubar/MenuBar';
 import Dock from '@/components/dock/Dock';
 import ControlCenter from '@/components/controlcenter/ControlCenter';
@@ -102,7 +102,7 @@ export default function Desktop() {
   const TOP_OFFSET = 48;
   const RIGHT_OFFSET = 20;
 
-  const [iconPositions, setIconPositions] = useState<Record<string, { top: number, right: number }>>({
+  const [iconPositions, setIconPositions] = useState<Record<string, { top: number, right: number, groupId?: string }>>({
     'documents': { top: TOP_OFFSET, right: RIGHT_OFFSET },
     'projects': { top: TOP_OFFSET + GRID_HEIGHT, right: RIGHT_OFFSET },
     'summer-exe': { top: TOP_OFFSET + GRID_HEIGHT * 2, right: RIGHT_OFFSET }
@@ -670,7 +670,7 @@ export default function Desktop() {
               padding: 30,
               gap: 20
             }}
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
           >
             {/* Render icons inside the opened group */}
             {[
