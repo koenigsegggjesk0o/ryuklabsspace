@@ -442,7 +442,19 @@ export default function Desktop() {
   const handleDesktopClick = (e: React.MouseEvent) => {
     if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('wallpaper-gradient') || (e.target as HTMLElement).classList.contains('desktop-wallpaper')) {
       setSelectedIconId(null);
+      setDragSelectedIds([]);
     }
+  };
+
+  // Smart click handler: preserves group selection if icon is already in the group
+  const handleIconClick = (id: string) => {
+    if (dragSelectedIds.length > 1 && dragSelectedIds.includes(id)) {
+      // Already part of a group selection — do NOT reset
+      return;
+    }
+    // Single click on an unselected icon — reset to just this one
+    setDragSelectedIds([]);
+    setSelectedIconId(id);
   };
 
   const handleDesktopDoubleClick = (e: React.MouseEvent) => {
@@ -591,10 +603,11 @@ export default function Desktop() {
           icon={<FolderIconSVG />}
           position={iconPositions['documents']}
           selected={selectedIconId === 'documents' || dragSelectedIds.includes('documents')}
+          isGroupSelected={dragSelectedIds.length > 1 && dragSelectedIds.includes('documents')}
           isJiggleMode={isJiggleMode}
           onEnterJiggleMode={() => setIsJiggleMode(true)}
           onIconDragStart={handleIconDragStart}
-          onClick={() => setSelectedIconId('documents')}
+          onClick={() => handleIconClick('documents')}
           onDoubleClick={() => openWindow('finder')}
         />
       )}
@@ -605,10 +618,11 @@ export default function Desktop() {
           icon={<FolderIconSVG />}
           position={iconPositions['projects']}
           selected={selectedIconId === 'projects' || dragSelectedIds.includes('projects')}
+          isGroupSelected={dragSelectedIds.length > 1 && dragSelectedIds.includes('projects')}
           isJiggleMode={isJiggleMode}
           onEnterJiggleMode={() => setIsJiggleMode(true)}
           onIconDragStart={handleIconDragStart}
-          onClick={() => setSelectedIconId('projects')}
+          onClick={() => handleIconClick('projects')}
           onDoubleClick={() => openWindow('finder')}
         />
       )}
@@ -619,10 +633,11 @@ export default function Desktop() {
           icon={<SummerExeIconSVG />}
           position={iconPositions['summer-exe']}
           selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
+          isGroupSelected={dragSelectedIds.length > 1 && dragSelectedIds.includes('summer-exe')}
           isJiggleMode={isJiggleMode}
           onEnterJiggleMode={() => setIsJiggleMode(true)}
           onIconDragStart={handleIconDragStart}
-          onClick={() => setSelectedIconId('summer-exe')}
+          onClick={() => handleIconClick('summer-exe')}
           href="https://www.summerexe.com/"
         />
       )}
@@ -636,10 +651,11 @@ export default function Desktop() {
             icon={<FolderIconSVG />}
             position={{ top: folder.top, right: folder.right }}
             selected={selectedIconId === folder.id || dragSelectedIds.includes(folder.id)}
+            isGroupSelected={dragSelectedIds.length > 1 && dragSelectedIds.includes(folder.id)}
             isJiggleMode={isJiggleMode}
             onEnterJiggleMode={() => setIsJiggleMode(true)}
             onIconDragStart={handleIconDragStart}
-            onClick={() => setSelectedIconId(folder.id)}
+            onClick={() => handleIconClick(folder.id)}
             onDoubleClick={() => openWindow('finder')}
           />
         </div>

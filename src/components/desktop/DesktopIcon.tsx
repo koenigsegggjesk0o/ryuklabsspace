@@ -12,6 +12,7 @@ interface DesktopIconProps {
   position: { top: number; right: number };
   selected?: boolean;
   isJiggleMode?: boolean;
+  isGroupSelected?: boolean; // true when this icon is part of a multi-select group
   onEnterJiggleMode?: () => void;
   onIconDragStart?: (id: string, e: React.PointerEvent) => void;
   onDoubleClick?: () => void;
@@ -21,20 +22,34 @@ interface DesktopIconProps {
 }
 
 export default function DesktopIcon({
-  id, label, icon, position, selected, isJiggleMode,
+  id, label, icon, position, selected, isJiggleMode, isGroupSelected,
   onEnterJiggleMode, onIconDragStart, onDoubleClick, onClick, onContextMenu, href
 }: DesktopIconProps) {
   const longPressTimer = React.useRef<NodeJS.Timeout | null>(null);
+  const didDragRef = React.useRef(false);
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    didDragRef.current = false;
+
+    // Case 1: Jiggle mode → always drag
     if (isJiggleMode && onIconDragStart) {
-      // Jiggle mode → delegate drag to parent (Desktop.tsx)
       e.preventDefault();
       e.stopPropagation();
+      didDragRef.current = true;
       onIconDragStart(id, e);
       return;
     }
-    // Normal mode → long press detection for entering jiggle
+
+    // Case 2: Normal mode, but this icon is part of a multi-select group → drag the group
+    if (isGroupSelected && onIconDragStart) {
+      e.preventDefault();
+      e.stopPropagation();
+      didDragRef.current = true;
+      onIconDragStart(id, e);
+      return;
+    }
+
+    // Case 3: Normal mode, single icon → long press to enter jiggle
     longPressTimer.current = setTimeout(() => {
       playSystemSound('boot-pop');
       if (onEnterJiggleMode) onEnterJiggleMode();
@@ -47,6 +62,8 @@ export default function DesktopIcon({
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    // If we just finished a drag, swallow the click
+    if (didDragRef.current) { didDragRef.current = false; return; }
     if (isJiggleMode) { e.preventDefault(); return; }
     playSystemSound('click');
     if (href) {
