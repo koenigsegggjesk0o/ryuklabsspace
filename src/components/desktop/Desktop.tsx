@@ -117,18 +117,6 @@ export default function Desktop() {
   const [dragSelectedIds, setDragSelectedIds] = useState<string[]>([]);
   const [isJiggleMode, setIsJiggleMode] = useState(false);
 
-  // Load persistent icon positions
-  React.useEffect(() => {
-    try {
-      const savedPos = localStorage.getItem('ryuk-icon-positions');
-      if (savedPos) setIconPositions(JSON.parse(savedPos));
-      const savedFolders = localStorage.getItem('ryuk-custom-folders');
-      if (savedFolders) setCustomFolders(JSON.parse(savedFolders));
-      const savedGroups = localStorage.getItem('ryuk-app-groups');
-      if (savedGroups) setAppGroups(JSON.parse(savedGroups));
-    } catch {}
-  }, []);
-
   const handleUpdatePosition = (id: string, dx: number, dy: number, isCustomFolder: boolean = false) => {
     let currentTop = 0;
     let currentRight = 0;
@@ -240,9 +228,6 @@ export default function Desktop() {
     setCustomFolders(updatedCustomFolders);
     setIconPositions(updatedIconPositions);
     setAppGroups(updatedAppGroups);
-    localStorage.setItem('ryuk-custom-folders', JSON.stringify(updatedCustomFolders));
-    localStorage.setItem('ryuk-icon-positions', JSON.stringify(updatedIconPositions));
-    localStorage.setItem('ryuk-app-groups', JSON.stringify(updatedAppGroups));
 
     return { deltaX: finalRight - currentRight, deltaY: finalTop - currentTop };
   };
@@ -252,40 +237,29 @@ export default function Desktop() {
     const handleDelete = (e: Event) => {
       const id = (e as CustomEvent).detail;
       if (id) {
-        const updated = customFolders.filter(f => f.id !== id);
-        setCustomFolders(updated);
-        localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+        setCustomFolders(prev => prev.filter(f => f.id !== id));
         if (selectedIconId === id) setSelectedIconId(null);
         playSystemSound('minimize');
       }
     };
     document.addEventListener('delete-custom-folder', handleDelete);
     return () => document.removeEventListener('delete-custom-folder', handleDelete);
-  }, [customFolders, selectedIconId]);
+  }, [selectedIconId]);
 
   // Handle App Group deletion from Jiggle Mode 'X' badge
   React.useEffect(() => {
     const handleDeleteGroup = (e: Event) => {
       const id = (e as CustomEvent).detail;
       if (id) {
-        setCustomFolders(prev => {
-          const updated = prev.map(f => f.groupId === id ? { ...f, groupId: undefined } : f);
-          localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
-          return updated;
-        });
+        setCustomFolders(prev => prev.map(f => f.groupId === id ? { ...f, groupId: undefined } : f));
         setIconPositions(prev => {
           const updated = { ...prev };
           Object.keys(updated).forEach(k => {
             if (updated[k].groupId === id) updated[k].groupId = undefined;
           });
-          localStorage.setItem('ryuk-icon-positions', JSON.stringify(updated));
           return updated;
         });
-        setAppGroups(prev => {
-          const updated = prev.filter(g => g.id !== id);
-          localStorage.setItem('ryuk-app-groups', JSON.stringify(updated));
-          return updated;
-        });
+        setAppGroups(prev => prev.filter(g => g.id !== id));
         playSystemSound('minimize');
       }
     };
@@ -309,9 +283,7 @@ export default function Desktop() {
       if ((e.key === 'Backspace' || e.key === 'Delete') && selectedIconId) {
         if (selectedIconId.startsWith('folder-')) {
           e.preventDefault();
-          const updated = customFolders.filter(f => f.id !== selectedIconId);
-          setCustomFolders(updated);
-          localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+          setCustomFolders(prev => prev.filter(f => f.id !== selectedIconId));
           setSelectedIconId(null);
           playSystemSound('minimize');
         }
@@ -319,19 +291,14 @@ export default function Desktop() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIconId, customFolders]);
+  }, [selectedIconId]);
 
-  // Load custom folders on mount and clear previous cluttered session data instantly
+  // Actively clear previous session data instantly on mount
   React.useEffect(() => {
     try {
+      localStorage.removeItem('ryuk-icon-positions');
       localStorage.removeItem('ryuk-custom-folders');
-      setCustomFolders([]);
-      // Clear with a short timeout to force HMR state purge in active browser tab
-      const timer = setTimeout(() => {
-        setCustomFolders([]);
-        localStorage.removeItem('ryuk-custom-folders');
-      }, 50);
-      return () => clearTimeout(timer);
+      localStorage.removeItem('ryuk-app-groups');
     } catch {}
   }, []);
 
@@ -360,13 +327,11 @@ export default function Desktop() {
       };
       const updated = [...customFolders, newFolder];
       setCustomFolders(updated);
-      localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
       playSystemSound('click');
     } else if (action.startsWith('delete-folder:')) {
       const idToDelete = action.replace('delete-folder:', '');
       const updated = customFolders.filter(f => f.id !== idToDelete);
       setCustomFolders(updated);
-      localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
       if (selectedIconId === idToDelete) setSelectedIconId(null);
       playSystemSound('minimize');
     } else if (action === 'clean-up-folders') {
