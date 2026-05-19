@@ -213,17 +213,22 @@ export default function JijiEasterEgg({ onTriggerGame }: JijiEasterEggProps) {
         whileTap={isJijiUnlocked ? { scale: 0.95 } : {}}
         style={{ cursor: isJijiUnlocked ? 'pointer' : 'default' }}
       >
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {isJijiUnlocked ? (
             <motion.img
               key="jiji-awake"
               src={isBlinking ? "/jiji_merem.png" : "/jiji_melek.png"}
               alt="Jiji the Cat (Awake)"
               className="jiji-img"
-              initial={{ opacity: 0, scaleY: 0.5, scaleX: 1.2, y: 15 }}
-              animate={{ opacity: 1, scaleY: [0.5, 1.1, 1], scaleX: [1.2, 0.95, 1], y: [15, -2, 0] }}
-              exit={{ opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
-              transition={{ duration: 0.5, times: [0, 0.6, 1], ease: 'easeOut' }}
+              initial={{ opacity: 0, scaleY: 0.6, scaleX: 1.2, y: 15 }}
+              animate={{ opacity: 1, scaleY: 1, scaleX: 1, y: 0 }}
+              exit={{ opacity: 0, scaleY: 0.6, scaleX: 1.2, y: 15 }}
+              transition={{ 
+                type: 'spring',
+                stiffness: 300,
+                damping: 12,
+                mass: 0.6
+              }}
               style={{ willChange: 'transform, opacity' }}
               draggable={false}
             />
@@ -233,11 +238,16 @@ export default function JijiEasterEgg({ onTriggerGame }: JijiEasterEggProps) {
               src="/jiji_merem.png"
               alt="Jiji the Cat (Sleeping)"
               className="jiji-img"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, scale: 1.05, filter: 'blur(4px)' }}
-              transition={{ duration: 0.5 }}
-              style={{ willChange: 'opacity, filter' }}
+              initial={{ opacity: 0, scaleY: 0.6, scaleX: 1.2, y: 15 }}
+              animate={{ opacity: 1, scaleY: 1, scaleX: 1, y: 0 }}
+              exit={{ opacity: 0, scaleY: 0.6, scaleX: 1.2, y: 15 }}
+              transition={{ 
+                type: 'spring',
+                stiffness: 300,
+                damping: 12,
+                mass: 0.6
+              }}
+              style={{ willChange: 'transform, opacity' }}
               draggable={false}
             />
           )}
