@@ -28,7 +28,10 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isJiggleMode) return; // Prevent normal click when jiggling
+    if (isJiggleMode) {
+      e.preventDefault(); // Prevent <a> tag from opening the URL during Jiggle Mode
+      return; 
+    }
     playSystemSound('click');
     if (onClick) onClick();
   };
