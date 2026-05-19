@@ -8,6 +8,7 @@ import Dock from '@/components/dock/Dock';
 import ControlCenter from '@/components/controlcenter/ControlCenter';
 import DesktopIcon, { FolderIconSVG, SummerExeIconSVG } from '@/components/desktop/DesktopIcon';
 import Window from '@/components/window/Window';
+import AppGroupIcon from '@/components/desktop/AppGroupIcon';
 // import TerminalApp from '@/components/apps/terminal/TerminalApp';
 // import FinderApp from '@/components/apps/finder/FinderApp';
 // import SettingsApp from '@/components/apps/settings/SettingsApp';
@@ -107,7 +108,10 @@ export default function Desktop() {
     'summer-exe': { top: TOP_OFFSET + GRID_HEIGHT * 2, right: RIGHT_OFFSET }
   });
 
-  const [customFolders, setCustomFolders] = useState<{ id: string; label: string; top: number; right: number }[]>([]);
+  const [customFolders, setCustomFolders] = useState<{ id: string; label: string; top: number; right: number; groupId?: string }[]>([]);
+  const [appGroups, setAppGroups] = useState<{ id: string; label: string; top: number; right: number }[]>([]);
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
+
   const [selectedIconId, setSelectedIconId] = useState<string | null>(null);
   const [dragSelection, setDragSelection] = useState<{ startX: number, startY: number, endX: number, endY: number } | null>(null);
   const [dragSelectedIds, setDragSelectedIds] = useState<string[]>([]);
@@ -116,8 +120,12 @@ export default function Desktop() {
   // Load persistent icon positions
   React.useEffect(() => {
     try {
-      const saved = localStorage.getItem('ryuk-icon-positions');
-      if (saved) setIconPositions(JSON.parse(saved));
+      const savedPos = localStorage.getItem('ryuk-icon-positions');
+      if (savedPos) setIconPositions(JSON.parse(savedPos));
+      const savedFolders = localStorage.getItem('ryuk-custom-folders');
+      if (savedFolders) setCustomFolders(JSON.parse(savedFolders));
+      const savedGroups = localStorage.getItem('ryuk-app-groups');
+      if (savedGroups) setAppGroups(JSON.parse(savedGroups));
     } catch {}
   }, []);
 
@@ -152,13 +160,12 @@ export default function Desktop() {
     const finalTop = TOP_OFFSET + finalRow * GRID_HEIGHT;
     const finalRight = RIGHT_OFFSET + finalCol * GRID_WIDTH;
 
-    // --- Magnetic Swap Logic ---
-    // Check if the destination slot is occupied by ANY icon
+    // --- App Folder Grouping Logic ---
     let occupantId: string | null = null;
     let isOccupantCustomFolder = false;
 
     for (const [key, pos] of Object.entries(iconPositions)) {
-      if (key !== id && pos.top === finalTop && pos.right === finalRight) {
+      if (key !== id && pos.top === finalTop && pos.right === finalRight && !pos.groupId) {
         occupantId = key;
         isOccupantCustomFolder = false;
         break;
@@ -167,7 +174,7 @@ export default function Desktop() {
     
     if (!occupantId) {
       for (const folder of customFolders) {
-        if (folder.id !== id && folder.top === finalTop && folder.right === finalRight) {
+        if (folder.id !== id && folder.top === finalTop && folder.right === finalRight && !folder.groupId) {
           occupantId = folder.id;
           isOccupantCustomFolder = true;
           break;
@@ -175,30 +182,63 @@ export default function Desktop() {
       }
     }
 
-    // If occupied, move the occupant to the dragged icon's original position (Swap!)
-    let updatedIconPositions = { ...iconPositions };
-    let updatedCustomFolders = [...customFolders];
-
-    if (occupantId) {
-      if (isOccupantCustomFolder) {
-        updatedCustomFolders = updatedCustomFolders.map(f => f.id === occupantId ? { ...f, top: currentTop, right: currentRight } : f);
-      } else {
-        updatedIconPositions[occupantId] = { top: currentTop, right: currentRight };
+    if (!occupantId) {
+      for (const group of appGroups) {
+        if (group.id !== id && group.top === finalTop && group.right === finalRight) {
+          occupantId = group.id;
+          break; // It's an AppGroup
+        }
       }
     }
 
-    // Move the dragged icon to the final position
-    if (isCustomFolder) {
-      updatedCustomFolders = updatedCustomFolders.map(f => f.id === id ? { ...f, top: finalTop, right: finalRight } : f);
+    let updatedIconPositions = { ...iconPositions };
+    let updatedCustomFolders = [...customFolders];
+    let updatedAppGroups = [...appGroups];
+
+    if (occupantId) {
+       const isOccupantAppGroup = appGroups.some(g => g.id === occupantId);
+       
+       if (isOccupantAppGroup) {
+         // Add dragged icon to existing group
+         if (isCustomFolder) {
+           updatedCustomFolders = updatedCustomFolders.map(f => f.id === id ? { ...f, groupId: occupantId } : f);
+         } else {
+           updatedIconPositions[id] = { ...updatedIconPositions[id], groupId: occupantId };
+         }
+       } else {
+         // Create a NEW AppGroup
+         const newGroupId = `group-${Date.now()}`;
+         updatedAppGroups.push({ id: newGroupId, label: 'Folder', top: finalTop, right: finalRight });
+         
+         if (isOccupantCustomFolder) {
+           updatedCustomFolders = updatedCustomFolders.map(f => f.id === occupantId ? { ...f, groupId: newGroupId } : f);
+         } else {
+           updatedIconPositions[occupantId] = { ...updatedIconPositions[occupantId], groupId: newGroupId };
+         }
+
+         if (isCustomFolder) {
+           updatedCustomFolders = updatedCustomFolders.map(f => f.id === id ? { ...f, groupId: newGroupId } : f);
+         } else {
+           updatedIconPositions[id] = { ...updatedIconPositions[id], groupId: newGroupId };
+         }
+       }
+       playSystemSound('open');
     } else {
-      updatedIconPositions[id] = { top: finalTop, right: finalRight };
+       // Normal snap to empty slot
+       if (isCustomFolder) {
+         updatedCustomFolders = updatedCustomFolders.map(f => f.id === id ? { ...f, top: finalTop, right: finalRight, groupId: undefined } : f);
+       } else {
+         updatedIconPositions[id] = { ...updatedIconPositions[id], top: finalTop, right: finalRight, groupId: undefined };
+       }
     }
 
     // Save states
     setCustomFolders(updatedCustomFolders);
     setIconPositions(updatedIconPositions);
+    setAppGroups(updatedAppGroups);
     localStorage.setItem('ryuk-custom-folders', JSON.stringify(updatedCustomFolders));
     localStorage.setItem('ryuk-icon-positions', JSON.stringify(updatedIconPositions));
+    localStorage.setItem('ryuk-app-groups', JSON.stringify(updatedAppGroups));
   };
 
   // Handle custom folder deletion from Jiggle Mode 'X' badge
@@ -216,6 +256,36 @@ export default function Desktop() {
     document.addEventListener('delete-custom-folder', handleDelete);
     return () => document.removeEventListener('delete-custom-folder', handleDelete);
   }, [customFolders, selectedIconId]);
+
+  // Handle App Group deletion from Jiggle Mode 'X' badge
+  React.useEffect(() => {
+    const handleDeleteGroup = (e: Event) => {
+      const id = (e as CustomEvent).detail;
+      if (id) {
+        setCustomFolders(prev => {
+          const updated = prev.map(f => f.groupId === id ? { ...f, groupId: undefined } : f);
+          localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+          return updated;
+        });
+        setIconPositions(prev => {
+          const updated = { ...prev };
+          Object.keys(updated).forEach(k => {
+            if (updated[k].groupId === id) updated[k].groupId = undefined;
+          });
+          localStorage.setItem('ryuk-icon-positions', JSON.stringify(updated));
+          return updated;
+        });
+        setAppGroups(prev => {
+          const updated = prev.filter(g => g.id !== id);
+          localStorage.setItem('ryuk-app-groups', JSON.stringify(updated));
+          return updated;
+        });
+        playSystemSound('minimize');
+      }
+    };
+    document.addEventListener('delete-app-group', handleDeleteGroup);
+    return () => document.removeEventListener('delete-app-group', handleDeleteGroup);
+  }, []);
 
   // Sync selection events from context menu
   React.useEffect(() => {
@@ -376,7 +446,8 @@ export default function Desktop() {
           setDragSelection({ startX: e.clientX, startY: e.clientY, endX: e.clientX, endY: e.clientY });
           setSelectedIconId(null);
           setDragSelectedIds([]);
-          setIsJiggleMode(false); // Stop jiggling when clicking background
+          setIsJiggleMode(false);
+          setOpenGroupId(null); // Close opened folder
         }
       }}
       onMouseMove={(e) => {
@@ -485,46 +556,52 @@ export default function Desktop() {
       <ControlCenter />
 
       {/* Desktop Icons */}
-      <DesktopIcon
-        id="documents"
-        label="Documents"
-        icon={<FolderIconSVG />}
-        position={iconPositions['documents']}
-        selected={selectedIconId === 'documents' || dragSelectedIds.includes('documents')}
-        isJiggleMode={isJiggleMode}
-        onEnterJiggleMode={() => setIsJiggleMode(true)}
-        onUpdatePosition={(dx, dy) => handleUpdatePosition('documents', dx, dy)}
-        onClick={() => setSelectedIconId('documents')}
-        onDoubleClick={() => openWindow('finder')}
-      />
-      <DesktopIcon
-        id="projects"
-        label="Projects"
-        icon={<FolderIconSVG />}
-        position={iconPositions['projects']}
-        selected={selectedIconId === 'projects' || dragSelectedIds.includes('projects')}
-        isJiggleMode={isJiggleMode}
-        onEnterJiggleMode={() => setIsJiggleMode(true)}
-        onUpdatePosition={(dx, dy) => handleUpdatePosition('projects', dx, dy)}
-        onClick={() => setSelectedIconId('projects')}
-        onDoubleClick={() => openWindow('finder')}
-      />
-      <DesktopIcon
-        id="summer-exe"
-        label="summer.exe"
-        icon={<SummerExeIconSVG />}
-        position={iconPositions['summer-exe']}
-        selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
-        isJiggleMode={isJiggleMode}
-        onEnterJiggleMode={() => setIsJiggleMode(true)}
-        onUpdatePosition={(dx, dy) => handleUpdatePosition('summer-exe', dx, dy)}
-        onClick={() => setSelectedIconId('summer-exe')}
-        href="https://www.summerexe.com/"
-      />
+      {!iconPositions['documents']?.groupId && (
+        <DesktopIcon
+          id="documents"
+          label="Documents"
+          icon={<FolderIconSVG />}
+          position={iconPositions['documents']}
+          selected={selectedIconId === 'documents' || dragSelectedIds.includes('documents')}
+          isJiggleMode={isJiggleMode}
+          onEnterJiggleMode={() => setIsJiggleMode(true)}
+          onUpdatePosition={(dx, dy) => handleUpdatePosition('documents', dx, dy)}
+          onClick={() => setSelectedIconId('documents')}
+          onDoubleClick={() => openWindow('finder')}
+        />
+      )}
+      {!iconPositions['projects']?.groupId && (
+        <DesktopIcon
+          id="projects"
+          label="Projects"
+          icon={<FolderIconSVG />}
+          position={iconPositions['projects']}
+          selected={selectedIconId === 'projects' || dragSelectedIds.includes('projects')}
+          isJiggleMode={isJiggleMode}
+          onEnterJiggleMode={() => setIsJiggleMode(true)}
+          onUpdatePosition={(dx, dy) => handleUpdatePosition('projects', dx, dy)}
+          onClick={() => setSelectedIconId('projects')}
+          onDoubleClick={() => openWindow('finder')}
+        />
+      )}
+      {!iconPositions['summer-exe']?.groupId && (
+        <DesktopIcon
+          id="summer-exe"
+          label="summer.exe"
+          icon={<SummerExeIconSVG />}
+          position={iconPositions['summer-exe']}
+          selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
+          isJiggleMode={isJiggleMode}
+          onEnterJiggleMode={() => setIsJiggleMode(true)}
+          onUpdatePosition={(dx, dy) => handleUpdatePosition('summer-exe', dx, dy)}
+          onClick={() => setSelectedIconId('summer-exe')}
+          href="https://www.summerexe.com/"
+        />
+      )}
 
-      {/* Custom Created Folders from Right-Click */}
-      {customFolders.map(folder => (
-        <div key={folder.id} data-icon-id={folder.id} style={{ display: 'contents' }}>
+      {/* Custom Folders */}
+      {customFolders.filter(f => !f.groupId).map((folder) => (
+        <div key={folder.id} style={{ display: 'contents' }}>
           <DesktopIcon
             id={folder.id}
             label={folder.label}
@@ -540,6 +617,90 @@ export default function Desktop() {
         </div>
       ))}
 
+      {/* App Groups */}
+      {appGroups.map(group => {
+        const groupItems = [
+          ...Object.entries(iconPositions).filter(([k, v]) => v.groupId === group.id).map(([k, v]) => ({ id: k, isCustom: false, label: k, icon: k === 'summer-exe' ? <SummerExeIconSVG /> : <FolderIconSVG /> })),
+          ...customFolders.filter(f => f.groupId === group.id).map(f => ({ id: f.id, isCustom: true, label: f.label, icon: <FolderIconSVG /> }))
+        ];
+        return (
+          <AppGroupIcon 
+            key={group.id} 
+            id={group.id}
+            label={group.label}
+            position={{ top: group.top, right: group.right }}
+            items={groupItems}
+            isJiggleMode={isJiggleMode}
+            onUpdatePosition={(dx, dy) => handleUpdatePosition(group.id, dx, dy, false)}
+            onClick={() => { playSystemSound('open'); setOpenGroupId(group.id); }}
+          />
+        );
+      })}
+
+      {/* App Group Overlay (Opened Folder) */}
+      <AnimatePresence>
+        {openGroupId && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 400,
+              height: 400,
+              backgroundColor: 'rgba(255, 255, 255, 0.4)',
+              backdropFilter: 'blur(25px)',
+              borderRadius: 30,
+              border: '1px solid rgba(255, 255, 255, 0.5)',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+              zIndex: 100,
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignContent: 'flex-start',
+              padding: 30,
+              gap: 20
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Render icons inside the opened group */}
+            {[
+              ...Object.entries(iconPositions).filter(([k, v]) => v.groupId === openGroupId).map(([k, v]) => ({ id: k, isCustom: false, label: k, icon: k === 'summer-exe' ? <SummerExeIconSVG /> : <FolderIconSVG /> })),
+              ...customFolders.filter(f => f.groupId === openGroupId).map(f => ({ id: f.id, isCustom: true, label: f.label, icon: <FolderIconSVG /> }))
+            ].map((item, idx) => {
+              const row = Math.floor(idx / 3);
+              const col = idx % 3;
+              return (
+                <div key={item.id} style={{ position: 'relative', width: 100, height: 100 }}>
+                  <DesktopIcon
+                    id={item.id}
+                    label={item.label}
+                    icon={item.icon}
+                    position={{ top: 0, right: 0 }}
+                    isJiggleMode={isJiggleMode}
+                    onEnterJiggleMode={() => setIsJiggleMode(true)}
+                    onUpdatePosition={(dx, dy) => {
+                      // Allow dragging OUT of the folder
+                      // We give it an arbitrary grid coordinate roughly where the user dragged it
+                      handleUpdatePosition(item.id, dx, dy, item.isCustom);
+                      if (!isJiggleMode) setOpenGroupId(null); // close folder on drop
+                    }}
+                    onClick={() => {
+                      if (!isJiggleMode) {
+                        if (item.id === 'summer-exe') window.open('https://www.summerexe.com/', '_blank');
+                        else openWindow('finder');
+                      }
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Windows */}
       <Window id="terminal" className="window-dark">
