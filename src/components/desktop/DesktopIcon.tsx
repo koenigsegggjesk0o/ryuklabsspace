@@ -12,15 +12,20 @@ interface DesktopIconProps {
   icon: React.ReactNode;
   position: { top: number; right: number };
   selected?: boolean;
+  isJiggleMode?: boolean;
+  onEnterJiggleMode?: () => void;
   onDoubleClick?: () => void;
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
   href?: string;
 }
 
-export default function DesktopIcon({ id, label, icon, position, selected, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
+export default function DesktopIcon({ id, label, icon, position, selected, isJiggleMode, onEnterJiggleMode, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
+  const timerRef = React.useRef<NodeJS.Timeout | null>(null);
+
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isJiggleMode) return; // Prevent normal click when jiggling
     playSystemSound('click');
     if (onClick) onClick();
   };
@@ -30,22 +35,47 @@ export default function DesktopIcon({ id, label, icon, position, selected, onDou
     if (onContextMenu) onContextMenu(e);
   };
 
+  const startPress = () => {
+    if (isJiggleMode) return;
+    timerRef.current = setTimeout(() => {
+      playSystemSound('boot-pop');
+      if (onEnterJiggleMode) onEnterJiggleMode();
+    }, 800); // 800ms long press to enter jiggle mode
+  };
+
+  const cancelPress = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  };
+
   const Component = href ? motion.a : motion.button;
   const componentProps = href 
     ? { href, target: "_blank", rel: "noopener noreferrer" } 
     : {};
 
+  const jiggleDuration = 0.25 + (id.length % 3) * 0.05; // Slightly offset jiggle speeds
+
   return (
     <Component
       id={id}
-      className={`desktop-icon ${selected ? 'selected' : ''}`}
+      className={`desktop-icon ${selected ? 'selected' : ''} ${isJiggleMode ? 'jiggling' : ''}`}
       style={{ top: position.top, right: position.right }}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
       onDoubleClick={onDoubleClick}
-      whileHover={{ scale: 1.04, y: -2 }}
-      whileTap={{ scale: 0.96 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+      onPointerDown={startPress}
+      onPointerUp={cancelPress}
+      onPointerLeave={cancelPress}
+      drag={isJiggleMode}
+      dragMomentum={false}
+      whileDrag={{ scale: 1.15, zIndex: 100, filter: 'drop-shadow(0 15px 15px rgba(0,0,0,0.3))' }}
+      animate={isJiggleMode ? { rotate: [-2.5, 2.5, -2.5] } : { rotate: 0 }}
+      whileHover={isJiggleMode ? {} : { scale: 1.04, y: -2 }}
+      whileTap={isJiggleMode ? {} : { scale: 0.96 }}
+      transition={
+        isJiggleMode 
+          ? { repeat: Infinity, duration: jiggleDuration, ease: 'linear' }
+          : { type: 'spring', stiffness: 400, damping: 20 }
+      }
       {...componentProps}
     >
       <div className={`desktop-icon-image ${selected ? 'selected' : ''}`}>
@@ -54,6 +84,15 @@ export default function DesktopIcon({ id, label, icon, position, selected, onDou
       <span className={`desktop-icon-label ${selected ? 'selected' : ''}`}>
         {label}
       </span>
+      {/* Delete Badge (iOS style 'X') only shown in jiggle mode for custom folders */}
+      {isJiggleMode && id.startsWith('folder-') && (
+        <div 
+          className="jiggle-delete-badge"
+          onClick={(e) => { e.stopPropagation(); document.dispatchEvent(new CustomEvent('delete-custom-folder', { detail: id })); }}
+        >
+          ✕
+        </div>
+      )}
     </Component>
   );
 }

@@ -100,6 +100,23 @@ export default function Desktop() {
   const [selectedIconId, setSelectedIconId] = useState<string | null>(null);
   const [dragSelection, setDragSelection] = useState<{ startX: number, startY: number, endX: number, endY: number } | null>(null);
   const [dragSelectedIds, setDragSelectedIds] = useState<string[]>([]);
+  const [isJiggleMode, setIsJiggleMode] = useState(false);
+
+  // Handle custom folder deletion from Jiggle Mode 'X' badge
+  React.useEffect(() => {
+    const handleDelete = (e: Event) => {
+      const id = (e as CustomEvent).detail;
+      if (id) {
+        const updated = customFolders.filter(f => f.id !== id);
+        setCustomFolders(updated);
+        localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+        if (selectedIconId === id) setSelectedIconId(null);
+        playSystemSound('minimize');
+      }
+    };
+    document.addEventListener('delete-custom-folder', handleDelete);
+    return () => document.removeEventListener('delete-custom-folder', handleDelete);
+  }, [customFolders, selectedIconId]);
 
   // Sync selection events from context menu
   React.useEffect(() => {
@@ -260,6 +277,7 @@ export default function Desktop() {
           setDragSelection({ startX: e.clientX, startY: e.clientY, endX: e.clientX, endY: e.clientY });
           setSelectedIconId(null);
           setDragSelectedIds([]);
+          setIsJiggleMode(false); // Stop jiggling when clicking background
         }
       }}
       onMouseMove={(e) => {
@@ -374,6 +392,8 @@ export default function Desktop() {
         icon={<FolderIconSVG />}
         position={{ top: 48, right: 20 }}
         selected={selectedIconId === 'documents' || dragSelectedIds.includes('documents')}
+        isJiggleMode={isJiggleMode}
+        onEnterJiggleMode={() => setIsJiggleMode(true)}
         onClick={() => setSelectedIconId('documents')}
         onDoubleClick={() => openWindow('finder')}
       />
@@ -383,6 +403,8 @@ export default function Desktop() {
         icon={<FolderIconSVG />}
         position={{ top: 148, right: 20 }}
         selected={selectedIconId === 'projects' || dragSelectedIds.includes('projects')}
+        isJiggleMode={isJiggleMode}
+        onEnterJiggleMode={() => setIsJiggleMode(true)}
         onClick={() => setSelectedIconId('projects')}
         onDoubleClick={() => openWindow('finder')}
       />
@@ -392,6 +414,8 @@ export default function Desktop() {
         icon={<SummerExeIconSVG />}
         position={{ top: 248, right: 20 }}
         selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
+        isJiggleMode={isJiggleMode}
+        onEnterJiggleMode={() => setIsJiggleMode(true)}
         onClick={() => setSelectedIconId('summer-exe')}
         href="https://www.summerexe.com/"
       />
@@ -405,6 +429,8 @@ export default function Desktop() {
             icon={<FolderIconSVG />}
             position={{ top: folder.top, right: folder.right }}
             selected={selectedIconId === folder.id || dragSelectedIds.includes(folder.id)}
+            isJiggleMode={isJiggleMode}
+            onEnterJiggleMode={() => setIsJiggleMode(true)}
             onClick={() => setSelectedIconId(folder.id)}
             onDoubleClick={() => openWindow('finder')}
           />

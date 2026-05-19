@@ -63,7 +63,7 @@ export default function MenuBar() {
   useEffect(() => {
     if (battery.supported && battery.charging !== prevCharging.current) {
       prevCharging.current = battery.charging;
-      playSystemSound('beep');
+      playSystemSound('jiji-beep');
       setDiMessage(battery.charging ? '🔋 Power Connected ⚡' : '🔋 On Battery');
       setDiExpanded(true);
       const t = setTimeout(() => {
