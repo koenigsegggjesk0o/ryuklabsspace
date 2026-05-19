@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue } from 'framer-motion';
 import { useWindowManager } from '@/contexts/WindowManager';
 import { playSystemSound } from '@/hooks/useSound';
 import './DesktopIcon.css';
@@ -14,14 +14,17 @@ interface DesktopIconProps {
   selected?: boolean;
   isJiggleMode?: boolean;
   onEnterJiggleMode?: () => void;
+  onUpdatePosition?: (dx: number, dy: number) => void;
   onDoubleClick?: () => void;
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
   href?: string;
 }
 
-export default function DesktopIcon({ id, label, icon, position, selected, isJiggleMode, onEnterJiggleMode, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
+export default function DesktopIcon({ id, label, icon, position, selected, isJiggleMode, onEnterJiggleMode, onUpdatePosition, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
   const timerRef = React.useRef<NodeJS.Timeout | null>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -58,7 +61,7 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
     <Component
       id={id}
       className={`desktop-icon ${selected ? 'selected' : ''} ${isJiggleMode ? 'jiggling' : ''}`}
-      style={{ top: position.top, right: position.right }}
+      style={{ top: position.top, right: position.right, x, y }}
       onClick={handleClick}
       onContextMenu={handleContextMenu}
       onDoubleClick={onDoubleClick}
@@ -67,15 +70,27 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
       onPointerLeave={cancelPress}
       drag={isJiggleMode}
       dragMomentum={false}
+      onDragEnd={(e: any, info: any) => {
+        if (onUpdatePosition) {
+          onUpdatePosition(info.offset.x, info.offset.y);
+          // Instantly reset Framer Motion's internal transform back to 0
+          // because the parent will update our 'top' and 'right' CSS props!
+          x.set(0);
+          y.set(0);
+        }
+      }}
       whileDrag={{ scale: 1.15, zIndex: 100, filter: 'drop-shadow(0 15px 15px rgba(0,0,0,0.3))' }}
       animate={isJiggleMode ? { rotate: [-2.5, 2.5, -2.5] } : { rotate: 0 }}
       whileHover={isJiggleMode ? {} : { scale: 1.04, y: -2 }}
       whileTap={isJiggleMode ? {} : { scale: 0.96 }}
-      transition={
-        isJiggleMode 
+      transition={{
+        rotate: isJiggleMode 
           ? { repeat: Infinity, duration: jiggleDuration, ease: 'linear' }
-          : { type: 'spring', stiffness: 400, damping: 20 }
-      }
+          : { type: 'spring', stiffness: 400, damping: 20 },
+        scale: { type: 'spring', stiffness: 400, damping: 20 },
+        y: { type: 'spring', stiffness: 400, damping: 20 },
+        x: { type: 'spring', stiffness: 400, damping: 20 }
+      }}
       {...componentProps}
     >
       <div className={`desktop-icon-image ${selected ? 'selected' : ''}`}>

@@ -96,11 +96,72 @@ export default function Desktop() {
     return () => window.removeEventListener('start-matrix', handleStartMatrix);
   }, []);
 
+  const GRID_WIDTH = 110;
+  const GRID_HEIGHT = 100;
+  const TOP_OFFSET = 48;
+  const RIGHT_OFFSET = 20;
+
+  const [iconPositions, setIconPositions] = useState<Record<string, { top: number, right: number }>>({
+    'documents': { top: TOP_OFFSET, right: RIGHT_OFFSET },
+    'projects': { top: TOP_OFFSET + GRID_HEIGHT, right: RIGHT_OFFSET },
+    'summer-exe': { top: TOP_OFFSET + GRID_HEIGHT * 2, right: RIGHT_OFFSET }
+  });
+
   const [customFolders, setCustomFolders] = useState<{ id: string; label: string; top: number; right: number }[]>([]);
   const [selectedIconId, setSelectedIconId] = useState<string | null>(null);
   const [dragSelection, setDragSelection] = useState<{ startX: number, startY: number, endX: number, endY: number } | null>(null);
   const [dragSelectedIds, setDragSelectedIds] = useState<string[]>([]);
   const [isJiggleMode, setIsJiggleMode] = useState(false);
+
+  // Load persistent icon positions
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem('ryuk-icon-positions');
+      if (saved) setIconPositions(JSON.parse(saved));
+    } catch {}
+  }, []);
+
+  const handleUpdatePosition = (id: string, dx: number, dy: number, isCustomFolder: boolean = false) => {
+    let currentTop = 0;
+    let currentRight = 0;
+    
+    if (isCustomFolder) {
+      const folder = customFolders.find(f => f.id === id);
+      if (folder) {
+        currentTop = folder.top;
+        currentRight = folder.right;
+      }
+    } else {
+      currentTop = iconPositions[id]?.top || 0;
+      currentRight = iconPositions[id]?.right || 0;
+    }
+
+    const newTopUnsnapped = currentTop + dy;
+    const newRightUnsnapped = currentRight - dx; // dx is positive when moving right, but 'right' css property decreases
+
+    // Snap to grid
+    const row = Math.round((newTopUnsnapped - TOP_OFFSET) / GRID_HEIGHT);
+    const col = Math.round((newRightUnsnapped - RIGHT_OFFSET) / GRID_WIDTH);
+    
+    const screenH = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const maxRow = Math.max(0, Math.floor((screenH - 180) / GRID_HEIGHT));
+    
+    const finalRow = Math.max(0, Math.min(row, maxRow));
+    const finalCol = Math.max(0, col); // Prevent going off the right edge (col 0)
+
+    const finalTop = TOP_OFFSET + finalRow * GRID_HEIGHT;
+    const finalRight = RIGHT_OFFSET + finalCol * GRID_WIDTH;
+
+    if (isCustomFolder) {
+      const updated = customFolders.map(f => f.id === id ? { ...f, top: finalTop, right: finalRight } : f);
+      setCustomFolders(updated);
+      localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
+    } else {
+      const newPos = { ...iconPositions, [id]: { top: finalTop, right: finalRight } };
+      setIconPositions(newPos);
+      localStorage.setItem('ryuk-icon-positions', JSON.stringify(newPos));
+    }
+  };
 
   // Handle custom folder deletion from Jiggle Mode 'X' badge
   React.useEffect(() => {
@@ -390,10 +451,11 @@ export default function Desktop() {
         id="documents"
         label="Documents"
         icon={<FolderIconSVG />}
-        position={{ top: 48, right: 20 }}
+        position={iconPositions['documents']}
         selected={selectedIconId === 'documents' || dragSelectedIds.includes('documents')}
         isJiggleMode={isJiggleMode}
         onEnterJiggleMode={() => setIsJiggleMode(true)}
+        onUpdatePosition={(dx, dy) => handleUpdatePosition('documents', dx, dy)}
         onClick={() => setSelectedIconId('documents')}
         onDoubleClick={() => openWindow('finder')}
       />
@@ -401,10 +463,11 @@ export default function Desktop() {
         id="projects"
         label="Projects"
         icon={<FolderIconSVG />}
-        position={{ top: 148, right: 20 }}
+        position={iconPositions['projects']}
         selected={selectedIconId === 'projects' || dragSelectedIds.includes('projects')}
         isJiggleMode={isJiggleMode}
         onEnterJiggleMode={() => setIsJiggleMode(true)}
+        onUpdatePosition={(dx, dy) => handleUpdatePosition('projects', dx, dy)}
         onClick={() => setSelectedIconId('projects')}
         onDoubleClick={() => openWindow('finder')}
       />
@@ -412,10 +475,11 @@ export default function Desktop() {
         id="summer-exe"
         label="summer.exe"
         icon={<SummerExeIconSVG />}
-        position={{ top: 248, right: 20 }}
+        position={iconPositions['summer-exe']}
         selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
         isJiggleMode={isJiggleMode}
         onEnterJiggleMode={() => setIsJiggleMode(true)}
+        onUpdatePosition={(dx, dy) => handleUpdatePosition('summer-exe', dx, dy)}
         onClick={() => setSelectedIconId('summer-exe')}
         href="https://www.summerexe.com/"
       />
@@ -431,6 +495,7 @@ export default function Desktop() {
             selected={selectedIconId === folder.id || dragSelectedIds.includes(folder.id)}
             isJiggleMode={isJiggleMode}
             onEnterJiggleMode={() => setIsJiggleMode(true)}
+            onUpdatePosition={(dx, dy) => handleUpdatePosition(folder.id, dx, dy, true)}
             onClick={() => setSelectedIconId(folder.id)}
             onDoubleClick={() => openWindow('finder')}
           />
