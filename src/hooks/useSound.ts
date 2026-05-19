@@ -38,6 +38,17 @@ function getAudioContext() {
   return audioCtx;
 }
 
+export function initAndUnlockAudio() {
+  try {
+    const ctx = getAudioContext();
+    if (ctx.state === 'suspended') {
+      ctx.resume();
+    }
+  } catch (e) {
+    console.warn("AudioContext unlock failed:", e);
+  }
+}
+
 export function playSystemSound(
   type: 'click' | 'open' | 'close' | 'minimize' | 'maximize' | 'error' | 'keypress' | 'spacepress' | 'boot-chime' | 'boot-click' | 'boot-pop' | 'boot-wipe' | 'jiji-meow' | 'jiji-select' | 'jiji-type' | 'jiji-print' | 'jiji-beep' | 'jiji-unlock' | 'game-back' | 'game-close' | 'system-shutdown' | 'system-power-on',
   keyStr?: string,

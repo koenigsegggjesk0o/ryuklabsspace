@@ -263,7 +263,7 @@ html, body {
     --text-primary 0.4s var(--ease-smooth);
 }
 
-/* ---------- Reduced Motion ---------- */
+/* ---------- Reduced Motion (Commented out to ensure identical animations on all PCs) ----------
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -273,6 +273,7 @@ html, body {
     transition-duration: 0.15s !important;
   }
 }
+-------------------------------------------------------------------------------------------------- */
 
 /* ---------- Mobile Performance ---------- */
 @media (max-width: 768px) {

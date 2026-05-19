@@ -49,7 +49,8 @@ export default function Window({ id, children, hideTrafficLights, className }: W
   const dragControls = useDragControls();
   const [isHoveringTrafficLights, setIsHoveringTrafficLights] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
+  // Force prefersReducedMotion to false to ensure beautiful spring animations on both old and new PCs
+  const prefersReducedMotion = false; // useReducedMotion();
   const [viewport, setViewport] = useState({ width: 1000, height: 800 });
   const [isMobile, setIsMobile] = useState(false);
   const prevMaxRef = useRef(false);

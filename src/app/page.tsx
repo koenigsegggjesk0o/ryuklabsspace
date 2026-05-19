@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Desktop from '@/components/desktop/Desktop';
 import BootScreen from '@/components/BootScreen';
-import { playSystemSound } from '@/hooks/useSound';
+import { playSystemSound, initAndUnlockAudio } from '@/hooks/useSound';
 
 export default function Home() {
   const [bootReady, setBootReady] = useState(false);
@@ -75,14 +75,8 @@ export default function Home() {
   }, []);
 
   const handlePowerOn = () => {
-    // Explicitly resume Web Audio context during user interaction to bypass browser autoplay blocks
-    try {
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-      const ctx = new AudioContextClass();
-      ctx.resume();
-    } catch (e) {
-      console.warn("AudioContext unlock failed:", e);
-    }
+    // Explicitly resume global Web Audio context during user interaction to bypass browser autoplay blocks
+    initAndUnlockAudio();
     setPowerState('powering-on');
   };
 

@@ -80,10 +80,11 @@
 }
 
 /* ============================================
-   Reduced Motion
-   ============================================ */
+   Reduced Motion (Commented out to ensure identical wallpaper animation)
+   ============================================
 @media (prefers-reduced-motion: reduce) {
   .wallpaper-gradient {
     animation: none;
   }
 }
+*/

@@ -193,10 +193,11 @@
 }
 
 /* ============================================
-   Reduced Motion
-   ============================================ */
+   Reduced Motion (Commented out to ensure identical transitions)
+   ============================================
 @media (prefers-reduced-motion: reduce) {
   .window {
     transition: none;
   }
 }
+*/
