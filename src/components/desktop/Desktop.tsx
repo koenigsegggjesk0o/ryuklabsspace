@@ -152,15 +152,53 @@ export default function Desktop() {
     const finalTop = TOP_OFFSET + finalRow * GRID_HEIGHT;
     const finalRight = RIGHT_OFFSET + finalCol * GRID_WIDTH;
 
-    if (isCustomFolder) {
-      const updated = customFolders.map(f => f.id === id ? { ...f, top: finalTop, right: finalRight } : f);
-      setCustomFolders(updated);
-      localStorage.setItem('ryuk-custom-folders', JSON.stringify(updated));
-    } else {
-      const newPos = { ...iconPositions, [id]: { top: finalTop, right: finalRight } };
-      setIconPositions(newPos);
-      localStorage.setItem('ryuk-icon-positions', JSON.stringify(newPos));
+    // --- Magnetic Swap Logic ---
+    // Check if the destination slot is occupied by ANY icon
+    let occupantId: string | null = null;
+    let isOccupantCustomFolder = false;
+
+    for (const [key, pos] of Object.entries(iconPositions)) {
+      if (key !== id && pos.top === finalTop && pos.right === finalRight) {
+        occupantId = key;
+        isOccupantCustomFolder = false;
+        break;
+      }
     }
+    
+    if (!occupantId) {
+      for (const folder of customFolders) {
+        if (folder.id !== id && folder.top === finalTop && folder.right === finalRight) {
+          occupantId = folder.id;
+          isOccupantCustomFolder = true;
+          break;
+        }
+      }
+    }
+
+    // If occupied, move the occupant to the dragged icon's original position (Swap!)
+    let updatedIconPositions = { ...iconPositions };
+    let updatedCustomFolders = [...customFolders];
+
+    if (occupantId) {
+      if (isOccupantCustomFolder) {
+        updatedCustomFolders = updatedCustomFolders.map(f => f.id === occupantId ? { ...f, top: currentTop, right: currentRight } : f);
+      } else {
+        updatedIconPositions[occupantId] = { top: currentTop, right: currentRight };
+      }
+    }
+
+    // Move the dragged icon to the final position
+    if (isCustomFolder) {
+      updatedCustomFolders = updatedCustomFolders.map(f => f.id === id ? { ...f, top: finalTop, right: finalRight } : f);
+    } else {
+      updatedIconPositions[id] = { top: finalTop, right: finalRight };
+    }
+
+    // Save states
+    setCustomFolders(updatedCustomFolders);
+    setIconPositions(updatedIconPositions);
+    localStorage.setItem('ryuk-custom-folders', JSON.stringify(updatedCustomFolders));
+    localStorage.setItem('ryuk-icon-positions', JSON.stringify(updatedIconPositions));
   };
 
   // Handle custom folder deletion from Jiggle Mode 'X' badge

@@ -59,6 +59,7 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
 
   return (
     <Component
+      layout
       id={id}
       className={`desktop-icon ${selected ? 'selected' : ''} ${isJiggleMode ? 'jiggling' : ''}`}
       style={{ top: position.top, right: position.right, x, y }}
