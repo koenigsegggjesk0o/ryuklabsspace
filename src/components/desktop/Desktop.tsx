@@ -223,7 +223,7 @@ export default function Desktop() {
 
     dragRef.current = { startX: e.clientX, startY: e.clientY, ids: idsToMove, startPositions };
 
-    // Apply drag visual feedback
+    // Apply drag visual feedback — disable transitions, lift z-index
     idsToMove.forEach(itemId => {
       const el = document.getElementById(itemId);
       if (el) {
@@ -237,9 +237,15 @@ export default function Desktop() {
       if (!dragRef.current) return;
       const dx = me.clientX - dragRef.current.startX;
       const dy = me.clientY - dragRef.current.startY;
+      // Update top/right directly on DOM — NO transform, NO React state
       dragRef.current.ids.forEach(itemId => {
+        const start = dragRef.current!.startPositions[itemId];
+        if (!start) return;
         const el = document.getElementById(itemId);
-        if (el) el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+        if (el) {
+          el.style.top = `${start.top + dy}px`;
+          el.style.right = `${start.right - dx}px`;
+        }
       });
     };
 
@@ -251,25 +257,31 @@ export default function Desktop() {
       const dy = ue.clientY - dragRef.current.startY;
       const moved = Math.abs(dx) > 3 || Math.abs(dy) > 3;
 
+      // Set spring transition BEFORE React re-renders so the snap animates
       dragRef.current.ids.forEach(itemId => {
-        const start = dragRef.current!.startPositions[itemId];
-        if (!start) return;
         const el = document.getElementById(itemId);
-        if (moved) {
-          // Calculate unsnapped position from start + delta
-          const unsnappedTop = start.top + dy;
-          const unsnappedRight = start.right - dx; // right decreases when moving rightward
-          snapIconToGrid(itemId, unsnappedTop, unsnappedRight, start.isCustom);
-        }
-        // Spring-animate the transform back to origin
         if (el) {
-          el.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease';
-          el.style.transform = '';
+          el.style.transition = 'top 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), right 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease';
           el.style.filter = '';
           el.style.zIndex = '';
-          setTimeout(() => { if (el) el.style.transition = ''; }, 450);
+          // Clean up transition after animation
+          setTimeout(() => { if (el) el.style.transition = ''; }, 400);
         }
       });
+
+      if (moved) {
+        // Snap all dragged icons to their nearest grid slot
+        dragRef.current.ids.forEach(itemId => {
+          const start = dragRef.current!.startPositions[itemId];
+          if (!start) return;
+          const unsnappedTop = start.top + dy;
+          const unsnappedRight = start.right - dx;
+          snapIconToGrid(itemId, unsnappedTop, unsnappedRight, start.isCustom);
+        });
+      } else {
+        // Click with no movement — force React re-render to reset DOM styles
+        setIconPositions(prev => ({ ...prev }));
+      }
       dragRef.current = null;
     };
 

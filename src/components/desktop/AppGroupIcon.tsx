@@ -39,6 +39,8 @@ export default function AppGroupIcon({
       id={id}
       className={`desktop-icon ${selected ? 'selected' : ''} ${isJiggleMode ? 'jiggling' : ''}`}
       style={{ top: position.top, right: position.right }}
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
       onClick={(e) => {
         e.stopPropagation();
         if (isJiggleMode) return;
