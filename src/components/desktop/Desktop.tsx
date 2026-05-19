@@ -636,31 +636,48 @@ export default function Desktop() {
       <AnimatePresence>
         {openGroupId && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.8, x: "-50%", y: "-50%" }}
-            animate={{ opacity: 1, scale: 1, x: "-50%", y: "-50%" }}
-            exit={{ opacity: 0, scale: 0.8, x: "-50%", y: "-50%" }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              width: 400,
-              height: 400,
-              backgroundColor: 'rgba(255, 255, 255, 0.4)',
-              backdropFilter: 'blur(25px)',
-              borderRadius: 30,
-              border: '1px solid rgba(255, 255, 255, 0.5)',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
-              zIndex: 100,
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(0, 0, 0, 0.15)',
+              backdropFilter: 'blur(12px)',
+              WebkitBackdropFilter: 'blur(12px)',
+              zIndex: 99,
               display: 'flex',
-              flexWrap: 'wrap',
-              alignContent: 'flex-start',
-              padding: 30,
-              gap: 20
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
-            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+            onClick={() => { if (!isJiggleMode) setOpenGroupId(null); }}
           >
-            {/* Render icons inside the opened group */}
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              style={{
+                width: 400,
+                height: 400,
+                backgroundColor: 'rgba(255, 255, 255, 0.4)',
+                backdropFilter: 'blur(25px)',
+                borderRadius: 30,
+                border: '1px solid rgba(255, 255, 255, 0.5)',
+                boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignContent: 'flex-start',
+                padding: 30,
+                gap: 20
+              }}
+              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+            >
+              {/* Render icons inside the opened group */}
             {[
               ...Object.entries(iconPositions).filter(([k, v]) => v.groupId === openGroupId).map(([k, v]) => ({ id: k, isCustom: false, label: k, icon: k === 'summer-exe' ? <SummerExeIconSVG /> : <FolderIconSVG /> })),
               ...customFolders.filter(f => f.groupId === openGroupId).map(f => ({ id: f.id, isCustom: true, label: f.label, icon: <FolderIconSVG /> }))
@@ -692,6 +709,7 @@ export default function Desktop() {
                 </div>
               );
             })}
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
