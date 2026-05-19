@@ -13,15 +13,17 @@ interface DesktopIconProps {
   position: { top: number; right: number };
   selected?: boolean;
   isJiggleMode?: boolean;
+  dragSelectedIds?: string[];
   onEnterJiggleMode?: () => void;
   onUpdatePosition?: (dx: number, dy: number) => { deltaX: number; deltaY: number } | void;
+  onGroupDrag?: (dx: number, dy: number, sourceId: string) => void;
   onDoubleClick?: () => void;
   onClick?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
   href?: string;
 }
 
-export default function DesktopIcon({ id, label, icon, position, selected, isJiggleMode, onEnterJiggleMode, onUpdatePosition, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
+export default function DesktopIcon({ id, label, icon, position, selected, isJiggleMode, dragSelectedIds, onEnterJiggleMode, onUpdatePosition, onGroupDrag, onDoubleClick, onClick, onContextMenu, href }: DesktopIconProps) {
   const timerRef = React.useRef<NodeJS.Timeout | null>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -74,21 +76,29 @@ export default function DesktopIcon({ id, label, icon, position, selected, isJig
       drag={isJiggleMode}
       dragMomentum={false}
       onDragEnd={(e: any, info: any) => {
-        if (onUpdatePosition) {
+        const isGroupDrag = dragSelectedIds && dragSelectedIds.length > 1 && dragSelectedIds.includes(id);
+        
+        if (isGroupDrag && onGroupDrag) {
+          // GROUP DRAG: Apply the same delta to all selected icons
+          onGroupDrag(info.offset.x, info.offset.y, id);
+          // Spring back this icon's transform
+          animate(x, 0, { type: 'spring', stiffness: 150, damping: 22 });
+          animate(y, 0, { type: 'spring', stiffness: 150, damping: 22 });
+        } else if (onUpdatePosition) {
+          // SINGLE DRAG: Existing logic
           const result = onUpdatePosition(info.offset.x, info.offset.y);
           if (result) {
             const { deltaX, deltaY } = result;
-            // The deltaX/deltaY returned from Desktop is already the absolute required offset
-            // from the new snapped position. No need to add currentX/currentY!
-            x.set(deltaX);
-            y.set(-deltaY);
-            
-            // Smoothly animate the offset back to 0 (origin)
-            animate(x, 0, { type: 'spring', stiffness: 200, damping: 25 });
-            animate(y, 0, { type: 'spring', stiffness: 200, damping: 25 });
+            // Compensate for CSS right-based positioning:
+            // After state change, icon jumps to new grid slot.
+            // Set transform to keep icon visually at drop point, then spring to 0.
+            x.set(info.offset.x + deltaX);
+            y.set(info.offset.y - deltaY);
+            animate(x, 0, { type: 'spring', stiffness: 150, damping: 22 });
+            animate(y, 0, { type: 'spring', stiffness: 150, damping: 22 });
           } else {
-            x.set(0);
-            y.set(0);
+            animate(x, 0, { type: 'spring', stiffness: 150, damping: 22 });
+            animate(y, 0, { type: 'spring', stiffness: 150, damping: 22 });
           }
         }
       }}

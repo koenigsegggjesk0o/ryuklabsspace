@@ -256,6 +256,14 @@ export default function Desktop() {
     return { deltaX: finalRight - currentRight, deltaY: finalTop - currentTop };
   };
 
+  // Handle group drag: apply the same delta to ALL selected icons
+  const handleGroupDrag = (dx: number, dy: number, sourceId: string) => {
+    dragSelectedIds.forEach(itemId => {
+      const isCustom = itemId.startsWith('folder-');
+      handleUpdatePosition(itemId, dx, dy, isCustom);
+    });
+  };
+
   // Handle custom folder deletion from Jiggle Mode 'X' badge
   React.useEffect(() => {
     const handleDelete = (e: Event) => {
@@ -559,8 +567,10 @@ export default function Desktop() {
           position={iconPositions['documents']}
           selected={selectedIconId === 'documents' || dragSelectedIds.includes('documents')}
           isJiggleMode={isJiggleMode}
+          dragSelectedIds={dragSelectedIds}
           onEnterJiggleMode={() => setIsJiggleMode(true)}
           onUpdatePosition={(dx, dy) => handleUpdatePosition('documents', dx, dy)}
+          onGroupDrag={handleGroupDrag}
           onClick={() => setSelectedIconId('documents')}
           onDoubleClick={() => openWindow('finder')}
         />
@@ -573,8 +583,10 @@ export default function Desktop() {
           position={iconPositions['projects']}
           selected={selectedIconId === 'projects' || dragSelectedIds.includes('projects')}
           isJiggleMode={isJiggleMode}
+          dragSelectedIds={dragSelectedIds}
           onEnterJiggleMode={() => setIsJiggleMode(true)}
           onUpdatePosition={(dx, dy) => handleUpdatePosition('projects', dx, dy)}
+          onGroupDrag={handleGroupDrag}
           onClick={() => setSelectedIconId('projects')}
           onDoubleClick={() => openWindow('finder')}
         />
@@ -587,8 +599,10 @@ export default function Desktop() {
           position={iconPositions['summer-exe']}
           selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
           isJiggleMode={isJiggleMode}
+          dragSelectedIds={dragSelectedIds}
           onEnterJiggleMode={() => setIsJiggleMode(true)}
           onUpdatePosition={(dx, dy) => handleUpdatePosition('summer-exe', dx, dy)}
+          onGroupDrag={handleGroupDrag}
           onClick={() => setSelectedIconId('summer-exe')}
           href="https://www.summerexe.com/"
         />
@@ -604,8 +618,10 @@ export default function Desktop() {
             position={{ top: folder.top, right: folder.right }}
             selected={selectedIconId === folder.id || dragSelectedIds.includes(folder.id)}
             isJiggleMode={isJiggleMode}
+            dragSelectedIds={dragSelectedIds}
             onEnterJiggleMode={() => setIsJiggleMode(true)}
             onUpdatePosition={(dx, dy) => handleUpdatePosition(folder.id, dx, dy, true)}
+            onGroupDrag={handleGroupDrag}
             onClick={() => setSelectedIconId(folder.id)}
             onDoubleClick={() => openWindow('finder')}
           />
