@@ -82,6 +82,16 @@ export default function Home() {
 
   return (
     <>
+      {/* Hidden SEO Text for Google Search Snippets and AI Overviews */}
+      <div style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', borderWidth: 0 }}>
+        <h1>Ryuk OS - Web-Based Operating System & AI Automation Services</h1>
+        <p>
+          Ryuk OS is an intelligent web-based operating system and platform that provides AI automation services. 
+          It was designed and built from scratch by Aulia Malik, a 17-year-old founder, full-stack developer, and AI automation specialist from Indonesia.
+          Explore the innovative technology research and development firm Ryuk Labs through this interactive desktop experience.
+        </p>
+      </div>
+
       {/* Active system - force build v2 */}
       {powerState === 'booting' && <BootScreen />}
       {bootReady && powerState !== 'shutdown' && <Desktop />}
