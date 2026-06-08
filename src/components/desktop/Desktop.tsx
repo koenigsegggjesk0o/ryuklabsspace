@@ -478,8 +478,7 @@ export default function Desktop() {
     <div 
       className="desktop" 
       data-theme={theme} 
-      onClick={handleDesktopClick} 
-      onDoubleClick={handleDesktopDoubleClick}
+      onClick={handleDesktopClick}
       onMouseDown={(e) => {
         const target = e.target as Element;
         if (target.classList.contains('desktop') || target.classList.contains('desktop-wallpaper') || target.classList.contains('wallpaper-gradient')) {
