@@ -110,7 +110,7 @@ export default function Home() {
 
       {/* Physical CRT monitor cabinet screen with mechanical power button */}
       {powerState === 'shutdown' && (
-        <div className="shutdown-screen">
+        <div className="shutdown-screen" data-nosnippet>
           <div className="monitor-bezel">
             {/* Curved CRT Glass Screen */}
             <div className="monitor-screen">
