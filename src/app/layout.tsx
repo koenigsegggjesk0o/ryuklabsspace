@@ -42,7 +42,7 @@ export default function RootLayout({
                 "name": "Aulia Malik",
                 "jobTitle": "Full-Stack Developer & Founder of Ryuk Labs",
                 "description": "Aulia Malik is a 17-year-old full-stack developer, AI automation specialist, and the creator of Ryuk OS / Ryuk Labs.",
-                "sameAs": ["https://www.linkedin.com/in/aulia-malik-503b22392/"]
+                "sameAs": ["https://www.linkedin.com/in/aulia-malik-503b22392/", "https://www.instagram.com/koenigseggjesk0o/"]
               }
             }),
           }}
