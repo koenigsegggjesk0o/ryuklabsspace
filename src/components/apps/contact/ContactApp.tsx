@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, MapPin, Clock, CheckCircle2, Calendar, ChevronRight } from 'lucide-react';
+import { MapPin, Clock, CheckCircle2, Calendar, ChevronRight } from 'lucide-react';
 import { useWindowManager } from '@/contexts/WindowManager';
 import './ContactApp.css';
 
@@ -44,9 +44,11 @@ export default function ContactApp() {
                 className="contact-row contact-row-link"
               >
                 <div className="contact-row-left">
-                  <span className="contact-row-icon" style={{ background: '#0a84ff' }}>
-                    <Mail size={14} />
-                  </span>
+                  <img
+                    src="/icons/mail.png"
+                    alt="Mail"
+                    style={{ width: '24px', height: '24px', objectFit: 'contain', flexShrink: 0 }}
+                  />
                   <span className="contact-row-label">Send Email</span>
                 </div>
                 <div className="contact-row-right">
