@@ -40,6 +40,18 @@ const APP_DEFAULTS: Record<string, { title: string; icon: string; size: { width:
     size: { width: 780, height: 540 },
     minSize: { width: 640, height: 420 },
   },
+  services: {
+    title: 'n8n Services',
+    icon: '⚡',
+    size: { width: 840, height: 600 },
+    minSize: { width: 600, height: 400 },
+  },
+  contact: {
+    title: 'Contact Me',
+    icon: '🤝',
+    size: { width: 600, height: 500 },
+    minSize: { width: 400, height: 350 },
+  },
   safari: {
     title: 'Safari',
     icon: '🧭',

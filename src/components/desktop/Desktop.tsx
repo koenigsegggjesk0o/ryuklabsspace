@@ -6,7 +6,7 @@ import { useWindowManager } from '@/contexts/WindowManager';
 import MenuBar from '@/components/menubar/MenuBar';
 import Dock from '@/components/dock/Dock';
 import ControlCenter from '@/components/controlcenter/ControlCenter';
-import DesktopIcon, { FolderIconSVG, SummerExeIconSVG } from '@/components/desktop/DesktopIcon';
+import DesktopIcon, { FolderIconSVG, SummerExeIconSVG, ServicesIconSVG, ContactIconSVG } from '@/components/desktop/DesktopIcon';
 import Window from '@/components/window/Window';
 import AppGroupIcon from '@/components/desktop/AppGroupIcon';
 // import TerminalApp from '@/components/apps/terminal/TerminalApp';
@@ -27,6 +27,8 @@ const MailApp = React.lazy(() => import('@/components/apps/mail/MailApp'));
 const PhotosApp = React.lazy(() => import('@/components/apps/photos/PhotosApp'));
 const MessageApp = React.lazy(() => import('@/components/apps/messages/MessageApp'));
 const NotesApp = React.lazy(() => import('@/components/apps/notes/NotesApp'));
+const ServicesApp = React.lazy(() => import('@/components/apps/services/ServicesApp'));
+const ContactApp = React.lazy(() => import('@/components/apps/contact/ContactApp'));
 // Paint and Trash apps removed
 const ArcadeGame = React.lazy(() => import('@/components/desktop/ArcadeGame'));
 const SwitchGame = React.lazy(() => import('@/components/desktop/SwitchGame'));
@@ -105,7 +107,9 @@ export default function Desktop() {
   const [iconPositions, setIconPositions] = useState<Record<string, { top: number, right: number, groupId?: string }>>({
     'documents': { top: TOP_OFFSET, right: RIGHT_OFFSET },
     'projects': { top: TOP_OFFSET + GRID_HEIGHT, right: RIGHT_OFFSET },
-    'summer-exe': { top: TOP_OFFSET + GRID_HEIGHT * 2, right: RIGHT_OFFSET }
+    'services': { top: TOP_OFFSET + GRID_HEIGHT * 2, right: RIGHT_OFFSET },
+    'contact': { top: TOP_OFFSET + GRID_HEIGHT * 3, right: RIGHT_OFFSET },
+    'summer-exe': { top: TOP_OFFSET + GRID_HEIGHT * 4, right: RIGHT_OFFSET }
   });
 
   const [customFolders, setCustomFolders] = useState<{ id: string; label: string; top: number; right: number; groupId?: string }[]>([]);
@@ -640,6 +644,36 @@ export default function Desktop() {
           href="https://www.summerexe.com/"
         />
       )}
+      {!iconPositions['services']?.groupId && (
+        <DesktopIcon
+          id="services"
+          label="n8n Services"
+          icon={<ServicesIconSVG />}
+          position={iconPositions['services']}
+          selected={selectedIconId === 'services' || dragSelectedIds.includes('services')}
+          isGroupSelected={dragSelectedIds.length > 1 && dragSelectedIds.includes('services')}
+          isJiggleMode={isJiggleMode}
+          onEnterJiggleMode={() => setIsJiggleMode(true)}
+          onIconDragStart={handleIconDragStart}
+          onClick={() => handleIconClick('services')}
+          onDoubleClick={() => openWindow('services')}
+        />
+      )}
+      {!iconPositions['contact']?.groupId && (
+        <DesktopIcon
+          id="contact"
+          label="Contact Me"
+          icon={<ContactIconSVG />}
+          position={iconPositions['contact']}
+          selected={selectedIconId === 'contact' || dragSelectedIds.includes('contact')}
+          isGroupSelected={dragSelectedIds.length > 1 && dragSelectedIds.includes('contact')}
+          isJiggleMode={isJiggleMode}
+          onEnterJiggleMode={() => setIsJiggleMode(true)}
+          onIconDragStart={handleIconDragStart}
+          onClick={() => handleIconClick('contact')}
+          onDoubleClick={() => openWindow('contact')}
+        />
+      )}
 
       {/* Custom Folders */}
       {customFolders.filter(f => !f.groupId).map((folder) => (
@@ -663,7 +697,18 @@ export default function Desktop() {
       {/* App Groups */}
       {appGroups.map(group => {
         const groupItems = [
-          ...Object.entries(iconPositions).filter(([k, v]) => v.groupId === group.id).map(([k, v]) => ({ id: k, isCustom: false, label: k, icon: k === 'summer-exe' ? <SummerExeIconSVG /> : <FolderIconSVG /> })),
+          ...Object.entries(iconPositions).filter(([k, v]) => v.groupId === group.id).map(([k, v]) => {
+            let label = k;
+            if (k === 'services') label = 'n8n Services';
+            else if (k === 'contact') label = 'Contact Me';
+            
+            let icon = <FolderIconSVG />;
+            if (k === 'summer-exe') icon = <SummerExeIconSVG />;
+            else if (k === 'services') icon = <ServicesIconSVG />;
+            else if (k === 'contact') icon = <ContactIconSVG />;
+            
+            return { id: k, isCustom: false, label, icon };
+          }),
           ...customFolders.filter(f => f.groupId === group.id).map(f => ({ id: f.id, isCustom: true, label: f.label, icon: <FolderIconSVG /> }))
         ];
         return (
@@ -727,7 +772,18 @@ export default function Desktop() {
             >
               {/* Render icons inside the opened group */}
             {[
-              ...Object.entries(iconPositions).filter(([k, v]) => v.groupId === openGroupId).map(([k, v]) => ({ id: k, isCustom: false, label: k, icon: k === 'summer-exe' ? <SummerExeIconSVG /> : <FolderIconSVG /> })),
+              ...Object.entries(iconPositions).filter(([k, v]) => v.groupId === openGroupId).map(([k, v]) => {
+                let label = k;
+                if (k === 'services') label = 'n8n Services';
+                else if (k === 'contact') label = 'Contact Me';
+                
+                let icon = <FolderIconSVG />;
+                if (k === 'summer-exe') icon = <SummerExeIconSVG />;
+                else if (k === 'services') icon = <ServicesIconSVG />;
+                else if (k === 'contact') icon = <ContactIconSVG />;
+                
+                return { id: k, isCustom: false, label, icon };
+              }),
               ...customFolders.filter(f => f.groupId === openGroupId).map(f => ({ id: f.id, isCustom: true, label: f.label, icon: <FolderIconSVG /> }))
             ].map((item) => (
               <div key={item.id} style={{ position: 'relative', width: 100, height: 100 }}>
@@ -739,6 +795,7 @@ export default function Desktop() {
                   onClick={() => {
                     if (!isJiggleMode) {
                       if (item.id === 'summer-exe') window.open('https://www.summerexe.com/', '_blank');
+                      else if (item.id === 'services' || item.id === 'contact') openWindow(item.id);
                       else openWindow('finder');
                       setOpenGroupId(null);
                     }
@@ -782,6 +839,14 @@ export default function Desktop() {
 
       <Window id="notes">
         <NotesApp />
+      </Window>
+
+      <Window id="services">
+        <ServicesApp />
+      </Window>
+
+      <Window id="contact">
+        <ContactApp />
       </Window>
 
 

@@ -5,6 +5,7 @@ import { Inter } from 'next/font/google';
 import { WindowManagerProvider } from '@/contexts/WindowManager';
 import { SpotifyProvider } from '@/contexts/SpotifyContext';
 import { JijiProvider } from '@/contexts/JijiContext';
+import { Analytics } from '@vercel/analytics/react';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -56,7 +57,7 @@ export default function RootLayout({
             </JijiProvider>
           </SpotifyProvider>
         </WindowManagerProvider>
-
+        <Analytics />
       </body>
     </html>
   );

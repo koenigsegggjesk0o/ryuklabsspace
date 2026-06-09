@@ -179,3 +179,30 @@ export function TrashIconSVG() {
     </svg>
   );
 }
+
+/* Services Icon */
+export function ServicesIconSVG() {
+  return (
+    <svg viewBox="0 0 48 48" width="58" height="48" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))' }}>
+      <rect x="6" y="6" width="36" height="36" rx="8" fill="url(#services-grad)" stroke="#10b981" strokeWidth="2" />
+      <defs>
+        <linearGradient id="services-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#0f172a" />
+          <stop offset="100%" stopColor="#1e293b" />
+        </linearGradient>
+      </defs>
+      <path d="M26 12L14 26H24L22 36L34 22H24L26 12Z" fill="#10b981" />
+    </svg>
+  );
+}
+
+/* Contact Icon */
+export function ContactIconSVG() {
+  return (
+    <svg viewBox="0 0 48 48" width="58" height="48" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))' }}>
+      <rect x="6" y="6" width="36" height="36" rx="18" fill="#000" stroke="#333" strokeWidth="2" />
+      <path d="M16 16h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H16c-1.1 0-2-.9-2-2V18c0-1.1.9-2 2-2z" fill="none" stroke="#fff" strokeWidth="2" />
+      <polyline points="34,18 24,25 14,18" fill="none" stroke="#fff" strokeWidth="2" />
+    </svg>
+  );
+}
