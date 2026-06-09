@@ -3,9 +3,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Mail, MapPin, Clock, CheckCircle2, Calendar, ChevronRight } from 'lucide-react';
+import { useWindowManager } from '@/contexts/WindowManager';
 import './ContactApp.css';
 
 export default function ContactApp() {
+  const { openWindow } = useWindowManager();
+
   const localTime = new Date().toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
@@ -36,8 +39,8 @@ export default function ContactApp() {
           <div className="contact-form-group">
             <div className="contact-form-label">Contact</div>
             <div className="contact-inset-box">
-              <a
-                href="mailto:auliamalikc@gmail.com?subject=Automation Inquiry from Ryuk OS"
+              <div
+                onClick={() => openWindow('mail')}
                 className="contact-row contact-row-link"
               >
                 <div className="contact-row-left">
@@ -49,7 +52,7 @@ export default function ContactApp() {
                 <div className="contact-row-right">
                   <ChevronRight size={16} className="contact-chevron" />
                 </div>
-              </a>
+              </div>
               <a
                 href="https://www.linkedin.com/in/aulia-malik-cahyadi-503b22392"
                 target="_blank"

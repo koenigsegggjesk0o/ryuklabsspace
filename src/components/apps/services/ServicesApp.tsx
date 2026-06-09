@@ -6,6 +6,7 @@ import {
   Zap, Cpu, BarChart3, Calendar, Play, Terminal, CheckCircle2, 
   ArrowUpRight, Database, MessageSquare, ShieldCheck, HelpCircle, ArrowRight
 } from 'lucide-react';
+import { useWindowManager } from '@/contexts/WindowManager';
 import './ServicesApp.css';
 
 type TabType = 'overview' | 'capabilities' | 'portfolio' | 'booking';
@@ -17,6 +18,7 @@ interface LogMessage {
 }
 
 export default function ServicesApp() {
+  const { openWindow } = useWindowManager();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [simState, setSimState] = useState<'idle' | 'trigger' | 'ai-process' | 'crm-sync' | 'notify' | 'done'>('idle');
   const [logs, setLogs] = useState<LogMessage[]>([]);
@@ -527,13 +529,14 @@ export default function ServicesApp() {
 
                 {/* Call to Actions */}
                 <div className="services-cta-grid">
-                  <a 
-                    href="mailto:auliamalikc@gmail.com?subject=Automation Inquiry from Ryuk OS"
+                  <button 
+                    onClick={() => openWindow('mail')}
                     className="services-cta-btn services-cta-primary"
+                    style={{ cursor: 'pointer' }}
                   >
                     Initiate Project via Email
                     <ArrowUpRight size={14} />
-                  </a>
+                  </button>
 
                   <a 
                     href="https://www.linkedin.com/in/aulia-malik-cahyadi-503b22392"
