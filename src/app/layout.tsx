@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: "Ryuk OS | by Aulia Malik Cahyadi (Ryuk Labs)",
   description: "Ryuk OS is an advanced web-based desktop platform delivering premium n8n automation services. Engineered by Aulia Malik Cahyadi, a Full Stack Developer, Entrepreneur, Software Engineer, and AI Automation Specialist from Indonesia. This site serves as an interactive agency landing page for automation solutions, an experimental playground for web OS features, and a portfolio showcasing over $1 million in generated revenue.",
-  keywords: ["ryuklabs", "ryuklabs.space", "ryuklabsspace", "ryuklabs space", "ryuk os", "ryuk OS", "Aulia Malik Cahyadi", "Full Stack", "Entrepreneur", "Software Engineer", "AI Automation", "n8n"],
+  keywords: ["ryuklabs", "ryuklabs.space", "ryuklabsspace", "ryuklabs space", "ryuk os", "ryuk OS", "Ryuk Labs Indonesia", "Aulia Malik Cahyadi", "Full Stack", "Entrepreneur", "Software Engineer", "AI Automation", "n8n"],
   authors: [{ name: "Aulia Malik Cahyadi" }],
 };
 
@@ -34,7 +34,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               "name": "Ryuk OS",
-              "alternateName": ["ryuklabs", "ryuklabs.space", "ryuklabsspace", "ryuklabs space", "ryuk os", "ryuk OS"],
+              "alternateName": ["ryuklabs", "Ryuk Labs Indonesia", "ryuklabs.space", "ryuklabsspace", "ryuklabs space", "ryuk os", "ryuk OS"],
               "url": "https://ryuklabs.space",
               "description": "Ryuk OS is an advanced web-based desktop platform delivering premium n8n automation services. Engineered by Aulia Malik Cahyadi, a Full Stack Developer, Entrepreneur, Software Engineer, and AI Automation Specialist from Indonesia.",
               "creator": {
