@@ -17,7 +17,7 @@ const INITIAL_NOTES: Note[] = [
   {
     id: '1',
     title: 'About Me',
-    body: 'I am Aulia Malik — a 17-year-old Frontend Developer based in 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮 who is passionate about UI/UX Engineering. I focus on creating pixel-perfect, interactive web experiences using modern technologies such as React, Next.js, and TypeScript.',
+    body: 'I am Aulia Malik Cahyadi — a Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist based in 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮. I focus on creating pixel-perfect, interactive web experiences and selling n8n automation services, having earned over $1 million.',
     date: 'Today',
     pinned: true,
   },

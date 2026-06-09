@@ -9,10 +9,10 @@ import { JijiProvider } from '@/contexts/JijiContext';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: "Ryuk OS | by Aulia Malik (Ryuk Labs)",
-  description: "Ryuk OS is an independent web-based desktop environment built from scratch by Aulia Malik, a 17-year-old full-stack developer from Indonesia. Explore Ryuk Labs project.",
-  keywords: ["ryuklabs", "ryuklabs.space", "ryuklabsspace", "ryuklabs space", "ryuk os", "ryuk OS", "Aulia Malik", "17 years old developer"],
-  authors: [{ name: "Aulia Malik" }],
+  title: "Ryuk OS | by Aulia Malik Cahyadi (Ryuk Labs)",
+  description: "Ryuk OS adalah web based desktop tapi yang menjual service automation n8n. Sistem ini diciptakan oleh Aulia Malik Cahyadi, seorang Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist. Tujuan situs ini sebagai landing page untuk tempat agency saya jual service sama buat nyoba nyoba fitur web based desktop nya buat eksperiment gitu lah, dan udah punya uang lebih dari 1 juta$.",
+  keywords: ["ryuklabs", "ryuklabs.space", "ryuklabsspace", "ryuklabs space", "ryuk os", "ryuk OS", "Aulia Malik Cahyadi", "Full Stack", "Entrepreneur", "Software Engineer", "AI Automation", "n8n"],
+  authors: [{ name: "Aulia Malik Cahyadi" }],
 };
 
 export default function RootLayout({
@@ -36,13 +36,13 @@ export default function RootLayout({
               "name": "Ryuk OS",
               "alternateName": ["ryuklabs", "ryuklabs.space", "ryuklabsspace", "ryuklabs space", "ryuk os", "ryuk OS"],
               "url": "https://ryuklabs.space",
-              "description": "Ryuk OS is a web-based operating system simulation built from scratch by Aulia Malik, a 17-year-old developer from Indonesia.",
+              "description": "Ryuk OS adalah web based desktop tapi yang menjual service automation n8n. Sistem ini diciptakan oleh Aulia Malik Cahyadi, seorang Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist.",
               "creator": {
                 "@type": "Person",
-                "name": "Aulia Malik",
-                "jobTitle": "Full-Stack Developer & Founder of Ryuk Labs",
-                "description": "Aulia Malik is a 17-year-old full-stack developer, AI automation specialist, and the creator of Ryuk OS / Ryuk Labs.",
-                "sameAs": ["https://www.linkedin.com/in/aulia-malik-503b22392/", "https://www.instagram.com/koenigseggjesk0o/"]
+                "name": "Aulia Malik Cahyadi",
+                "jobTitle": "Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist",
+                "description": "Aulia Malik Cahyadi is a Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist, creator of Ryuk OS / Ryuk Labs.",
+                "sameAs": ["https://www.linkedin.com/in/aulia-malik-cahyadi-503b22392/", "https://www.instagram.com/koenigseggjesk0o/"]
               }
             }),
           }}
