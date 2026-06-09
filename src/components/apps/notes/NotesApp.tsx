@@ -17,7 +17,7 @@ const INITIAL_NOTES: Note[] = [
   {
     id: '1',
     title: 'About Me',
-    body: 'I am Aulia Malik Cahyadi — a Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist based in 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮. I focus on creating pixel-perfect, interactive web experiences and selling n8n automation services, having earned over $1 million.',
+    body: 'I am Aulia Malik Cahyadi — a Full Stack Developer, Entrepreneur, Software Engineer, and AI Automation Specialist based in 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮. I focus on creating pixel-perfect, interactive web experiences and selling premium n8n automation services, having generated over $1 million in revenue.',
     date: 'Today',
     pinned: true,
   },

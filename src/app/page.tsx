@@ -86,9 +86,9 @@ export default function Home() {
       <div style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', borderWidth: 0 }}>
         <h1>Ryuk OS - Web-Based Desktop & n8n Automation Services</h1>
         <p>
-          Ryuk OS adalah web based desktop tapi yang menjual service automation n8n.
-          Sistem ini diciptakan oleh Aulia Malik Cahyadi, seorang Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist asal Indonesia.
-          Tujuan situs ini sebagai landing page untuk tempat agency saya jual service sama buat nyoba nyoba fitur web based desktop nya buat eksperiment gitu lah, dan udah punya uang lebih dari 1 juta$.
+          Ryuk OS is an advanced web-based desktop platform delivering premium n8n automation services.
+          It was engineered by Aulia Malik Cahyadi, a Full Stack Developer, Entrepreneur, Software Engineer, and AI Automation Specialist from Indonesia.
+          This site serves as an interactive agency landing page to offer automation solutions, an experimental playground for web-based desktop features, and a testament to scaling services to over $1 million in revenue.
         </p>
       </div>
 

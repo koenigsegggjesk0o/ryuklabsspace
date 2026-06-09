@@ -2,9 +2,9 @@ import { ProfileData } from '@/types';
 
 export const profile: ProfileData = {
   name: 'Aulia Malik Cahyadi',
-  title: 'Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist',
+  title: 'Full Stack Developer, Entrepreneur, Software Engineer, and AI Automation Specialist',
   bio: [
-    "Hello! I'm Aulia Malik Cahyadi, a Full Stack, Entrepreneur, Software Engineer, dan AI Automation Specialist from 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮 who specializes in building sophisticated user interfaces and selling n8n automation services.",
+    "Hello! I'm Aulia Malik Cahyadi, a Full Stack Developer, Entrepreneur, Software Engineer, and AI Automation Specialist from 𝗜𝗻𝗱𝗼𝗻𝗲𝘀𝗶𝗮 who specializes in building sophisticated user interfaces and selling premium n8n automation services.",
     "This site serves as a landing page for my agency to sell services and as a playground to experiment with web-based desktop features.",
     "I'm proud to have built systems and services that led me to earn over $1 million."
   ],
