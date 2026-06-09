@@ -1,0 +1,184 @@
+/* ============================================
+   ContactApp — macOS System Settings style
+   ============================================ */
+
+.contact {
+  display: flex;
+  height: 100%;
+  color: var(--text-primary);
+  background: #f5f5f7;
+  font-family: var(--font-system);
+  overflow-y: auto;
+}
+
+[data-theme='dark'] .contact {
+  background: #1c1c1e;
+}
+
+.contact-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 36px 24px 60px;
+}
+
+.contact-section {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---- Profile Card ---- */
+.contact-profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 20px 20px;
+}
+
+.contact-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 34px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-bottom: 4px;
+}
+
+.contact-profile-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.contact-profile-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.contact-profile-bio {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin: 4px 0 0;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ---- Inset Box (mirrors .settings-inset-box) ---- */
+.contact-inset-box {
+  background: var(--bg-primary);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05), inset 0 0 0 1px var(--border-color);
+  overflow: hidden;
+}
+
+[data-theme='dark'] .contact-inset-box {
+  background: var(--bg-tertiary);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+
+/* ---- Form Group (label + inset box) ---- */
+.contact-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contact-form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  padding-left: 12px;
+}
+
+/* ---- Row (mirrors .settings-row) ---- */
+.contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 0.5px solid var(--border-color);
+  text-decoration: none;
+  color: inherit;
+  cursor: default;
+  transition: background 0.15s;
+}
+
+.contact-row:last-child {
+  border-bottom: none;
+}
+
+.contact-row-link {
+  cursor: pointer;
+}
+
+.contact-row-link:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+[data-theme='dark'] .contact-row-link:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.contact-row-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-row-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.contact-row-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+.contact-row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact-row-value {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.contact-row-value-green {
+  font-size: 13px;
+  color: #34c759;
+  font-weight: 500;
+}
+
+.contact-row-value-accent {
+  font-size: 13px;
+  color: #0a84ff;
+  font-weight: 500;
+}
+
+.contact-chevron {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
