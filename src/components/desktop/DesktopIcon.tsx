@@ -199,10 +199,7 @@ export function ServicesIconSVG() {
 /* Contact Icon */
 export function ContactIconSVG() {
   return (
-    <svg viewBox="0 0 48 48" width="58" height="48" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.25))' }}>
-      <rect x="6" y="6" width="36" height="36" rx="18" fill="#000" stroke="#333" strokeWidth="2" />
-      <path d="M16 16h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H16c-1.1 0-2-.9-2-2V18c0-1.1.9-2 2-2z" fill="none" stroke="#fff" strokeWidth="2" />
-      <polyline points="34,18 24,25 14,18" fill="none" stroke="#fff" strokeWidth="2" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/icons/mail.png" alt="Contact" width={58} height={48} style={{ objectFit: 'contain' }} draggable={false} />
   );
 }
