@@ -27,6 +27,12 @@ const SUMMER_BOOT_LINES = [
   '> [LOG]: "The void is awake. Don\'t touch the paws unless you\'re ready, bruh."',
 ];
 
+const YUAN_BOOT_LINES = [
+  '> [SYSTEM]: CUTE OVERLOAD DETECTED.',
+  '> [STATUS]: YUAN.SYS INITIALIZED 🎀',
+  '> [LOG]: "Hello Kitty mode engaged."',
+];
+
 const COMMANDS: Record<string, () => TerminalLine[]> = {
   help: () => [
     { type: 'output', content: '' },
@@ -213,6 +219,55 @@ export default function TerminalApp() {
     });
   }, [unlockJiji]);
 
+  // ─── yuan Boot Sequence ──────────────────────────
+  const runYuanExe = useCallback(async () => {
+    setIsBooting(true);
+
+    const yuanAsciiModule = await import('./yuan_ascii.json');
+    const yuanAscii = yuanAsciiModule.default;
+
+    const asciiLines: TerminalLine[] = yuanAscii.map(line => ({
+      type: 'ascii' as const,
+      content: line,
+    }));
+
+    const asciiBatchSize = 10;
+    const asciiDelay = 120;
+    const bootLineDelay = 600;
+
+    let currentDelay = 0;
+
+    for (let i = 0; i < asciiLines.length; i += asciiBatchSize) {
+      const batch = asciiLines.slice(i, i + asciiBatchSize);
+      setTimeout(() => {
+        playSystemSound('jiji-print');
+        setLines(prev => [...prev, ...batch]);
+      }, currentDelay);
+      currentDelay += asciiDelay;
+    }
+
+    currentDelay += 400;
+
+    YUAN_BOOT_LINES.forEach((text, i) => {
+      setTimeout(() => {
+        playSystemSound('jiji-beep');
+        
+        setLines(prev => [...prev, {
+          type: 'system' as const,
+          content: text,
+        }]);
+
+        if (i === YUAN_BOOT_LINES.length - 1) {
+          setTimeout(() => {
+            playSystemSound('jiji-unlock');
+            setIsBooting(false);
+            setLines(prev => [...prev, { type: 'output', content: '' }]);
+          }, 400);
+        }
+      }, currentDelay + i * bootLineDelay);
+    });
+  }, []);
+
   // Listen for desktop icon double click
   useEffect(() => {
     const handleRunSummerExe = () => {
@@ -256,6 +311,16 @@ export default function TerminalApp() {
       setCommandHistory(prev => [cmd, ...prev]);
       setHistoryIndex(-1);
       runSummerExe();
+      return;
+    }
+
+    // ─── yuan handler ──────────────────────────────
+    if (cmd === 'yuan' || cmd === 'yuan.exe') {
+      setLines(prev => [...prev, inputLine]);
+      setInput('');
+      setCommandHistory(prev => [cmd, ...prev]);
+      setHistoryIndex(-1);
+      runYuanExe();
       return;
     }
 
@@ -334,7 +399,7 @@ export default function TerminalApp() {
     setCommandHistory(prev => [cmd, ...prev]);
     setHistoryIndex(-1);
     setInput('');
-  }, [input, isBooting, runSummerExe]);
+  }, [input, isBooting, runSummerExe, runYuanExe]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (isBooting) return;
