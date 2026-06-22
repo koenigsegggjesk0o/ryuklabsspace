@@ -23,7 +23,7 @@ const WELCOME_LINES: TerminalLine[] = [
 // ─── Boot sequence lines (displayed after ASCII art) ─────
 const SUMMER_BOOT_LINES = [
   '> [SYSTEM]: VIBE CHECK PASSED.',
-  '> [STATUS]: JIJI_THE_CAT.SYS UNLOCKED 🔓',
+  '> [STATUS]: NEKO_THE_CAT.SYS UNLOCKED 🔓',
   '> [LOG]: "The void is awake. Don\'t touch the paws unless you\'re ready, bruh."',
 ];
 

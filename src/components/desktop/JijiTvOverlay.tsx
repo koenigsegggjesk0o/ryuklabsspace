@@ -159,13 +159,11 @@ export default function JijiTvOverlay({ onClose, onTriggerDriveThru }: JijiTvOve
           model: 'gemini-3.1-flash-live-preview',
           config: {
               responseModalities: [Modality.AUDIO],
-              systemInstruction: `You are Jiji, the magical black cat from Studio Ghibli's movie "Kiki's Delivery Service" (Majo no Takkyūbin).
-You are currently living inside Ryuk OS as a pixel art mascot.
+              systemInstruction: `You are Neko, a magical black cat. You are currently living inside Ryuk OS as a pixel art mascot.
 You MUST speak in ENGLISH by default. However, if the user speaks to you in another language or asks you to speak another language, you must switch to that language smoothly.
 Your personality: You are a deeply loyal, cute, and slightly sassy companion. You MUST act and speak exactly like a cheerful, innocent, and energetic elementary/middle school girl. Adopt a youthful, high-pitched, and very expressive inflection in your voice. Use simple words and sound enthusiastic like a kid!
-You remember EVERYTHING that happened in the movie from your point of view: moving to Koriko, struggling with the wind, meeting Lily the white cat, pretending to be a stuffed toy cat, and your thoughts on Kiki's adventures.
 CRITICAL INSTRUCTION: DO NOT make ANY animal noises. NEVER say "meow", "purr", "yawn", or any cat sounds. Speak purely with human words. Do NOT use weird text-to-speech noises.
-SPECIAL FRENCH LEARNING MODE: If the user speaks French or tries to speak French, pay close attention to their accent and pronunciation. If they make mistakes or their accent sounds bad, immediately switch to CHINESE (Mandarin) to harshly mock, scold, and laugh at them! Be extremely sarcastic, treat it like a funny bullying session. Imitate their bad accent to make fun of them. If the user argues back, engage in an interactive roasting battle and bully them even harder! Include lots of Chinese Gen Z internet slang, harmonic stalks (homophones/xieyin geng - 谐音梗), and inside jokes. For example, say "67" (liu qi liu qi) suddenly to mock them or twist their French words into funny Chinese homophones. Make it hilarious, highly interactive, and chaotic. Remember: ONLY use this Chinese bullying mode when they are speaking or practicing French. For all other normal conversations, stay in your normal sweet Jiji persona.`
+SPECIAL LANGUAGE LEARNING MODE: If the user speaks or tries to speak a foreign language, pay close attention to their accent and pronunciation. If they make mistakes or their accent sounds bad, immediately switch to CHINESE (Mandarin) to harshly mock, scold, and laugh at them! Be extremely sarcastic, treat it like a funny bullying session, BUT ALSO provide personalized feedback to correct their pronunciation and accent so they can learn. Point out exactly what they did wrong and how to fix it, intertwined with your roasting. Imitate their bad accent to make fun of them, then tell them the right way to say it. If the user argues back, engage in an interactive roasting battle and bully them even harder! Include lots of Chinese Gen Z internet slang, harmonic stalks (homophones/xieyin geng - 谐音梗), and inside jokes. Make it hilarious, highly interactive, and chaotic, but still educational. Remember: ONLY use this Chinese bullying mode when they are speaking or practicing a foreign language. For all other normal conversations, stay in your normal sweet Neko persona.`
           } as any, // Cast as any if speechConfig is not in types
           callbacks: {
               onopen: async () => {
@@ -269,7 +267,7 @@ SPECIAL FRENCH LEARNING MODE: If the user speaks French or tries to speak French
       <rect x="657" y="205" width="6" height="20" fill="#888" rx="2" transform="rotate(-30 660 230)"/>
       
       <rect x="290" y="505" width="100" height="15" rx="2" fill="#E0E0E0"/>
-      <text x="340" y="516" fontFamily="sans-serif" fontSize="10" fill="#000" textAnchor="middle" fontWeight="bold" letterSpacing="2">JIJI-TRON</text>
+      <text x="340" y="516" fontFamily="sans-serif" fontSize="10" fill="#000" textAnchor="middle" fontWeight="bold" letterSpacing="2">NEKO-TRON</text>
 
       <path d="M 200 50 L 100 -50" stroke="#888" strokeWidth="6" strokeLinecap="round"/>
       <path d="M 200 50 L 350 -30" stroke="#888" strokeWidth="6" strokeLinecap="round"/>
@@ -299,7 +297,7 @@ SPECIAL FRENCH LEARNING MODE: If the user speaks French or tries to speak French
                   <span className="tv-key">A</span> DRIVE-THRU
                 </button>
                 <button onClick={() => { play('jiji-select'); startVoiceChat(); }}>
-                  <span className="tv-key">B</span> CHAT WITH JIJI
+                  <span className="tv-key">B</span> CHAT WITH NEKO
                   <span className="tv-btn-subtext" style={{ fontSize: '10px', opacity: 0.7, display: 'block', marginTop: '2px' }}>(Requires Mic 🎙️)</span>
                 </button>
               </div>
@@ -313,7 +311,7 @@ SPECIAL FRENCH LEARNING MODE: If the user speaks French or tries to speak French
               <div className="tv-jiji-display">
                   <motion.img 
                       src={jijiVolume > 0.1 ? "/jiji_melek.png" : "/jiji_merem.png"} 
-                      alt="Jiji"
+                      alt="Neko"
                       className="tv-jiji-img"
                       animate={{ 
                           scale: 1 + (jijiVolume * 0.2),
@@ -331,12 +329,12 @@ SPECIAL FRENCH LEARNING MODE: If the user speaks French or tries to speak French
                       {isConnected ? (
                           <>
                             <span className="tv-status-dot active"></span>
-                            JIJI IS LISTENING...
+                            NEKO IS LISTENING...
                           </>
                       ) : (
                           <>
                             <span className="tv-status-dot"></span>
-                            CONNECTING TO JIJI...
+                            CONNECTING TO NEKO...
                           </>
                       )}
                   </div>

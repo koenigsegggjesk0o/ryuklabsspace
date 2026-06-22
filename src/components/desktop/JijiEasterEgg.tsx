@@ -218,7 +218,7 @@ export default function JijiEasterEgg({ onTriggerGame }: JijiEasterEggProps) {
             <motion.img
               key="jiji-awake"
               src={isBlinking ? "/jiji_merem.png" : "/jiji_melek.png"}
-              alt="Jiji the Cat (Awake)"
+              alt="Neko the Cat (Awake)"
               className="jiji-img"
               initial={{ opacity: 0, scaleY: 0.6, scaleX: 1.2, y: 15 }}
               animate={{ opacity: 1, scaleY: 1, scaleX: 1, y: 0 }}
@@ -236,7 +236,7 @@ export default function JijiEasterEgg({ onTriggerGame }: JijiEasterEggProps) {
             <motion.img
               key="jiji-sleeping"
               src="/jiji_merem.png"
-              alt="Jiji the Cat (Sleeping)"
+              alt="Neko the Cat (Sleeping)"
               className="jiji-img"
               initial={{ opacity: 0, scaleY: 0.6, scaleX: 1.2, y: 15 }}
               animate={{ opacity: 1, scaleY: 1, scaleX: 1, y: 0 }}
