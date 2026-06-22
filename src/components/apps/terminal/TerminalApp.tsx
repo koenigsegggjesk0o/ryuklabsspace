@@ -260,6 +260,7 @@ export default function TerminalApp() {
         if (i === YUAN_BOOT_LINES.length - 1) {
           setTimeout(() => {
             playSystemSound('jiji-unlock');
+            unlockJiji();
             setIsBooting(false);
             setLines(prev => [...prev, { type: 'output', content: '' }]);
           }, 400);

@@ -10,7 +10,7 @@ function rgbToHex(r, g, b) {
 }
 
 async function run() {
-  const imagePath = path.join(__dirname, '../public/yuan pixell.png');
+  const imagePath = path.join(__dirname, '../public/IMG_6620.jpg');
   const outputPath = path.join(__dirname, '../src/components/apps/terminal/yuan_ascii.json');
   
   console.log('Loading image from:', imagePath);
