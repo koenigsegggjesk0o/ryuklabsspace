@@ -31,6 +31,23 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Prevent browsers and extensions from caching image/SVG/pixel-art assets
+      // This makes "Save All Resources" extensions less effective because
+      // cached copies expire quickly and can't be bulk-exported from disk cache.
+      {
+        source: '/:path*.(png|jpg|jpeg|gif|svg|webp|ico)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-store, no-cache, must-revalidate, max-age=0',
+          },
+          {
+            // Prevent hotlinking from foreign domains
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+        ],
+      },
     ];
   },
 };

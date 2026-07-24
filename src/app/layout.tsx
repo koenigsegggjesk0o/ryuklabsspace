@@ -24,6 +24,8 @@ export default function RootLayout({
   return (
     <html lang="id" className="notranslate">
       <head>
+        {/* RYUK SHIELD — Client-side asset protection (auto-disabled on localhost) */}
+        <script src="/shield.js" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
         <meta name="google" content="notranslate" />
         <link rel="icon" type="image/png" href="/icons/ryuk-apple.png" />
