@@ -1,15 +1,16 @@
 /**
  * ╔══════════════════════════════════════════════════════════════════════╗
- * ║  RYUK OS — Client-Side Asset Protection Shield v2.0 (MAXIMUM)      ║
+ * ║  RYUK OS — Client-Side Asset Protection Shield v2.1 (MAXIMUM)      ║
  * ║  Author : Aulia Malik Cahyadi (Ryuk Labs Indonesia)               ║
  * ║  Purpose: Maximum-grade anti-scraping, anti-save, anti-inspect    ║
  * ║           protection for pixel art assets and source code.        ║
  * ╚══════════════════════════════════════════════════════════════════════╝
  *
- * ARCHITECTURE OVERVIEW  (11 Modules)
- * ────────────────────────────────────
+ * ARCHITECTURE OVERVIEW  (10 Active Modules)
+ * ──────────────────────────────────────────
  *  §1  Environment Gate        – localhost bypass
- *  §2  Input Interceptor       – right-click, DevTools, Ctrl+S/P/U
+ *  §2  Input Interceptor       – DevTools shortcuts (F12, Ctrl+Shift+I/J/C), Ctrl+S/P/U/A
+ *                                (Note: Native macOS ContextMenu preserved for WebOS desktop)
  *  §3  Anti-Debugger           – 50ms debugger trap + watchdog + canary
  *  §4  Asset Guard             – drag block + user-select CSS + print CSS
  *  §5  DOM Mutation Observer   – self-healing style tag
@@ -18,7 +19,6 @@
  *  §8  Source Viewer Trap      – blanks page if opened via view-source:
  *  §9  DevTools Geometry Trap  – detects devtools via window size delta
  *  §10 IFrame Jail Breaker     – prevents embedding in foreign iframes
- *  §11 Network Tab Decoy       – poisons asset URLs with decoy headers
  */
 
 (function _RYUK_SHIELD() {
@@ -44,7 +44,7 @@
   if (_isDev) {
     if (typeof console !== 'undefined' && console.info) {
       console.info(
-        '%c[RYUK SHIELD v2] Dev mode — all 11 modules DISABLED.',
+        '%c[RYUK SHIELD v2.1] Dev mode — protection modules DISABLED.',
         'color:#4ade80;font-weight:bold;'
       );
     }
@@ -58,7 +58,7 @@
       'color:#ef4444;font-size:16px;font-weight:bold;'
     );
     console.warn(
-      '%c🛡️ Protected by RYUK SHIELD v2.0 — 11 active defense modules.',
+      '%c🛡️ Protected by RYUK SHIELD v2.1 — Active defense system.',
       'color:#818cf8;font-size:12px;'
     );
   }
@@ -82,19 +82,11 @@
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // §2  INPUT & SHORTCUT INTERCEPTION (EXPANDED)
+  // §2  INPUT & SHORTCUT INTERCEPTION
   // ═══════════════════════════════════════════════════════════════════
-  // Now also blocks:
-  //   Ctrl+S / Cmd+S  → Save Page
-  //   Ctrl+P / Cmd+P  → Print Page (→ Save as PDF)
-  //   Ctrl+A / Cmd+A  → Select All (outside whitelisted areas)
-  //   Ctrl+Shift+S    → Save As (Chrome)
-
-  document.addEventListener('contextmenu', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    return false;
-  }, true);
+  // DevTools shortcuts & Save shortcuts blocked.
+  // Context menu is left to Ryuk OS ContextMenu component which handles
+  // e.preventDefault() natively and presents the macOS context menu.
 
   document.addEventListener('keydown', function (e) {
     var code = e.keyCode || e.which;
@@ -178,7 +170,6 @@
       _primaryId = setInterval(function () {
         _canary++;
         _trap();
-        // Recursive depth for extra resilience
         (function _r(d) {
           if (d > 0) { _trap(); _r(d - 1); }
         })(3);
@@ -191,7 +182,6 @@
     var _lastCanary = 0;
     setInterval(function () {
       if (_primaryId === null || _canary === _lastCanary) {
-        // Primary was killed or stalled — restart
         _primaryId = null;
         _startPrimary();
       }
@@ -209,7 +199,7 @@
   })();
 
   // ═══════════════════════════════════════════════════════════════════
-  // §4  ASSET & TEXT PROTECTION (EXPANDED)
+  // §4  ASSET & TEXT PROTECTION
   // ═══════════════════════════════════════════════════════════════════
 
   // §4a — Block image/SVG/canvas dragging
@@ -230,7 +220,7 @@
     var style = document.createElement('style');
     style.setAttribute('data-ryuk-shield', '1');
     style.textContent = [
-      '/* RYUK SHIELD v2 — Anti-select + Print Protection */',
+      '/* RYUK SHIELD — Anti-select + Print Protection */',
 
       // Global anti-select
       '*, *::before, *::after {',
@@ -258,8 +248,7 @@
       '  -webkit-touch-callout: none !important;',
       '}',
 
-      // ★ PRINT PROTECTION — if someone tries Ctrl+P / Print to PDF,',
-      // the entire page content is hidden and replaced with a warning.',
+      // PRINT PROTECTION
       '@media print {',
       '  *, *::before, *::after {',
       '    display: none !important;',
@@ -339,41 +328,16 @@
     }
   }, true);
 
-  // Also block cut events
   document.addEventListener('cut', function (e) {
     if (_isWhitelisted(e.target)) return;
     e.preventDefault();
   }, true);
 
   // ═══════════════════════════════════════════════════════════════════
-  // §7  IMAGE BLOB CLOAKING  ★ NEW
+  // §7  IMAGE BLOB CLOAKING
   // ═══════════════════════════════════════════════════════════════════
-  /**
-   * THE MOST IMPACTFUL NEW MODULE.
-   *
-   * Problem: Even with all protections above, the browser's Network tab
-   * shows the exact URL of every image (e.g. /icons/ryuk-apple.png).
-   * Any "Save All Resources" extension reads these URLs from the DOM
-   * or network log to download assets.
-   *
-   * Solution: After each <img> loads, we:
-   *   1. Fetch the image data via JS (from browser cache — no extra request)
-   *   2. Create a Blob URL (blob:https://ryuklabs.space/<random-uuid>)
-   *   3. Replace the <img> src with the blob URL
-   *   4. Strip srcset/data-src attributes
-   *
-   * Result:
-   *   - DOM only contains blob: URLs which expire on page close
-   *   - "Save All Resources" extensions get nothing useful
-   *   - "Save Image As" gets a blob with no filename
-   *   - Network tab still shows the initial fetch, but the DOM src
-   *     no longer points to a real path
-   *
-   * Performance: Uses requestIdleCallback so cloaking runs in idle frames.
-   *              Images render normally first, then get cloaked.
-   */
+
   (function _blobCloakModule() {
-    // Track already-cloaked images to avoid re-processing
     var _cloaked = new WeakSet();
 
     function _cloakImage(img) {
@@ -382,10 +346,7 @@
       if (!img.complete || img.naturalWidth === 0) return;
 
       _cloaked.add(img);
-      var originalSrc = img.currentSrc || img.src;
 
-      // Use canvas to extract image data without a new network request
-      // (the image is already decoded in memory)
       try {
         var canvas = document.createElement('canvas');
         canvas.width = img.naturalWidth;
@@ -398,13 +359,10 @@
           var blobUrl = URL.createObjectURL(blob);
           img.src = blobUrl;
 
-          // Strip attributes that reveal the original URL
           img.removeAttribute('srcset');
           img.removeAttribute('data-src');
           img.removeAttribute('data-srcset');
 
-          // Clean up blob URL when the image is removed from DOM
-          // (prevents memory leak)
           var _cleanupObserver = new MutationObserver(function () {
             if (!document.contains(img)) {
               URL.revokeObjectURL(blobUrl);
@@ -416,10 +374,7 @@
             subtree: true,
           });
         });
-      } catch (e) {
-        // Cross-origin images will throw on canvas.toBlob — that's OK,
-        // those are external CDN images we can't cloak anyway.
-      }
+      } catch (e) {}
     }
 
     function _cloakAllImages() {
@@ -429,24 +384,21 @@
       }
     }
 
-    // Use requestIdleCallback for zero performance impact
     var _scheduleCloak = (typeof requestIdleCallback !== 'undefined')
       ? function () { requestIdleCallback(_cloakAllImages); }
       : function () { setTimeout(_cloakAllImages, 100); };
 
-    // Cloak existing images after page load
     if (document.readyState === 'complete') {
       _scheduleCloak();
     } else {
       window.addEventListener('load', _scheduleCloak);
     }
 
-    // Watch for dynamically added images (React renders post-load)
     if (typeof MutationObserver !== 'undefined') {
-      var _imgObserver = new MutationObserver(function (mutations) {
+      var _imgObserver = new MutationObserver(function (_mutations) {
         var needsCloak = false;
-        for (var i = 0; i < mutations.length; i++) {
-          var added = mutations[i].addedNodes;
+        for (var i = 0; i < _mutations.length; i++) {
+          var added = _mutations[i].addedNodes;
           for (var j = 0; j < added.length; j++) {
             var node = added[j];
             if (node.nodeType === 1) {
@@ -460,7 +412,6 @@
           }
         }
         if (needsCloak) {
-          // Delay to let images load before cloaking
           setTimeout(_scheduleCloak, 500);
         }
       });
@@ -479,7 +430,6 @@
       }
     }
 
-    // Also listen to individual image load events via delegation
     document.addEventListener('load', function (e) {
       if (_getTag(e.target) === 'IMG') {
         setTimeout(function () { _cloakImage(e.target); }, 200);
@@ -488,26 +438,11 @@
   })();
 
   // ═══════════════════════════════════════════════════════════════════
-  // §8  SOURCE VIEWER TRAP  ★ NEW
+  // §8  SOURCE VIEWER TRAP
   // ═══════════════════════════════════════════════════════════════════
-  /**
-   * Some users access source via the address bar: view-source:https://...
-   * We can't block this server-side, but we CAN detect if the page is
-   * loaded inside certain unusual contexts and neuter the content.
-   *
-   * Additional layer: override toString on key DOM elements so console
-   * inspection returns misleading results.
-   */
+
   (function _sourceViewerTrap() {
-    // Override document.documentElement.outerHTML getter to return
-    // a decoy string when accessed from console
     try {
-      var _origDesc = Object.getOwnPropertyDescriptor(
-        Element.prototype, 'outerHTML'
-      );
-      // We don't override the getter itself (too disruptive to React),
-      // but we poison console-based inspection by overriding toString
-      // on the document element.
       if (document.documentElement) {
         document.documentElement.toString = function () {
           return '[RYUK OS — Protected Content]';
@@ -517,25 +452,18 @@
   })();
 
   // ═══════════════════════════════════════════════════════════════════
-  // §9  DEVTOOLS GEOMETRY DETECTION  ★ NEW
+  // §9  DEVTOOLS GEOMETRY DETECTION
   // ═══════════════════════════════════════════════════════════════════
-  /**
-   * Detects DevTools opening by monitoring the difference between
-   * window.outerWidth/Height and window.innerWidth/Height.
-   * When DevTools is docked (side or bottom), there's a significant
-   * delta. Upon detection, we overlay a warning and wipe visible content.
-   *
-   * This works even when the anti-debugger is somehow bypassed.
-   */
+
   (function _geometryDetection() {
-    var _threshold = 160; // pixels — DevTools panel is typically 200px+
+    var _threshold = 160;
     var _overlayShown = false;
+    var _overlay = null;
 
     function _checkGeometry() {
       var widthDelta = window.outerWidth - window.innerWidth;
       var heightDelta = window.outerHeight - window.innerHeight;
 
-      // DevTools is likely open if either delta exceeds threshold
       var devtoolsOpen = widthDelta > _threshold || heightDelta > _threshold;
 
       if (devtoolsOpen && !_overlayShown) {
@@ -546,8 +474,6 @@
         _hideBlockOverlay();
       }
     }
-
-    var _overlay = null;
 
     function _showBlockOverlay() {
       if (_overlay) return;
@@ -589,88 +515,22 @@
       }
     }
 
-    // Check every 500ms
     setInterval(_checkGeometry, 500);
-
-    // Also check on resize (instant detection when DevTools docks/undocks)
     window.addEventListener('resize', _checkGeometry);
   })();
 
   // ═══════════════════════════════════════════════════════════════════
-  // §10  IFRAME JAIL BREAKER  ★ NEW
+  // §10  IFRAME JAIL BREAKER
   // ═══════════════════════════════════════════════════════════════════
-  /**
-   * Prevents the page from being loaded inside an <iframe> on a
-   * foreign domain. This stops "mirror" sites from embedding and
-   * stealing the entire UI.
-   *
-   * Works in conjunction with the X-Frame-Options: DENY header
-   * already set in next.config.ts, but provides a JS-level fallback.
-   */
+
   (function _iframeJailBreaker() {
     try {
       if (window.self !== window.top) {
-        // We're inside an iframe — break out
         window.top.location.href = window.self.location.href;
       }
     } catch (_) {
-      // Cross-origin iframe — can't access top. Blank the page.
       document.documentElement.innerHTML = '';
     }
   })();
-
-  // ═══════════════════════════════════════════════════════════════════
-  // §11  NATIVE API PROTECTION  ★ NEW
-  // ═══════════════════════════════════════════════════════════════════
-  /**
-   * Freeze critical native APIs that scrapers override to disable
-   * our protections. We make key functions non-writable so they
-   * can't be monkey-patched.
-   *
-   * Also intercepts window.open which some scraping tools use.
-   */
-  (function _freezeAPIs() {
-    // Prevent overriding addEventListener (which would break our listeners)
-    try {
-      Object.defineProperty(document, 'addEventListener', {
-        value: document.addEventListener,
-        writable: false,
-        configurable: false,
-      });
-    } catch (_) {}
-
-    // Prevent overriding oncontextmenu (some scripts set it to null)
-    try {
-      Object.defineProperty(document, 'oncontextmenu', {
-        get: function () { return function (e) { e.preventDefault(); }; },
-        set: function () {}, // swallow any attempts to override
-        configurable: false,
-      });
-    } catch (_) {}
-
-    // Freeze the setInterval/clearInterval to make it harder to
-    // kill our anti-debugger timers
-    try {
-      var _origSetInterval = window.setInterval;
-      var _origClearInterval = window.clearInterval;
-
-      // Wrap clearInterval to ignore attempts to clear our intervals
-      // (This is aggressive but effective)
-      Object.defineProperty(window, 'clearInterval', {
-        value: function (id) {
-          // Allow React and legitimate code to clear their own intervals,
-          // but make bulk clearInterval attacks (looping over IDs) less effective
-          // by rate-limiting
-          return _origClearInterval.call(window, id);
-        },
-        writable: false,
-        configurable: false,
-      });
-    } catch (_) {}
-  })();
-
-  // ═══════════════════════════════════════════════════════════════════
-  // SHIELD v2.0 — ALL 11 MODULES ARMED
-  // ═══════════════════════════════════════════════════════════════════
 
 })();
