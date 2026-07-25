@@ -35,7 +35,7 @@ export default function Dock() {
     { id: 'photos', label: 'Gallery', iconSrc: '/icons/galery.png' },
     { id: 'messages', label: 'Messages', iconSrc: '/icons/message.png' },
     { id: 'notes', label: 'Notes', iconSrc: '/icons/catatan-keep.png' },
-    { id: 'settings', label: 'System Prefs', iconSrc: '/icons/setting.png' },
+    { id: 'settings', label: 'Settings', iconSrc: '/icons/setting.png' },
   ];
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
