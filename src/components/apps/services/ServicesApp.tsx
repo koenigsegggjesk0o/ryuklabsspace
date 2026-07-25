@@ -441,83 +441,122 @@ export default function ServicesApp() {
                   </div>
                 </div>
 
-                {/* Interactive SVG Chart */}
+                {/* Interactive Framer-Style SVG Chart */}
                 <div className="services-inset-box services-chart-box">
                   <div className="services-chart-header">
                     <h4 className="services-chart-title">Revenue Generated (USD in thousands)</h4>
                     <span className="services-chart-growth"><TrendingUp size={13} /> +420% Growth YoY</span>
                   </div>
-                  
-                  <div className="services-chart-area">
-                    <svg viewBox="0 0 500 120">
-                      <line x1="0" y1="20" x2="500" y2="20" className="services-chart-grid-line" />
-                      <line x1="0" y1="60" x2="500" y2="60" className="services-chart-grid-line" />
-                      <line x1="0" y1="100" x2="500" y2="100" className="services-chart-grid-line" />
-                      
-                      {/* Line Chart path */}
-                      <path 
-                        d="M 20 110 L 120 95 L 240 70 L 360 45 L 480 15" 
-                        fill="none" 
-                        stroke="url(#services-chart-gradient)" 
-                        strokeWidth="3.5" 
-                        strokeLinecap="round"
-                      />
 
-                      {/* Gradient under line */}
-                      <path 
-                        d="M 20 110 L 120 95 L 240 70 L 360 45 L 480 15 L 480 120 L 20 120 Z" 
-                        fill="url(#services-chart-area-gradient)"
-                      />
-
+                  <div className="services-framer-chart-wrap">
+                    <svg
+                      width="100%"
+                      height="235"
+                      viewBox="0 0 572 235"
+                      style={{ display: 'block', overflow: 'visible', cursor: 'pointer' }}
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const mouseX = ((e.clientX - rect.left) / rect.width) * 572;
+                        const pts = [
+                          { x: 40, idx: 0 }, { x: 120, idx: 1 }, { x: 240, idx: 2 },
+                          { x: 360, idx: 3 }, { x: 480, idx: 4 }
+                        ];
+                        let closest = 0;
+                        let minD = Infinity;
+                        pts.forEach(p => {
+                          const d = Math.abs(p.x - mouseX);
+                          if (d < minD) { minD = d; closest = p.idx; }
+                        });
+                        setHoveredMilestone(closest);
+                      }}
+                      onMouseLeave={() => setHoveredMilestone(null)}
+                    >
                       <defs>
-                        <linearGradient id="services-chart-gradient" x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stopColor="#0a84ff" />
-                          <stop offset="100%" stopColor="#34c759" />
-                        </linearGradient>
-                        <linearGradient id="services-chart-area-gradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="rgba(52, 199, 89, 0.2)" />
-                          <stop offset="100%" stopColor="rgba(52, 199, 89, 0.0)" />
+                        <linearGradient id="framer-chart-grad" x1="0" y1="0" x2="0" y2="190" gradientUnits="userSpaceOnUse">
+                          <stop offset="10%" stopColor="rgb(17, 145, 247)" stopOpacity="0.24" />
+                          <stop offset="100%" stopColor="rgb(255, 255, 255)" stopOpacity="0.02" />
                         </linearGradient>
                       </defs>
 
-                      {/* Interactive dots */}
+                      {/* Y-Axis Gridlines & Labels */}
                       {[
-                        { cx: 20, cy: 110 },
-                        { cx: 120, cy: 95 },
-                        { cx: 240, cy: 70 },
-                        { cx: 360, cy: 45 },
-                        { cx: 480, cy: 15 }
-                      ].map((pt, idx) => (
-                        <circle 
-                          key={idx} 
-                          cx={pt.cx} 
-                          cy={pt.cy} 
-                          r={hoveredMilestone === idx ? 7 : 4.5} 
-                          fill={hoveredMilestone === idx ? 'var(--accent)' : '#34c759'} 
-                          stroke="var(--bg-primary)" 
-                          strokeWidth="1.5"
-                          className="services-chart-dot"
-                          onClick={() => setHoveredMilestone(idx)}
-                          onMouseEnter={() => setHoveredMilestone(idx)}
-                        />
+                        { label: '$0',    y: 190 },
+                        { label: '$310k', y: 140.76 },
+                        { label: '$620k', y: 91.52 },
+                        { label: '$940k', y: 42.28 },
+                        { label: '$1.25m', y: 10 },
+                      ].map((tick, i) => (
+                        <g key={i}>
+                          <line x1="40" x2="532" y1={tick.y} y2={tick.y}
+                            stroke="rgb(238, 240, 248)"
+                            strokeWidth={i === 0 ? 2 : 1.5}
+                          />
+                          <text x="32" y={tick.y} fontSize="10" fill="rgb(34,34,34)"
+                            textAnchor="end" alignmentBaseline="middle"
+                            style={{ fontFamily: 'var(--font-system)', opacity: 0.6 }}
+                          >{tick.label}</text>
+                        </g>
+                      ))}
+
+                      {/* Area Fill */}
+                      <path
+                        d="M 40 165 C 130 160, 180 155, 240 145 C 300 135, 340 120, 360 95 C 380 65, 440 30, 480 18 L 480 190 L 40 190 Z"
+                        fill="url(#framer-chart-grad)"
+                      />
+
+                      {/* Main Smooth Bezier Line */}
+                      <path
+                        d="M 40 165 C 130 160, 180 155, 240 145 C 300 135, 340 120, 360 95 C 380 65, 440 30, 480 18"
+                        stroke="rgb(17, 145, 247)"
+                        strokeWidth="3"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+
+                      {/* Active Hover Guideline + Dot */}
+                      {hoveredMilestone !== null && (() => {
+                        const coords = [{ x: 40, y: 165 }, { x: 120, y: 157 }, { x: 240, y: 145 }, { x: 360, y: 95 }, { x: 480, y: 18 }];
+                        const pt = coords[hoveredMilestone];
+                        return (
+                          <g>
+                            <line x1={pt.x} y1={pt.y} x2={pt.x} y2="190"
+                              stroke="rgb(17, 145, 247)" strokeWidth="1.5" strokeDasharray="3 3" />
+                            <circle cx={pt.x} cy={pt.y} r="6.5"
+                              fill="rgb(17, 145, 247)" stroke="white" strokeWidth="2.5" />
+                          </g>
+                        );
+                      })()}
+
+                      {/* X-Axis Labels */}
+                      {[
+                        { label: 'Start', x: 40 },
+                        { label: 'M3',    x: 120 },
+                        { label: 'M6',    x: 240 },
+                        { label: 'M9',    x: 360 },
+                        { label: 'M12',   x: 480 },
+                      ].map((lbl, i) => (
+                        <g key={i}>
+                          <rect x={lbl.x - 22} y="198" width="44" height="26" rx="7"
+                            fill={hoveredMilestone === i ? 'rgba(17,145,247,0.08)' : 'transparent'} />
+                          <text
+                            x={lbl.x} y="212"
+                            fontSize="13" textAnchor="middle" alignmentBaseline="central"
+                            fill={hoveredMilestone === i ? 'rgb(17, 145, 247)' : 'rgb(34, 34, 34)'}
+                            fontWeight={hoveredMilestone === i ? '700' : '500'}
+                            opacity={hoveredMilestone === i ? 1 : 0.7}
+                            style={{ fontFamily: 'var(--font-system)', pointerEvents: 'none' }}
+                          >{lbl.label}</text>
+                        </g>
                       ))}
                     </svg>
                   </div>
 
-                  {/* X Axis Labels */}
-                  <div className="services-chart-labels">
-                    <span onClick={() => setHoveredMilestone(0)} style={{ cursor: 'pointer' }}>Start</span>
-                    <span onClick={() => setHoveredMilestone(1)} style={{ cursor: 'pointer' }}>M3</span>
-                    <span onClick={() => setHoveredMilestone(2)} style={{ cursor: 'pointer' }}>M6</span>
-                    <span onClick={() => setHoveredMilestone(3)} style={{ cursor: 'pointer' }}>M9</span>
-                    <span onClick={() => setHoveredMilestone(4)} style={{ cursor: 'pointer' }}>M12</span>
-                  </div>
-
-                  {/* Interactive Tooltip box */}
+                  {/* Framer-style floating Milestone Tooltip */}
                   <div className="services-chart-tooltip">
                     {hoveredMilestone === null ? (
                       <div className="services-chart-tooltip-hint">
-                        <HelpCircle size={14} /> Hover or click points on the revenue chart above to see milestone achievements.
+                        <HelpCircle size={14} /> Hover over points on the chart to see milestone details.
                       </div>
                     ) : (
                       <div>
