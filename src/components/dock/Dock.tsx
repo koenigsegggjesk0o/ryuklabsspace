@@ -134,7 +134,7 @@ function DockItem({
         id={`app-icon-${app.id}`}
         ref={ref}
         className="dock-item"
-        style={{ width: size, height: size, y }}
+        style={{ width: size, height: 43 }}
         whileTap={{ scale: 0.88 }}
         onClick={onClick}
         onMouseEnter={() => onHover(app.id)}
@@ -143,10 +143,11 @@ function DockItem({
       >
         <motion.div
           className="dock-icon-inner"
+          style={{ width: size, height: size, y }}
           animate={isBouncing ? {
             y: [0, -18, 0, -8, 0],
             scale: [1, 1.06, 0.95, 1.02, 1],
-          } : { y: 0, scale: 1 }}
+          } : { scale: 1 }}
           transition={isBouncing ? {
             duration: 0.55,
             ease: [0.33, 1, 0.68, 1],
