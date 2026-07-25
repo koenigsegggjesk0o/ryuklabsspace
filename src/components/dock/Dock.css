@@ -51,6 +51,7 @@
   align-items: center;
   position: relative;
   overflow: visible;
+  /* Tooltip is absolute-positioned relative to this wrapper */
 }
 
 .dock-item {
@@ -117,23 +118,24 @@
 /* Framer Tooltip Pill above popped up icon */
 .dock-tooltip {
   position: absolute;
-  bottom: calc(100% + 24px);
+  /* Position above the dock (67px tall) plus some breathing room */
+  bottom: 78px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 3px 10px;
-  background: rgba(20, 20, 20, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
-  font-family: var(--font-system);
-  font-size: 11px;
+  padding: 4px 12px;
+  background: rgba(20, 20, 20, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  font-size: 12px;
   font-weight: 500;
   color: #ffffff;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   pointer-events: none;
-  z-index: 20;
+  z-index: 9999;
 }
 
 /* Mobile Responsive */

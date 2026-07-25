@@ -21,7 +21,7 @@ const INITIAL_NOTIFICATIONS: Notification[] = [
     id: 1,
     app: 'Telegram',
     iconType: 'framer',
-    iconSrc: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/512px-Telegram_logo.svg.png',
+    iconSrc: 'https://cdn-icons-png.flaticon.com/512/2111/2111646.png',
     title: 'Telegram',
     body: 'You have a new message from Ryuk Labs 🚀',
     time: 'now',
