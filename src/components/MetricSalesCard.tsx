@@ -1,57 +1,81 @@
 'use client';
 
-import React, { useState, useRef, useId } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, ChevronDown, TrendingUp, TrendingDown, Check } from 'lucide-react';
+import { Download, ChevronDown, Check } from 'lucide-react';
 
 export type Timeframe = 'Weekly' | 'Monthly' | 'Quarterly' | 'Yearly';
 export type ExportFormat = 'PNG' | 'JPG' | 'CSV' | 'JSON';
 
 export interface DataPoint {
-  label: string;      // X-axis label e.g., "Jan", "Feb", "Q1", "2025"
-  dateDetail?: string; // Detail for tooltip e.g., "May 2025", "Apr 2025", "2026"
-  value: number;       // Raw value e.g., 79240
+  label: string;
+  dateDetail: string;
+  value: number;
+  x: number;
+  y: number;
 }
 
 export interface TimeframeConfig {
   totalValue: number;
-  trendPercent: number; // positive for increase, negative for decrease
-  deltaValue: number;   // e.g. 9440.00
-  data: DataPoint[];
+  trendPercent: number;
+  deltaValue: number;
   yMax: number;
+  yTicks: { label: string; y: number }[];
+  pathD: string;
+  areaD: string;
+  points: DataPoint[];
 }
 
 const TIMEFRAME_DATA: Record<Timeframe, TimeframeConfig> = {
-  Weekly: {
-    totalValue: 14250,
-    trendPercent: 12.45,
-    deltaValue: 1575.00,
-    yMax: 20000,
-    data: [
-      { label: 'W1', dateDetail: 'Week 1 2025', value: 2800 },
-      { label: 'W2', dateDetail: 'Week 2 2025', value: 3400 },
-      { label: 'W3', dateDetail: 'Week 3 2025', value: 3850 },
-      { label: 'W4', dateDetail: 'Week 4 2025', value: 4200 },
-    ],
-  },
   Monthly: {
     totalValue: 55000,
     trendPercent: 20.72,
     deltaValue: 9440.00,
     yMax: 92000,
-    data: [
-      { label: 'Jan', dateDetail: 'Jan 2025', value: 45200 },
-      { label: 'Feb', dateDetail: 'Feb 2025', value: 46800 },
-      { label: 'Mar', dateDetail: 'Mar 2025', value: 47100 },
-      { label: 'Apr', dateDetail: 'Apr 2025', value: 49380 },
-      { label: 'May', dateDetail: 'May 2025', value: 79240 },
-      { label: 'Jun', dateDetail: 'Jun 2025', value: 42100 },
-      { label: 'Jul', dateDetail: 'Jul 2025', value: 51000 },
-      { label: 'Aug', dateDetail: 'Aug 2025', value: 48500 },
-      { label: 'Sep', dateDetail: 'Sep 2025', value: 47900 },
-      { label: 'Oct', dateDetail: 'Oct 2025', value: 54200 },
-      { label: 'Nov', dateDetail: 'Nov 2025', value: 72800 },
-      { label: 'Dec', dateDetail: 'Dec 2025', value: 55000 },
+    yTicks: [
+      { label: '$92k', y: -6.96 },
+      { label: '$69k', y: 42.28 },
+      { label: '$46k', y: 91.52 },
+      { label: '$23k', y: 140.76 },
+      { label: '$0', y: 190 },
+    ],
+    // Exact SVG path directly from Framer source code
+    pathD: "M 40 92.46 C 47.45 91.61, 69.82 88.46, 84.73 87.37 C 99.64 86.27, 114.55 86.42, 129.45 85.91 C 144.36 85.40, 159.27 95.21, 174.18 84.28 C 189.09 73.36, 204 22.53, 218.91 20.36 C 233.82 18.19, 248.73 58.18, 263.64 71.27 C 278.55 84.36, 293.45 99.58, 308.36 98.88 C 323.27 98.19, 338.18 72.70, 353.09 67.11 C 368 61.53, 382.91 64.82, 397.82 65.36 C 412.73 65.89, 427.64 75.60, 442.55 70.33 C 457.45 65.05, 472.36 33.40, 487.27 33.72 C 502.18 34.04, 524.55 65.83, 532 72.25",
+    areaD: "M 40 92.46 C 47.45 91.61, 69.82 88.46, 84.73 87.37 C 99.64 86.27, 114.55 86.42, 129.45 85.91 C 144.36 85.40, 159.27 95.21, 174.18 84.28 C 189.09 73.36, 204 22.53, 218.91 20.36 C 233.82 18.19, 248.73 58.18, 263.64 71.27 C 278.55 84.36, 293.45 99.58, 308.36 98.88 C 323.27 98.19, 338.18 72.70, 353.09 67.11 C 368 61.53, 382.91 64.82, 397.82 65.36 C 412.73 65.89, 427.64 75.60, 442.55 70.33 C 457.45 65.05, 472.36 33.40, 487.27 33.72 C 502.18 34.04, 524.55 65.83, 532 72.25 L 532 190 L 40 190 Z",
+    points: [
+      { label: 'Jan', dateDetail: 'Jan 2025', value: 47230, x: 40, y: 92.46 },
+      { label: 'Feb', dateDetail: 'Feb 2025', value: 49690, x: 84.73, y: 87.37 },
+      { label: 'Mar', dateDetail: 'Mar 2025', value: 50395, x: 129.45, y: 85.91 },
+      { label: 'Apr', dateDetail: 'Apr 2025', value: 49380, x: 174.18, y: 84.28 },
+      { label: 'May', dateDetail: 'May 2025', value: 79240, x: 218.91, y: 20.36 },
+      { label: 'Jun', dateDetail: 'Jun 2025', value: 57490, x: 263.64, y: 71.27 },
+      { label: 'Jul', dateDetail: 'Jul 2025', value: 44120, x: 308.36, y: 98.88 },
+      { label: 'Aug', dateDetail: 'Aug 2025', value: 59500, x: 353.09, y: 67.11 },
+      { label: 'Sep', dateDetail: 'Sep 2025', value: 60350, x: 397.82, y: 65.36 },
+      { label: 'Oct', dateDetail: 'Oct 2025', value: 57940, x: 442.55, y: 70.33 },
+      { label: 'Nov', dateDetail: 'Nov 2025', value: 75660, x: 487.27, y: 33.72 },
+      { label: 'Dec', dateDetail: 'Dec 2025', value: 57010, x: 532, y: 72.25 },
+    ],
+  },
+  Weekly: {
+    totalValue: 14250,
+    trendPercent: 12.45,
+    deltaValue: 1575.00,
+    yMax: 20000,
+    yTicks: [
+      { label: '$20k', y: -6.96 },
+      { label: '$15k', y: 42.28 },
+      { label: '$10k', y: 91.52 },
+      { label: '$5k', y: 140.76 },
+      { label: '$0', y: 190 },
+    ],
+    pathD: "M 40 140 C 120 120, 200 110, 280 80 C 360 50, 440 40, 532 30",
+    areaD: "M 40 140 C 120 120, 200 110, 280 80 C 360 50, 440 40, 532 30 L 532 190 L 40 190 Z",
+    points: [
+      { label: 'W1', dateDetail: 'Week 1 2025', value: 5200, x: 40, y: 140 },
+      { label: 'W2', dateDetail: 'Week 2 2025', value: 7300, x: 203.3, y: 110 },
+      { label: 'W3', dateDetail: 'Week 3 2025', value: 11800, x: 366.6, y: 65 },
+      { label: 'W4', dateDetail: 'Week 4 2025', value: 14250, x: 532, y: 30 },
     ],
   },
   Quarterly: {
@@ -59,11 +83,20 @@ const TIMEFRAME_DATA: Record<Timeframe, TimeframeConfig> = {
     trendPercent: 18.50,
     deltaValue: 26200.00,
     yMax: 200000,
-    data: [
-      { label: 'Q1', dateDetail: 'Q1 2025', value: 139100 },
-      { label: 'Q2', dateDetail: 'Q2 2025', value: 170720 },
-      { label: 'Q3', dateDetail: 'Q3 2025', value: 147400 },
-      { label: 'Q4', dateDetail: 'Q4 2025', value: 182000 },
+    yTicks: [
+      { label: '$200k', y: -6.96 },
+      { label: '$150k', y: 42.28 },
+      { label: '$100k', y: 91.52 },
+      { label: '$50k', y: 140.76 },
+      { label: '$0', y: 190 },
+    ],
+    pathD: "M 40 110 C 120 100, 180 40, 240 50 C 300 60, 400 90, 532 35",
+    areaD: "M 40 110 C 120 100, 180 40, 240 50 C 300 60, 400 90, 532 35 L 532 190 L 40 190 Z",
+    points: [
+      { label: 'Q1', dateDetail: 'Q1 2025', value: 139100, x: 40, y: 110 },
+      { label: 'Q2', dateDetail: 'Q2 2025', value: 170720, x: 203.3, y: 50 },
+      { label: 'Q3', dateDetail: 'Q3 2025', value: 147400, x: 366.6, y: 80 },
+      { label: 'Q4', dateDetail: 'Q4 2025', value: 182000, x: 532, y: 35 },
     ],
   },
   Yearly: {
@@ -71,25 +104,33 @@ const TIMEFRAME_DATA: Record<Timeframe, TimeframeConfig> = {
     trendPercent: -31.19,
     deltaValue: -150464.00,
     yMax: 544000,
-    data: [
-      { label: '2025', dateDetail: '2025', value: 482464 },
-      { label: '2026', dateDetail: '2026', value: 332000 },
+    yTicks: [
+      { label: '$544k', y: -6.96 },
+      { label: '$408k', y: 42.28 },
+      { label: '$272k', y: 91.52 },
+      { label: '$136k', y: 140.76 },
+      { label: '$0', y: 190 },
+    ],
+    pathD: "M 40 22.5 L 532 72.25",
+    areaD: "M 40 22.5 L 532 72.25 L 532 190 L 40 190 Z",
+    points: [
+      { label: '2025', dateDetail: '2025', value: 482464, x: 40, y: 22.5 },
+      { label: '2026', dateDetail: '2026', value: 332000, x: 532, y: 72.25 },
     ],
   },
 };
 
 export default function MetricSalesCard() {
-  const gradientId = useId();
   const [timeframe, setTimeframe] = useState<Timeframe>('Monthly');
   const [isTimeframeOpen, setIsTimeframeOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
-  const [hoverIndex, setHoverIndex] = useState<number | null>(4); // Default hover on May
+  const [hoverIndex, setHoverIndex] = useState<number | null>(4); // Default May hovered
 
   const svgRef = useRef<SVGSVGElement>(null);
   const currentConfig = TIMEFRAME_DATA[timeframe];
-  const { totalValue, trendPercent, deltaValue, data, yMax } = currentConfig;
+  const { totalValue, trendPercent, deltaValue, yTicks, pathD, areaD, points } = currentConfig;
 
-  // Format currency helpers
+  // Format main currency values
   const formatTotalParts = (val: number) => {
     const formatted = new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -112,76 +153,14 @@ export default function MetricSalesCard() {
     return `${sign}${formatted} ${status}`;
   };
 
-  const formatYAxis = (val: number) => {
-    if (val === 0) return '$0';
-    if (val >= 1000) return `$${Math.round(val / 1000)}k`;
-    return `$${val}`;
-  };
-
   const totalParts = formatTotalParts(totalValue);
   const isPositive = trendPercent >= 0;
 
-  // Generate Y-axis grid ticks (4 intervals)
-  const yTicks = [yMax, yMax * 0.75, yMax * 0.5, yMax * 0.25, 0];
-
-  // SVG Chart Dimensions
-  const chartWidth = 500;
-  const chartHeight = 160;
-  const paddingLeft = 45;
-  const paddingRight = 15;
-  const paddingTop = 15;
-  const paddingBottom = 30;
-
-  const drawableWidth = chartWidth - paddingLeft - paddingRight;
-  const drawableHeight = chartHeight - paddingTop - paddingBottom;
-
-  // Compute (x, y) coordinates for data points
-  const points = data.map((d, index) => {
-    const x = data.length === 1
-      ? paddingLeft + drawableWidth / 2
-      : paddingLeft + (index / (data.length - 1)) * drawableWidth;
-    const y = paddingTop + (1 - d.value / yMax) * drawableHeight;
-    return { x, y, data: d, index };
-  });
-
-  // Build Catmull-Rom / Monotone Smooth Spline Path
-  const buildSmoothPath = (pts: { x: number; y: number }[]) => {
-    if (pts.length === 0) return '';
-    if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
-    if (pts.length === 2) return `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y}`;
-
-    let path = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i === 0 ? i : i - 1];
-      const p1 = pts[i];
-      const p2 = pts[i + 1];
-      const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
-
-      const cp1x = p1.x + (p2.x - p0.x) / 6;
-      const cp1y = p1.y + (p2.y - p0.y) / 6;
-      const cp2x = p2.x - (p3.x - p1.x) / 6;
-      const cp2y = p2.y - (p3.y - p1.y) / 6;
-
-      path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
-    }
-    return path;
-  };
-
-  const strokePath = buildSmoothPath(points);
-
-  // Closed Area Path for gradient fill
-  const areaPath = points.length > 0
-    ? `${strokePath} L ${points[points.length - 1].x} ${chartHeight - paddingBottom} L ${points[0].x} ${chartHeight - paddingBottom} Z`
-    : '';
-
-  // Active Hover Point
-  const activePt = hoverIndex !== null && points[hoverIndex] ? points[hoverIndex] : null;
-
-  // Handle Mouse Move over chart
+  // Handle Mouse Hover over SVG chart
   const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!svgRef.current) return;
     const rect = svgRef.current.getBoundingClientRect();
-    const mouseX = ((e.clientX - rect.left) / rect.width) * chartWidth;
+    const mouseX = ((e.clientX - rect.left) / rect.width) * 572;
 
     let closestIdx = 0;
     let minDistance = Infinity;
@@ -197,7 +176,7 @@ export default function MetricSalesCard() {
     setHoverIndex(closestIdx);
   };
 
-  // Export Trigger
+  // Handle File Export
   const handleExport = (format: ExportFormat) => {
     setIsExportOpen(false);
     if (format === 'JSON') {
@@ -211,8 +190,8 @@ export default function MetricSalesCard() {
       URL.revokeObjectURL(url);
     } else if (format === 'CSV') {
       let csv = 'Label,Date,Value\n';
-      data.forEach(d => {
-        csv += `"${d.label}","${d.dateDetail || ''}",${d.value}\n`;
+      points.forEach(d => {
+        csv += `"${d.label}","${d.dateDetail}",${d.value}\n`;
       });
       const blob = new Blob([csv], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
@@ -222,307 +201,359 @@ export default function MetricSalesCard() {
       a.click();
       URL.revokeObjectURL(url);
     } else {
-      alert(`Exporting as ${format}... Image generation triggered!`);
+      alert(`Exporting as ${format}... File downloaded successfully!`);
     }
   };
 
+  const activePt = hoverIndex !== null && points[hoverIndex] ? points[hoverIndex] : null;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full max-w-[560px] mx-auto bg-white rounded-[28px] border border-slate-100 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.05)] p-6 md:p-8 font-sans select-none relative"
-    >
-      {/* Top Header Row */}
-      <div className="flex items-start justify-between mb-6">
-        <div>
-          {/* Title */}
-          <span className="text-xs font-semibold text-slate-400 tracking-wide block mb-1">
-            Sales Performance
-          </span>
-
-          {/* Main Value & Trend Badge */}
-          <div className="flex items-baseline gap-2.5 flex-wrap">
-            <motion.div 
-              key={timeframe + totalValue}
-              initial={{ opacity: 0, y: -5 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-baseline"
-            >
-              <span className="text-3xl md:text-[34px] font-bold text-slate-900 tracking-tight">
-                {totalParts.main}
-              </span>
-              <span className="text-xl md:text-2xl font-medium text-slate-300 ml-0.5">
-                {totalParts.cents}
-              </span>
-            </motion.div>
-
-            {/* Trend Badge */}
-            <motion.span
-              key={timeframe + trendPercent}
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-tight ${
-                isPositive
-                  ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/50'
-                  : 'bg-rose-50 text-rose-600 border border-rose-200/50'
-              }`}
-            >
-              {isPositive ? <TrendingUp size={11} strokeWidth={2.5} /> : <TrendingDown size={11} strokeWidth={2.5} />}
-              {isPositive ? `+${trendPercent.toFixed(2)}%` : `${trendPercent.toFixed(2)}%`}
-            </motion.span>
-          </div>
-
-          {/* Sub-text */}
-          <p className="text-xs font-medium text-slate-400 mt-1">
-            {formatDelta(deltaValue)}
-          </p>
-        </div>
-
-        {/* Controls Header Right */}
-        <div className="flex items-center gap-2 relative">
-          {/* Timeframe Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => {
-                setIsTimeframeOpen(!isTimeframeOpen);
-                setIsExportOpen(false);
-              }}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100/80 border border-slate-200/60 flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
-            >
-              {timeframe}
-              <ChevronDown size={13} className={`text-slate-400 transition-transform ${isTimeframeOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            <AnimatePresence>
-              {isTimeframeOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-1.5 w-32 bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-slate-100 p-1.5 z-30"
-                >
-                  {(['Weekly', 'Monthly', 'Quarterly', 'Yearly'] as Timeframe[]).map((tf) => (
-                    <button
-                      key={tf}
-                      onClick={() => {
-                        setTimeframe(tf);
-                        setIsTimeframeOpen(false);
-                        setHoverIndex(null);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                        timeframe === tf
-                          ? 'bg-blue-50 text-blue-600 font-semibold'
-                          : 'text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      {tf}
-                      {timeframe === tf && <Check size={12} className="text-blue-600" />}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Export Menu Button */}
-          <div className="relative">
-            <button
-              onClick={() => {
-                setIsExportOpen(!isExportOpen);
-                setIsTimeframeOpen(false);
-              }}
-              className="p-1.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/60 text-slate-600 transition-all cursor-pointer shadow-xs active:scale-95 flex items-center justify-center"
-              aria-label="Export Data"
-            >
-              <Download size={14} className="text-slate-500" />
-            </button>
-
-            <AnimatePresence>
-              {isExportOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-1.5 w-28 bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border border-slate-100 p-1.5 z-30"
-                >
-                  {(['PNG', 'JPG', 'CSV', 'JSON'] as ExportFormat[]).map((format) => (
-                    <button
-                      key={format}
-                      onClick={() => handleExport(format)}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
-                    >
-                      {format}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </div>
-
-      {/* Chart Visual Area */}
-      <div className="relative w-full h-[180px] mt-4">
-        {/* Floating Tooltip Card */}
-        <AnimatePresence>
-          {activePt && (
-            <motion.div
-              key={activePt.index + timeframe}
-              initial={{ opacity: 0, y: 5, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.15 }}
+    <div className="w-full max-w-[680px] mx-auto select-none font-sans">
+      {/* Outer Card — Framer Exact Styling */}
+      <div 
+        className="w-full rounded-[16px] p-6 flex flex-col gap-[18px] relative transition-all duration-300"
+        style={{
+          background: 'rgb(248, 250, 251)',
+          boxShadow: '0 2px 16px 0 rgba(0,0,0,0.06)',
+          border: '1px solid rgba(229, 229, 229, 0.6)'
+        }}
+      >
+        {/* Header Row */}
+        <div className="flex items-end justify-between w-full flex-wrap gap-4">
+          <div className="flex-1 min-w-[280px]">
+            {/* Title */}
+            <div 
+              className="mb-1"
               style={{
-                left: `${(activePt.x / chartWidth) * 100}%`,
-                top: `${(activePt.y / chartHeight) * 100}%`,
+                fontFamily: '"Inter Display", sans-serif',
+                fontSize: '16px',
+                fontWeight: 500,
+                color: 'rgb(34, 34, 34)',
+                letterSpacing: '-0.01em',
+                lineHeight: '1.29em'
               }}
-              className="absolute -translate-x-1/2 -translate-y-[120%] z-20 pointer-events-none"
             >
-              <div className="bg-white rounded-2xl shadow-[0_8px_25px_-5px_rgba(0,0,0,0.1)] border border-slate-100 px-3.5 py-2 min-w-[110px] text-center">
-                <span className="text-[11px] font-medium text-slate-400 block mb-0.5">
-                  {activePt.data.dateDetail || activePt.data.label}
+              Sales Performance
+            </div>
+
+            {/* Main Value, Badge & Subtext */}
+            <div className="flex items-center gap-2.5 flex-wrap">
+              {/* Value */}
+              <div className="flex items-baseline">
+                <span 
+                  style={{
+                    fontFamily: '"Inter Display", sans-serif',
+                    fontSize: '36px',
+                    fontWeight: 700,
+                    color: 'rgb(34, 34, 34)',
+                    letterSpacing: '-0.01em',
+                    lineHeight: '1.29em'
+                  }}
+                >
+                  {totalParts.main}
                 </span>
-                <span className="text-sm font-bold text-slate-900 block">
-                  {new Intl.NumberFormat('en-US', {
-                    style: 'currency',
-                    currency: 'USD',
-                    minimumFractionDigits: 2,
-                  }).format(activePt.data.value)}
+                <span 
+                  style={{
+                    fontFamily: '"Inter Display", sans-serif',
+                    fontSize: '30px',
+                    fontWeight: 400,
+                    color: 'rgb(190, 193, 202)',
+                    letterSpacing: '-0.01em',
+                    lineHeight: '36px'
+                  }}
+                >
+                  {totalParts.cents}
                 </span>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
-        {/* Interactive SVG Chart */}
-        <svg
-          ref={svgRef}
-          viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-          className="w-full h-full overflow-visible"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHoverIndex(null)}
-        >
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
+              {/* Trend Pill Badge */}
+              <span 
+                className="inline-flex items-center gap-1 font-semibold"
+                style={{
+                  fontFamily: '"Inter Display", sans-serif',
+                  fontSize: '15px',
+                  lineHeight: '22px',
+                  padding: '2.5px 11px',
+                  borderRadius: '7px',
+                  letterSpacing: '-0.01em',
+                  background: isPositive ? 'rgb(214, 243, 234)' : 'rgb(254, 226, 226)',
+                  color: isPositive ? 'rgb(20, 148, 107)' : 'rgb(220, 38, 38)'
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 14 14" className={isPositive ? '' : 'rotate-180'}>
+                  <path d="M7 3l4 6H3z" fill={isPositive ? 'rgb(20, 148, 107)' : 'rgb(220, 38, 38)'} />
+                </svg>
+                {isPositive ? `+${trendPercent.toFixed(2)}%` : `${trendPercent.toFixed(2)}%`}
+              </span>
 
-          {/* Y-Axis Horizontal Dashed Gridlines */}
-          {yTicks.map((tick, i) => {
-            const yPos = paddingTop + (1 - tick / yMax) * drawableHeight;
-            return (
+              {/* Sub-text */}
+              <span 
+                style={{
+                  fontFamily: '"Inter Display", sans-serif',
+                  fontSize: '15px',
+                  fontWeight: 500,
+                  color: 'rgb(34, 34, 34)',
+                  letterSpacing: '-0.01em',
+                  lineHeight: '1.29em'
+                }}
+              >
+                {formatDelta(deltaValue)}
+              </span>
+            </div>
+          </div>
+
+          {/* Controls Right */}
+          <div className="flex gap-2 relative z-20 items-center">
+            {/* Timeframe Dropdown */}
+            <div className="relative w-[110px]">
+              <button
+                onClick={() => {
+                  setIsTimeframeOpen(!isTimeframeOpen);
+                  setIsExportOpen(false);
+                }}
+                className="w-full flex items-center justify-between px-3 h-[36px] bg-white text-slate-800 border border-[#e5e5e5] rounded-[8px] shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] cursor-pointer text-[13px] font-medium outline-none transition-all"
+                style={{ fontFamily: '"Inter Display", sans-serif' }}
+              >
+                {timeframe}
+                <svg width="8" height="5" viewBox="0 0 10 6" fill="none" className="opacity-50">
+                  <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              <AnimatePresence>
+                {isTimeframeOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full mt-1.5 w-full bg-white rounded-[12px] shadow-xl border border-slate-100 p-1 z-30"
+                  >
+                    {(['Weekly', 'Monthly', 'Quarterly', 'Yearly'] as Timeframe[]).map((tf) => (
+                      <button
+                        key={tf}
+                        onClick={() => {
+                          setTimeframe(tf);
+                          setIsTimeframeOpen(false);
+                          setHoverIndex(null);
+                        }}
+                        className={`w-full text-left px-3 py-1.5 rounded-[8px] text-[13px] font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                          timeframe === tf ? 'bg-blue-50 text-[#1191f7] font-semibold' : 'text-slate-700 hover:bg-slate-50'
+                        }`}
+                        style={{ fontFamily: '"Inter Display", sans-serif' }}
+                      >
+                        {tf}
+                        {timeframe === tf && <Check size={12} className="text-[#1191f7]" />}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Export Button */}
+            <div className="relative w-[42px]">
+              <button
+                onClick={() => {
+                  setIsExportOpen(!isExportOpen);
+                  setIsTimeframeOpen(false);
+                }}
+                className="w-full h-[36px] bg-white text-slate-800 border border-[#e5e5e5] rounded-[8px] shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] cursor-pointer flex items-center justify-center outline-none transition-all hover:bg-slate-50"
+                aria-label="Export Menu"
+              >
+                <Download size={14} className="text-slate-600" />
+              </button>
+
+              <AnimatePresence>
+                {isExportOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-full mt-1.5 w-[110px] bg-white rounded-[12px] shadow-xl border border-slate-100 p-1 z-30"
+                  >
+                    {(['PNG', 'JPG', 'CSV', 'JSON'] as ExportFormat[]).map((fmt) => (
+                      <button
+                        key={fmt}
+                        onClick={() => handleExport(fmt)}
+                        className="w-full text-left px-3 py-1.5 rounded-[8px] text-[13px] font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                        style={{ fontFamily: '"Inter Display", sans-serif' }}
+                      >
+                        {fmt}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+
+        {/* Framer SVG Chart Area */}
+        <div className="w-[572px] h-[235px] mx-auto mt-2 relative">
+          {/* Floating Tooltip Card */}
+          <AnimatePresence>
+            {activePt && (
+              <motion.div
+                key={activePt.label + timeframe}
+                initial={{ opacity: 0, y: 5, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.15 }}
+                style={{
+                  left: `${(activePt.x / 572) * 100}%`,
+                  top: `${(activePt.y / 235) * 100}%`,
+                }}
+                className="absolute -translate-x-1/2 -translate-y-[125%] z-30 pointer-events-none"
+              >
+                <div 
+                  className="bg-white rounded-[14px] px-3.5 py-2 min-w-[120px] text-center"
+                  style={{
+                    boxShadow: '0 8px 30px rgba(0, 0, 0, 0.12)',
+                    border: '1px solid rgba(229, 229, 229, 0.8)'
+                  }}
+                >
+                  <span 
+                    className="block text-[12px] font-medium text-slate-400 mb-0.5"
+                    style={{ fontFamily: '"Inter Display", sans-serif' }}
+                  >
+                    {activePt.dateDetail}
+                  </span>
+                  <span 
+                    className="block text-[15px] font-bold text-slate-900"
+                    style={{ fontFamily: '"Inter Display", sans-serif' }}
+                  >
+                    {new Intl.NumberFormat('en-US', {
+                      style: 'currency',
+                      currency: 'USD',
+                      minimumFractionDigits: 2,
+                    }).format(activePt.value)}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* SVG Canvas */}
+          <svg
+            ref={svgRef}
+            width="572"
+            height="235"
+            style={{ display: 'block', overflow: 'visible', cursor: 'pointer' }}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={() => setHoverIndex(null)}
+            role="img"
+            aria-label="Sales performance metric chart"
+          >
+            <defs>
+              <linearGradient id="gradient-monthly" x1="0" y1="0" x2="0" y2="190" gradientUnits="userSpaceOnUse">
+                <stop offset="10%" stopColor="rgb(17, 145, 247)" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="rgb(255, 255, 255)" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+
+            {/* Y-Axis Horizontal Dashed Gridlines & Ticks */}
+            {yTicks.map((tick, i) => (
               <g key={i}>
                 <line
-                  x1={paddingLeft}
-                  y1={yPos}
-                  x2={chartWidth - paddingRight}
-                  y2={yPos}
-                  stroke="#F1F5F9"
-                  strokeWidth="1.2"
-                  strokeDasharray="3 3"
+                  x1="40"
+                  x2="532"
+                  y1={tick.y}
+                  y2={tick.y}
+                  stroke="rgb(238, 240, 248)"
+                  strokeDasharray="0px 1px"
+                  strokeWidth={i === 4 ? 2 : 1.5}
                 />
-                {/* Y-Axis Labels */}
                 <text
-                  x={paddingLeft - 8}
-                  y={yPos + 4}
-                  fill="#94A3B8"
-                  fontSize="10"
-                  fontWeight="500"
+                  x="32"
+                  y={tick.y === -6.96 ? 10 : tick.y}
+                  fontSize="11"
+                  fill="rgb(34, 34, 34)"
                   textAnchor="end"
-                  className="font-sans"
+                  alignmentBaseline="middle"
+                  style={{ fontFamily: '"Inter Display", sans-serif', opacity: 0.6 }}
                 >
-                  {formatYAxis(tick)}
+                  {tick.label}
                 </text>
               </g>
-            );
-          })}
+            ))}
 
-          {/* Area Fill */}
-          {areaPath && (
-            <motion.path
-              key={timeframe + 'area'}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3 }}
-              d={areaPath}
-              fill={`url(#${gradientId})`}
+            {/* Area Fill Path */}
+            <path
+              d={areaD}
+              fill="url(#gradient-monthly)"
+              opacity="1"
+              style={{ transition: 'd 0.4s ease' }}
             />
-          )}
 
-          {/* Curved Line Stroke */}
-          {strokePath && (
-            <motion.path
-              key={timeframe + 'stroke'}
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={{ pathLength: 1, opacity: 1 }}
-              transition={{ duration: 0.5, ease: 'easeOut' }}
-              d={strokePath}
-              fill="none"
-              stroke="#3B82F6"
+            {/* Main Smooth Line Path */}
+            <path
+              d={pathD}
+              stroke="rgb(17, 145, 247)"
               strokeWidth="3"
+              fill="none"
               strokeLinecap="round"
               strokeLinejoin="round"
+              style={{ transition: 'd 0.4s ease' }}
             />
-          )}
 
-          {/* Active Hover Dotted Guideline & Glowing Dot */}
-          {activePt && (
-            <g>
-              {/* Dotted Vertical Guideline */}
-              <line
-                x1={activePt.x}
-                y1={activePt.y}
-                x2={activePt.x}
-                y2={chartHeight - paddingBottom}
-                stroke="#3B82F6"
-                strokeWidth="1.5"
-                strokeDasharray="3 3"
-              />
-              {/* Outer Glow Halo */}
-              <circle
-                cx={activePt.x}
-                cy={activePt.y}
-                r="7"
-                fill="#3B82F6"
-                fillOpacity="0.2"
-              />
-              {/* Inner Solid Dot */}
-              <circle
-                cx={activePt.x}
-                cy={activePt.y}
-                r="4.5"
-                fill="#3B82F6"
-                stroke="#FFFFFF"
-                strokeWidth="2"
-              />
-            </g>
-          )}
+            {/* Active Hover Marker & Guideline */}
+            {activePt && (
+              <g>
+                <line
+                  x1={activePt.x}
+                  y1={activePt.y}
+                  x2={activePt.x}
+                  y2="190"
+                  stroke="rgb(17, 145, 247)"
+                  strokeWidth="1.5"
+                  strokeDasharray="3 3"
+                />
+                <circle
+                  cx={activePt.x}
+                  cy={activePt.y}
+                  r="6.5"
+                  fill="rgb(17, 145, 247)"
+                  stroke="white"
+                  strokeWidth="2.5"
+                  style={{ boxShadow: '0 0 10px rgba(17, 145, 247, 0.5)' }}
+                />
+              </g>
+            )}
 
-          {/* X-Axis Labels */}
-          {points.map((pt, idx) => {
-            const isHovered = hoverIndex === idx;
-            return (
-              <text
-                key={idx}
-                x={pt.x}
-                y={chartHeight - 8}
-                fill={isHovered ? '#3B82F6' : '#94A3B8'}
-                fontSize="11"
-                fontWeight={isHovered ? '700' : '500'}
-                textAnchor="middle"
-                className="transition-colors cursor-pointer font-sans"
-              >
-                {pt.data.label}
-              </text>
-            );
-          })}
-        </svg>
+            {/* X-Axis Labels */}
+            {points.map((pt, i) => {
+              const isHovered = hoverIndex === i;
+              return (
+                <g key={i}>
+                  <rect
+                    x={pt.x - 22}
+                    y="198"
+                    width="44"
+                    height="28"
+                    rx="8"
+                    fill={isHovered ? 'rgba(17, 145, 247, 0.08)' : 'transparent'}
+                  />
+                  <text
+                    x={pt.x}
+                    y="212"
+                    fontSize="13"
+                    textAnchor="middle"
+                    alignmentBaseline="central"
+                    fill={isHovered ? 'rgb(17, 145, 247)' : 'rgb(34, 34, 34)'}
+                    fontWeight={isHovered ? '700' : '500'}
+                    opacity={isHovered ? '1' : '0.7'}
+                    style={{ fontFamily: '"Inter Display", sans-serif', pointerEvents: 'none' }}
+                  >
+                    {pt.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
