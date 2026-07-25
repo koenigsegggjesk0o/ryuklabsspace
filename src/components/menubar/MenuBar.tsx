@@ -58,9 +58,15 @@ export default function MenuBar() {
   const [diExpanded, setDiExpanded] = useState(false);
   const [diMessage, setDiMessage] = useState<string | null>(null);
   
-  // Flash Dynamic Island when battery charging state changes
+  // Prevent unwanted popup on initial page load
+  const isBatteryInitial = useRef(true);
   const prevCharging = useRef(battery.charging);
   useEffect(() => {
+    if (isBatteryInitial.current) {
+      isBatteryInitial.current = false;
+      prevCharging.current = battery.charging;
+      return;
+    }
     if (battery.supported && battery.charging !== prevCharging.current) {
       prevCharging.current = battery.charging;
       playSystemSound('jiji-beep');
@@ -68,17 +74,24 @@ export default function MenuBar() {
       setDiExpanded(true);
       const t = setTimeout(() => {
         setDiExpanded(false);
-        setTimeout(() => setDiMessage(null), 400); // clear after collapse
-      }, 3500); // stay expanded slightly longer
+        setTimeout(() => setDiMessage(null), 400);
+      }, 3500);
       return () => clearTimeout(t);
     }
   }, [battery.charging, battery.supported]);
 
-  // Flash Dynamic Island when an app opens
+  // Flash Dynamic Island when an app opens (skip initial page load)
+  const isAppInitial = useRef(true);
   const prevActiveWindow = useRef(activeWindowId);
   useEffect(() => {
     let t1: NodeJS.Timeout;
     let t2: NodeJS.Timeout;
+
+    if (isAppInitial.current) {
+      isAppInitial.current = false;
+      prevActiveWindow.current = activeWindowId;
+      return;
+    }
 
     if (activeWindowId && activeWindowId !== prevActiveWindow.current) {
       prevActiveWindow.current = activeWindowId;
@@ -538,16 +551,16 @@ export default function MenuBar() {
                   {diMessage && !isHovered ? (
                     /* App Open / System Event Pop-up Banner */
                     <div className="di-event-banner">
-                      <div className="di-app-icon">
-                        {ActiveAppIcon ? <ActiveAppIcon /> : (
-                          <svg viewBox="0 0 120 120" width="24" height="24">
-                            <rect width="120" height="120" rx="27" fill="rgba(255,255,255,0.2)" />
-                          </svg>
-                        )}
-                      </div>
+                      {ActiveAppIcon && (
+                        <div className="di-app-icon">
+                          <ActiveAppIcon />
+                        </div>
+                      )}
                       <div className="di-event-text">
                         <span className="di-event-title">{diMessage}</span>
-                        <span className="di-event-sub">System Event</span>
+                        <span className="di-event-sub">
+                          {activeWindowId ? windows.find(w => w.id === activeWindowId)?.title ? 'Opening...' : '' : ''}
+                        </span>
                       </div>
                       <div className="di-sensor-cluster" style={{ position: 'relative', transform: 'none', left: 'auto', marginLeft: 'auto', opacity: 0.35 }}>
                         <div className="di-camera" />
