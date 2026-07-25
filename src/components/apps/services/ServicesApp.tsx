@@ -83,7 +83,7 @@ export default function ServicesApp() {
       .then(() => {
         setSimState('notify');
         setSelectedNodeId('slack-notify');
-        return addLog('Slack & Gmail Node', '💬 Building Slack Block Kit card & Gmail draft template.', 'info', 800))
+        return addLog('Slack & Gmail Node', '💬 Building Slack Block Kit card & Gmail draft template.', 'info', 800);
       })
       .then(() => addLog('Slack & Gmail Node', '📨 Draft personalized response inserted in Gmail inbox.', 'success', 600))
       .then(() => addLog('Slack & Gmail Node', '🔔 Priority Slack notification broadcast to #sales-vip-leads.', 'success', 500))
