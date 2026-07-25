@@ -10,7 +10,6 @@ interface DockApp {
   id: string;
   label: string;
   iconSrc: string;
-  isExternalLink?: string;
 }
 
 export default function Dock() {
@@ -27,59 +26,16 @@ export default function Dock() {
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  // Exact 10 icons from Framer HTML source provided by user
+  // Original Ryuk OS apps & PNG icons (UNTOUCHED)
   const apps: DockApp[] = [
-    {
-      id: 'finder',
-      label: 'Finder',
-      iconSrc: 'https://framerusercontent.com/images/rDeqMZicdpAyUppHi4l9IAwVCo.webp?width=450&height=450',
-    },
-    {
-      id: 'safari',
-      label: 'Safari',
-      iconSrc: 'https://framerusercontent.com/images/Peo3E6yp2PhDHXMPDOSMugt78.png?width=500&height=500',
-    },
-    {
-      id: 'services',
-      label: 'Services',
-      iconSrc: 'https://framerusercontent.com/images/Wbt9CoZH8LdcHb8MIqdc7drYpQo.webp?width=450&height=450',
-    },
-    {
-      id: 'terminal',
-      label: 'Terminal',
-      iconSrc: 'https://framerusercontent.com/images/dLVawmxEVfscpsUimo29Wb0Is.png?width=500&height=500',
-    },
-    {
-      id: 'notes',
-      label: 'Blog & Notes',
-      iconSrc: 'https://framerusercontent.com/images/oWOS4mf3c9W52EcTYe31cdvjmcE.png?width=450&height=450',
-    },
-    {
-      id: 'photos',
-      label: 'Photos',
-      iconSrc: 'https://framerusercontent.com/images/5QvFoCfjc6GEREbIIJ2439IHIw.png?width=500&height=500',
-    },
-    {
-      id: 'messages',
-      label: 'Messages',
-      iconSrc: 'https://framerusercontent.com/images/bKf3T24YcYytv1deUSn1wIjgd4.png?width=500&height=500',
-    },
-    {
-      id: 'mail',
-      label: 'Mail & Contact',
-      iconSrc: 'https://framerusercontent.com/images/aAjPFIizTkXYdfPHXNd93H1GMos.png?width=500&height=500',
-    },
-    {
-      id: 'settings',
-      label: 'Settings',
-      iconSrc: 'https://framerusercontent.com/images/gZqH3ikbEaYvzUyOfRRzJlHqkOo.png?width=500&height=500',
-    },
-    {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      iconSrc: 'https://framerusercontent.com/images/1b5KTFwnbTNmlvQZxvDukzu6bc.webp?width=450&height=450',
-      isExternalLink: 'https://www.linkedin.com',
-    },
+    { id: 'finder', label: 'Finder', iconSrc: '/icons/finder.png' },
+    { id: 'safari', label: 'Safari', iconSrc: '/icons/safari.png' },
+    { id: 'mail', label: 'Mail', iconSrc: '/icons/mail.png' },
+    { id: 'terminal', label: 'Terminal', iconSrc: '/icons/terminal.png' },
+    { id: 'photos', label: 'Photos', iconSrc: '/icons/galery.png' },
+    { id: 'messages', label: 'Messages', iconSrc: '/icons/message.png' },
+    { id: 'notes', label: 'Notes', iconSrc: '/icons/catatan-keep.png' },
+    { id: 'settings', label: 'Settings', iconSrc: '/icons/setting.png' },
   ];
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
@@ -92,24 +48,20 @@ export default function Dock() {
     setTooltip(null);
   }, [mouseX]);
 
-  const handleAppClick = useCallback((app: DockApp) => {
+  const handleAppClick = useCallback((id: string) => {
     playSystemSound('click');
-    setBouncing(app.id);
+    setBouncing(id);
     setTimeout(() => {
-      if (app.isExternalLink) {
-        window.open(app.isExternalLink, '_blank');
-      } else {
-        openWindow(app.id);
-      }
+      openWindow(id);
       setBouncing(null);
-    }, 300);
+    }, 350);
   }, [openWindow]);
 
   return (
     <div className="dock-wrapper">
       <motion.div
         className="framer-mac-dock"
-        initial={{ y: 90, opacity: 0.001 }}
+        initial={{ y: 90, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', bounce: 0.2, duration: 0.8 }}
         onMouseMove={handleMouseMove}
@@ -117,7 +69,7 @@ export default function Dock() {
       >
         {apps.map((app, i) => (
           <React.Fragment key={app.id}>
-            {/* Framer separators after index 2 and index 6 (3 | 4 | 3 icon groups) */}
+            {/* Framer separators between app groups */}
             {(i === 3 || i === 7) && <div className="framer-dock-separator" />}
             <DockItem
               app={app}
@@ -126,7 +78,7 @@ export default function Dock() {
               isOpen={windows.some(w => w.id === app.id && w.isOpen)}
               isBouncing={bouncing === app.id}
               onHover={isMobile ? () => {} : setTooltip}
-              onClick={() => handleAppClick(app)}
+              onClick={() => handleAppClick(app.id)}
               tooltipVisible={!isMobile && tooltip === app.id}
             />
           </React.Fragment>
@@ -156,8 +108,12 @@ function DockItem({
     return val - rect.left - rect.width / 2;
   });
 
-  const sizeRaw = useTransform(distance, [-150, 0, 150], isMobile ? [36, 36, 36] : [43, 62, 43]);
-  const size = useSpring(sizeRaw, { mass: 0.08, stiffness: 180, damping: 14 });
+  // Scale size & Y-pop-up transform matching Framer hover pop-up effect
+  const sizeRaw = useTransform(distance, [-150, 0, 150], isMobile ? [40, 40, 40] : [43, 68, 43]);
+  const size = useSpring(sizeRaw, { mass: 0.08, stiffness: 200, damping: 14 });
+
+  const yRaw = useTransform(distance, [-150, 0, 150], isMobile ? [0, 0, 0] : [0, -18, 0]);
+  const y = useSpring(yRaw, { mass: 0.08, stiffness: 200, damping: 14 });
 
   return (
     <div className="dock-item-wrapper">
@@ -178,7 +134,7 @@ function DockItem({
         id={`app-icon-${app.id}`}
         ref={ref}
         className={`dock-item ${isBouncing ? 'bouncing' : ''}`}
-        style={{ width: size, height: size }}
+        style={{ width: size, height: size, y }}
         whileTap={{ scale: 0.9 }}
         onClick={onClick}
         onMouseEnter={() => onHover(app.id)}
@@ -187,7 +143,7 @@ function DockItem({
       >
         <div className="dock-icon-inner">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={app.iconSrc} alt={app.label} className="dock-framer-img" draggable={false} />
+          <img src={app.iconSrc} alt={app.label} className="dock-svg-icon" draggable={false} />
         </div>
       </motion.button>
       {isOpen && (
@@ -203,44 +159,48 @@ function DockItem({
   );
 }
 
+/* Re-export original icons for island/system compatibility */
 export const ICON_PATHS: Record<string, string> = {
-  finder: 'https://framerusercontent.com/images/rDeqMZicdpAyUppHi4l9IAwVCo.webp?width=450&height=450',
-  safari: 'https://framerusercontent.com/images/Peo3E6yp2PhDHXMPDOSMugt78.png?width=500&height=500',
-  mail: 'https://framerusercontent.com/images/aAjPFIizTkXYdfPHXNd93H1GMos.png?width=500&height=500',
-  terminal: 'https://framerusercontent.com/images/dLVawmxEVfscpsUimo29Wb0Is.png?width=500&height=500',
-  photos: 'https://framerusercontent.com/images/5QvFoCfjc6GEREbIIJ2439IHIw.png?width=500&height=500',
-  settings: 'https://framerusercontent.com/images/gZqH3ikbEaYvzUyOfRRzJlHqkOo.png?width=500&height=500',
-  messages: 'https://framerusercontent.com/images/bKf3T24YcYytv1deUSn1wIjgd4.png?width=500&height=500',
-  notes: 'https://framerusercontent.com/images/oWOS4mf3c9W52EcTYe31cdvjmcE.png?width=450&height=450',
+  finder: '/icons/finder.png',
+  safari: '/icons/safari.png',
+  mail: '/icons/mail.png',
+  terminal: '/icons/terminal.png',
+  photos: '/icons/galery.png',
+  settings: '/icons/setting.png',
+  messages: '/icons/message.png',
+  notes: '/icons/catatan-keep.png',
+  folder: '/icons/folder.png',
+  github: '/icons/github.png',
+  trash: '/icons/trash.png',
 };
 
 export function FinderIcon() {
-  return <img src={ICON_PATHS.finder} alt="Finder" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.finder} alt="Finder" className="dock-svg-icon" />;
 }
 export function SafariIcon() {
-  return <img src={ICON_PATHS.safari} alt="Safari" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.safari} alt="Safari" className="dock-svg-icon" />;
 }
 export function MailIcon() {
-  return <img src={ICON_PATHS.mail} alt="Mail" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.mail} alt="Mail" className="dock-svg-icon" />;
 }
 export function TerminalIcon() {
-  return <img src={ICON_PATHS.terminal} alt="Terminal" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.terminal} alt="Terminal" className="dock-svg-icon" />;
 }
 export function PhotosIcon() {
-  return <img src={ICON_PATHS.photos} alt="Photos" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.photos} alt="Photos" className="dock-svg-icon" />;
 }
 export function SettingsIcon() {
-  return <img src={ICON_PATHS.settings} alt="Settings" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.settings} alt="Settings" className="dock-svg-icon" />;
 }
 export function MessagesIcon() {
-  return <img src={ICON_PATHS.messages} alt="Messages" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.messages} alt="Messages" className="dock-svg-icon" />;
 }
 export function NotesIcon() {
-  return <img src={ICON_PATHS.notes} alt="Notes" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.notes} alt="Notes" className="dock-svg-icon" />;
 }
 export function PaintIcon() {
-  return <img src={ICON_PATHS.photos} alt="Paint" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.photos} alt="Paint" className="dock-svg-icon" />;
 }
 export function TrashIcon() {
-  return <img src={ICON_PATHS.notes} alt="Trash" className="dock-framer-img" />;
+  return <img src={ICON_PATHS.notes} alt="Trash" className="dock-svg-icon" />;
 }
