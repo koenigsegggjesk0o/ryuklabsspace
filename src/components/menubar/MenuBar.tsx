@@ -70,7 +70,8 @@ export default function MenuBar() {
     if (battery.supported && battery.charging !== prevCharging.current) {
       prevCharging.current = battery.charging;
       playSystemSound('jiji-beep');
-      setDiMessage(battery.charging ? '🔋 Power Connected ⚡' : '🔋 On Battery');
+      const pct = Math.round(battery.level * 100);
+      setDiMessage(battery.charging ? `⚡ Power Connected · ${pct}%` : `🔋 On Battery · ${pct}%`);
       setDiExpanded(true);
       const t = setTimeout(() => {
         setDiExpanded(false);
@@ -558,12 +559,6 @@ export default function MenuBar() {
                       )}
                       <div className="di-event-text">
                         <span className="di-event-title">{diMessage}</span>
-                        <span className="di-event-sub">
-                          {activeWindowId ? windows.find(w => w.id === activeWindowId)?.title ? 'Opening...' : '' : ''}
-                        </span>
-                      </div>
-                      <div className="di-sensor-cluster" style={{ position: 'relative', transform: 'none', left: 'auto', marginLeft: 'auto', opacity: 0.35 }}>
-                        <div className="di-camera" />
                       </div>
                     </div>
                   ) : showMusicDi ? (
