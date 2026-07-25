@@ -108,8 +108,7 @@ export default function Desktop() {
     'documents': { top: TOP_OFFSET, right: RIGHT_OFFSET },
     'projects': { top: TOP_OFFSET + GRID_HEIGHT, right: RIGHT_OFFSET },
     'services': { top: TOP_OFFSET + GRID_HEIGHT * 2, right: RIGHT_OFFSET },
-    'contact': { top: TOP_OFFSET + GRID_HEIGHT * 3, right: RIGHT_OFFSET },
-    'summer-exe': { top: TOP_OFFSET + GRID_HEIGHT * 4, right: RIGHT_OFFSET }
+    'contact': { top: TOP_OFFSET + GRID_HEIGHT * 3, right: RIGHT_OFFSET }
   });
 
   const [customFolders, setCustomFolders] = useState<{ id: string; label: string; top: number; right: number; groupId?: string }[]>([]);
@@ -203,6 +202,84 @@ export default function Desktop() {
     return { finalTop, finalRight };
   };
 
+  const findNextAvailableGridSlot = () => {
+    const screenH = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const maxSlotsPerCol = Math.max(1, Math.floor((screenH - 180) / GRID_HEIGHT));
+
+    const occupied = new Set<string>();
+
+    Object.entries(iconPositions).forEach(([id, pos]) => {
+      if (!pos.groupId) {
+        const row = Math.round((pos.top - TOP_OFFSET) / GRID_HEIGHT);
+        const col = Math.round((pos.right - RIGHT_OFFSET) / GRID_WIDTH);
+        occupied.add(`${row},${col}`);
+      }
+    });
+
+    customFolders.forEach(f => {
+      if (!f.groupId) {
+        const row = Math.round((f.top - TOP_OFFSET) / GRID_HEIGHT);
+        const col = Math.round((f.right - RIGHT_OFFSET) / GRID_WIDTH);
+        occupied.add(`${row},${col}`);
+      }
+    });
+
+    appGroups.forEach(g => {
+      const row = Math.round((g.top - TOP_OFFSET) / GRID_HEIGHT);
+      const col = Math.round((g.right - RIGHT_OFFSET) / GRID_WIDTH);
+      occupied.add(`${row},${col}`);
+    });
+
+    for (let col = 0; col < 20; col++) {
+      for (let row = 0; row < maxSlotsPerCol; row++) {
+        if (!occupied.has(`${row},${col}`)) {
+          return {
+            top: TOP_OFFSET + row * GRID_HEIGHT,
+            right: RIGHT_OFFSET + col * GRID_WIDTH
+          };
+        }
+      }
+    }
+
+    return { top: TOP_OFFSET, right: RIGHT_OFFSET };
+  };
+
+  const snapMultipleIconsToGrid = (moves: { id: string; unsnappedTop: number; unsnappedRight: number; isCustom: boolean }[]) => {
+    if (moves.length === 1) {
+      const m = moves[0];
+      snapIconToGrid(m.id, m.unsnappedTop, m.unsnappedRight, m.isCustom);
+      return;
+    }
+
+    let updatedIcons = { ...iconPositions };
+    let updatedFolders = [...customFolders];
+    let updatedGroups = [...appGroups];
+
+    const screenH = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const maxRow = Math.max(0, Math.floor((screenH - 180) / GRID_HEIGHT));
+
+    moves.forEach(m => {
+      const row = Math.round((m.unsnappedTop - TOP_OFFSET) / GRID_HEIGHT);
+      const col = Math.round((m.unsnappedRight - RIGHT_OFFSET) / GRID_WIDTH);
+      const finalRow = Math.max(0, Math.min(row, maxRow));
+      const finalCol = Math.max(0, col);
+      const finalTop = TOP_OFFSET + finalRow * GRID_HEIGHT;
+      const finalRight = RIGHT_OFFSET + finalCol * GRID_WIDTH;
+
+      if (m.isCustom) {
+        updatedFolders = updatedFolders.map(f => f.id === m.id ? { ...f, top: finalTop, right: finalRight } : f);
+      } else if (updatedIcons[m.id]) {
+        updatedIcons[m.id] = { ...updatedIcons[m.id], top: finalTop, right: finalRight };
+      } else {
+        updatedGroups = updatedGroups.map(g => g.id === m.id ? { ...g, top: finalTop, right: finalRight } : g);
+      }
+    });
+
+    setIconPositions(updatedIcons);
+    setCustomFolders(updatedFolders);
+    setAppGroups(updatedGroups);
+  };
+
   // --- Centralized Drag: pure pointer events, no HTML5, no framer drag ---
   const handleIconDragStart = (id: string, e: React.PointerEvent) => {
     // Determine which icons to drag (group or single)
@@ -274,14 +351,16 @@ export default function Desktop() {
       });
 
       if (moved) {
-        // Snap all dragged icons to their nearest grid slot
-        dragRef.current.ids.forEach(itemId => {
+        const moves = dragRef.current.ids.map(itemId => {
           const start = dragRef.current!.startPositions[itemId];
-          if (!start) return;
-          const unsnappedTop = start.top + dy;
-          const unsnappedRight = start.right - dx;
-          snapIconToGrid(itemId, unsnappedTop, unsnappedRight, start.isCustom);
+          return {
+            id: itemId,
+            unsnappedTop: start.top + dy,
+            unsnappedRight: start.right - dx,
+            isCustom: start.isCustom
+          };
         });
+        snapMultipleIconsToGrid(moves);
       } else {
         // Click with no movement — force React re-render to reset DOM styles
         setIconPositions(prev => ({ ...prev }));
@@ -365,26 +444,13 @@ export default function Desktop() {
 
   const handleContextMenuAction = (action: string) => {
     if (action === 'new-folder') {
-      const existingCount = 3 + customFolders.length; // 3 default icons on the right
-      const topOffset = 48;
-      const heightPerSlot = 100;
-      const colWidth = 110;
-      
-      const screenH = typeof window !== 'undefined' ? window.innerHeight : 768;
-      const maxSlotsPerCol = Math.max(1, Math.floor((screenH - 180) / heightPerSlot));
-      
-      const colIndex = Math.floor(existingCount / maxSlotsPerCol);
-      const rowIndex = existingCount % maxSlotsPerCol;
-      
-      const top = topOffset + rowIndex * heightPerSlot;
-      const right = 20 + colIndex * colWidth;
-
+      const nextSlot = findNextAvailableGridSlot();
       const id = `folder-${Date.now()}`;
       const newFolder = {
         id,
         label: 'Untitled Folder',
-        top,
-        right
+        top: nextSlot.top,
+        right: nextSlot.right
       };
       const updated = [...customFolders, newFolder];
       setCustomFolders(updated);
@@ -404,7 +470,7 @@ export default function Desktop() {
       const maxSlotsPerCol = Math.max(1, Math.floor((screenH - 180) / heightPerSlot));
 
       const updated = customFolders.map((folder, index) => {
-        const slotIdx = 3 + index; // Keep default 3 icons on far right
+        const slotIdx = 4 + index; // Keep default 4 icons on far right
         const colIndex = Math.floor(slotIdx / maxSlotsPerCol);
         const rowIndex = slotIdx % maxSlotsPerCol;
         return {
@@ -627,21 +693,6 @@ export default function Desktop() {
           onIconDragStart={handleIconDragStart}
           onClick={() => handleIconClick('projects')}
           onDoubleClick={() => openWindow('finder')}
-        />
-      )}
-      {!iconPositions['summer-exe']?.groupId && (
-        <DesktopIcon
-          id="summer-exe"
-          label="summer.exe"
-          icon={<SummerExeIconSVG />}
-          position={iconPositions['summer-exe']}
-          selected={selectedIconId === 'summer-exe' || dragSelectedIds.includes('summer-exe')}
-          isGroupSelected={dragSelectedIds.length > 1 && dragSelectedIds.includes('summer-exe')}
-          isJiggleMode={isJiggleMode}
-          onEnterJiggleMode={() => setIsJiggleMode(true)}
-          onIconDragStart={handleIconDragStart}
-          onClick={() => handleIconClick('summer-exe')}
-          href="https://www.summerexe.com/"
         />
       )}
       {!iconPositions['services']?.groupId && (
