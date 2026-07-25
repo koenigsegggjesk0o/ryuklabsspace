@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Zap, Cpu, BarChart3, Calendar, Play, Terminal, CheckCircle2, 
   ArrowUpRight, Database, MessageSquare, ShieldCheck, HelpCircle, ArrowRight,
-  Activity, Sparkles, TrendingUp, Layers, RefreshCw, Check, Lock, Server, Clock, DollarSign, FileText
+  Activity, Sparkles, TrendingUp, Layers, RefreshCw, Check, Lock, Server, Clock, DollarSign, FileText, Sliders
 } from 'lucide-react';
 import { useWindowManager } from '@/contexts/WindowManager';
 import './ServicesApp.css';
