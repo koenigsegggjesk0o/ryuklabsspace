@@ -29,21 +29,31 @@ const INITIAL_NOTIFICATIONS: Notification[] = [
   },
   {
     id: 2,
-    app: 'UI Design',
+    app: 'Instagram',
     iconType: 'uidesign',
     iconSrc: 'https://framerusercontent.com/images/tTf5teiqblA16ZzKhyr1C99u9kI.png?width=1200&height=1200',
-    title: 'UI Design',
+    title: 'Instagram',
     body: 'Someone has liked your post',
     time: '4 min',
     actionLabel: 'View',
   },
   {
     id: 3,
-    app: 'Sales Team',
+    app: 'Messages',
     iconType: 'sales',
-    title: 'Sales Team',
+    title: 'Messages',
     body: 'We need to talk',
     time: '19 min',
+    actionLabel: 'Reply',
+  },
+  {
+    id: 4,
+    app: 'Mail',
+    iconType: 'mail',
+    iconSrc: '/icons/mail.png',
+    title: 'Mail',
+    body: 'You have 3 unread emails in your inbox.',
+    time: '25 min',
     actionLabel: 'Read',
   },
 ];
@@ -242,7 +252,7 @@ export default function NotificationCenter() {
                     exit={{ opacity: 0, x: 280, scale: 0.95 }}
                     transition={{ type: 'spring', stiffness: 220, damping: 22 }}
                   >
-                    {/* Action reveal background layer ("Open", "View", "Read") */}
+                    {/* Action reveal background layer ("Open", "View", "Reply", "Read") */}
                     <div
                       className="framer-notif-action-bg"
                       onClick={() => dismissNotification(notif.id)}
