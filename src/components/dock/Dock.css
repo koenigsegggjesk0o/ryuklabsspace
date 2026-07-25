@@ -116,12 +116,19 @@
 }
 
 /* Framer Tooltip Pill above popped up icon */
-.dock-tooltip {
+.dock-tooltip-container {
   position: absolute;
-  /* Position above the dock (67px tall) plus some breathing room */
   bottom: 78px;
   left: 50%;
   transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dock-tooltip {
   padding: 4px 12px;
   background: rgba(20, 20, 20, 0.82);
   backdrop-filter: blur(12px);
@@ -135,7 +142,6 @@
   white-space: nowrap;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   pointer-events: none;
-  z-index: 9999;
 }
 
 /* Mobile Responsive */
