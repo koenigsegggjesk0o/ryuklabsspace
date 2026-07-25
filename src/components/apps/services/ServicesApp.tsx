@@ -393,7 +393,7 @@ export default function ServicesApp() {
               </motion.div>
             )}
 
-            {/* PORTFOLIO TAB — REVISED WITH MACOS SYSTEM SETTINGS DESIGN */}
+            {/* PORTFOLIO TAB — Framer Metric Flow Chart (exact from user source) */}
             {activeTab === 'portfolio' && (
               <motion.div
                 key="portfolio"
@@ -404,169 +404,169 @@ export default function ServicesApp() {
                 className="services-body"
               >
                 <h1 className="services-header-title">Revenue Pipeline</h1>
-                
-                {/* REVISED MACOS HERO METRIC SECTION (REPLACING THE OLD PLAIN CIRCLE) */}
-                <div className="services-inset-box services-mac-hero-card">
-                  <div className="mac-hero-top">
-                    <span className="mac-hero-badge">CUMULATIVE CLIENT IMPACT</span>
-                    <span className="mac-hero-status"><Check size={12} /> Verified Pipeline Data</span>
+
+                {/* ── Framer Metric Flow Chart ── */}
+                <div className="services-inset-box" style={{ padding: '24px', background: 'rgb(248, 250, 251)' }}>
+
+                  {/* Header Row */}
+                  <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: '16px', marginBottom: '8px' }}>
+                    <div style={{ flex: 1, minWidth: '260px' }}>
+                      <div style={{ fontFamily: 'var(--font-system)', fontSize: '16px', fontWeight: 500, color: 'rgb(34, 34, 34)', marginBottom: '4px', letterSpacing: '-0.01em' }}>
+                        Revenue Pipeline Performance
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline' }}>
+                          <span style={{ fontFamily: 'var(--font-system)', fontSize: '34px', fontWeight: 700, color: 'rgb(34, 34, 34)', letterSpacing: '-0.01em', lineHeight: '1.29em' }}>$1,250,000</span>
+                          <span style={{ fontFamily: 'var(--font-system)', fontSize: '28px', fontWeight: 400, color: 'rgb(190, 193, 202)', letterSpacing: '-0.01em' }}>+</span>
+                        </div>
+                        <span style={{ fontFamily: 'var(--font-system)', fontSize: '14px', fontWeight: 600, letterSpacing: '-0.01em', padding: '2.5px 11px', borderRadius: '7px', background: 'rgb(214, 243, 234)', color: 'rgb(20, 148, 107)', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                          <svg width="12" height="12" viewBox="0 0 14 14"><path d="M7 3l4 6H3z" fill="rgb(20, 148, 107)" /></svg>
+                          +420% YoY
+                        </span>
+                        <span style={{ fontFamily: 'var(--font-system)', fontSize: '14px', fontWeight: 500, color: 'rgb(34, 34, 34)', letterSpacing: '-0.01em' }}>
+                          Cumulative Pipeline Generated
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', position: 'relative', zIndex: 15 }}>
+                      <button style={{ appearance: 'none', background: '#fff', color: 'rgb(34,34,34)', border: '1px solid #e5e5e5', borderRadius: '8px', padding: '0 12px', height: '36px', boxShadow: '0 1px 2px 0 rgba(0,0,0,0.05)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'var(--font-system)', fontSize: '13px', fontWeight: 500 }}>
+                        Monthly
+                        <svg width="8" height="5" viewBox="0 0 10 6" fill="none" style={{ opacity: 0.5 }}><path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </button>
+                      <button style={{ appearance: 'none', background: '#fff', color: 'rgb(34,34,34)', border: '1px solid #e5e5e5', borderRadius: '8px', padding: '0 12px', height: '36px', boxShadow: '0 1px 2px 0 rgba(0,0,0,0.05)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="mac-hero-body">
-                    <div className="mac-hero-big-text">$1,250,000+</div>
-                    <div className="mac-hero-info">
-                      <h3>Pipeline Revenue Generated & Synced</h3>
-                      <p>Our automation architectures have processed, scored, and synced over <strong>$1.25M+ in verified pipeline revenue</strong> across startup and enterprise CRM setups.</p>
-                    </div>
-                  </div>
-
-                  {/* 4 macOS Pill Stats */}
-                  <div className="mac-stats-grid">
-                    <div className="mac-stat-item">
-                      <span className="mac-stat-val">$1.25M+</span>
-                      <span className="mac-stat-lbl">Revenue Processed</span>
-                    </div>
-                    <div className="mac-stat-item">
-                      <span className="mac-stat-val">14,200+ hrs</span>
-                      <span className="mac-stat-lbl">Manual Time Saved</span>
-                    </div>
-                    <div className="mac-stat-item">
-                      <span className="mac-stat-val">99.98%</span>
-                      <span className="mac-stat-lbl">Execution Accuracy</span>
-                    </div>
-                    <div className="mac-stat-item">
-                      <span className="mac-stat-val">45+</span>
-                      <span className="mac-stat-lbl">Live Enterprise Pipelines</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Interactive Framer-Style SVG Chart */}
-                <div className="services-inset-box services-chart-box">
-                  <div className="services-chart-header">
-                    <h4 className="services-chart-title">Revenue Generated (USD in thousands)</h4>
-                    <span className="services-chart-growth"><TrendingUp size={13} /> +420% Growth YoY</span>
-                  </div>
-
-                  <div className="services-framer-chart-wrap">
+                  {/* SVG Chart — exact from Framer source */}
+                  <div style={{ width: '100%', height: '257px', marginTop: '10px', position: 'relative' }}>
                     <svg
-                      width="100%"
-                      height="235"
+                      width="100%" height="235"
                       viewBox="0 0 572 235"
                       style={{ display: 'block', overflow: 'visible', cursor: 'pointer' }}
                       onMouseMove={(e) => {
                         const rect = e.currentTarget.getBoundingClientRect();
                         const mouseX = ((e.clientX - rect.left) / rect.width) * 572;
-                        const pts = [
-                          { x: 40, idx: 0 }, { x: 120, idx: 1 }, { x: 240, idx: 2 },
-                          { x: 360, idx: 3 }, { x: 480, idx: 4 }
-                        ];
-                        let closest = 0;
-                        let minD = Infinity;
-                        pts.forEach(p => {
-                          const d = Math.abs(p.x - mouseX);
-                          if (d < minD) { minD = d; closest = p.idx; }
-                        });
+                        const xPos = [40, 84.73, 129.45, 174.18, 218.91, 263.64, 308.36, 353.09, 397.82, 442.55, 487.27, 532];
+                        let closest = 0, minD = Infinity;
+                        xPos.forEach((x, i) => { const d = Math.abs(x - mouseX); if (d < minD) { minD = d; closest = i; } });
                         setHoveredMilestone(closest);
                       }}
                       onMouseLeave={() => setHoveredMilestone(null)}
                     >
                       <defs>
-                        <linearGradient id="framer-chart-grad" x1="0" y1="0" x2="0" y2="190" gradientUnits="userSpaceOnUse">
+                        <linearGradient id="gradient-monthly-svc" x1="0" y1="0" x2="0" y2="190" gradientUnits="userSpaceOnUse">
                           <stop offset="10%" stopColor="rgb(17, 145, 247)" stopOpacity="0.24" />
                           <stop offset="100%" stopColor="rgb(255, 255, 255)" stopOpacity="0.02" />
                         </linearGradient>
                       </defs>
 
-                      {/* Y-Axis Gridlines & Labels */}
+                      {/* Gridlines & Y-axis labels — exact from Framer */}
                       {[
-                        { label: '$0',    y: 190 },
-                        { label: '$310k', y: 140.76 },
-                        { label: '$620k', y: 91.52 },
-                        { label: '$940k', y: 42.28 },
-                        { label: '$1.25m', y: 10 },
+                        { label: '$0',      y: 190 },
+                        { label: '$310k',   y: 140.76 },
+                        { label: '$625k',   y: 91.52 },
+                        { label: '$940k',   y: 42.28 },
+                        { label: '$1.25M',  y: 10 },
                       ].map((tick, i) => (
                         <g key={i}>
-                          <line x1="40" x2="532" y1={tick.y} y2={tick.y}
-                            stroke="rgb(238, 240, 248)"
-                            strokeWidth={i === 0 ? 2 : 1.5}
-                          />
-                          <text x="32" y={tick.y} fontSize="10" fill="rgb(34,34,34)"
-                            textAnchor="end" alignmentBaseline="middle"
-                            style={{ fontFamily: 'var(--font-system)', opacity: 0.6 }}
-                          >{tick.label}</text>
+                          <line x1="40" x2="532" y1={tick.y} y2={tick.y} stroke="rgb(238, 240, 248)" strokeWidth={i === 0 ? 2 : 1.5} />
+                          <text x="32" y={tick.y} fontSize="11" fill="rgb(34,34,34)" textAnchor="end" alignmentBaseline="middle"
+                            style={{ fontFamily: 'var(--font-system)', opacity: 0.6 }}>{tick.label}</text>
                         </g>
                       ))}
 
-                      {/* Area Fill */}
+                      {/* Area Fill — exact Framer bezier */}
                       <path
-                        d="M 40 165 C 130 160, 180 155, 240 145 C 300 135, 340 120, 360 95 C 380 65, 440 30, 480 18 L 480 190 L 40 190 Z"
-                        fill="url(#framer-chart-grad)"
+                        d="M 40 92.46 C 47.45 91.61, 69.82 88.46, 84.73 87.37 C 99.64 86.27, 114.55 86.42, 129.45 85.91 C 144.36 85.40, 159.27 95.21, 174.18 84.28 C 189.09 73.36, 204 22.53, 218.91 20.36 C 233.82 18.19, 248.73 58.18, 263.64 71.27 C 278.55 84.36, 293.45 99.58, 308.36 98.88 C 323.27 98.19, 338.18 72.70, 353.09 67.11 C 368 61.53, 382.91 64.82, 397.82 65.36 C 412.73 65.89, 427.64 75.60, 442.55 70.33 C 457.45 65.05, 472.36 33.40, 487.27 33.72 C 502.18 34.04, 524.55 65.83, 532 72.25 L 532 190 L 40 190 Z"
+                        fill="url(#gradient-monthly-svc)"
                       />
 
-                      {/* Main Smooth Bezier Line */}
+                      {/* Main Line — exact Framer bezier */}
                       <path
-                        d="M 40 165 C 130 160, 180 155, 240 145 C 300 135, 340 120, 360 95 C 380 65, 440 30, 480 18"
-                        stroke="rgb(17, 145, 247)"
-                        strokeWidth="3"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+                        d="M 40 92.46 C 47.45 91.61, 69.82 88.46, 84.73 87.37 C 99.64 86.27, 114.55 86.42, 129.45 85.91 C 144.36 85.40, 159.27 95.21, 174.18 84.28 C 189.09 73.36, 204 22.53, 218.91 20.36 C 233.82 18.19, 248.73 58.18, 263.64 71.27 C 278.55 84.36, 293.45 99.58, 308.36 98.88 C 323.27 98.19, 338.18 72.70, 353.09 67.11 C 368 61.53, 382.91 64.82, 397.82 65.36 C 412.73 65.89, 427.64 75.60, 442.55 70.33 C 457.45 65.05, 472.36 33.40, 487.27 33.72 C 502.18 34.04, 524.55 65.83, 532 72.25"
+                        stroke="rgb(17, 145, 247)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"
                       />
 
-                      {/* Active Hover Guideline + Dot */}
+                      {/* Hover Active Dot + Guideline */}
                       {hoveredMilestone !== null && (() => {
-                        const coords = [{ x: 40, y: 165 }, { x: 120, y: 157 }, { x: 240, y: 145 }, { x: 360, y: 95 }, { x: 480, y: 18 }];
+                        const coords = [
+                          { x: 40, y: 92.46 }, { x: 84.73, y: 87.37 }, { x: 129.45, y: 85.91 },
+                          { x: 174.18, y: 84.28 }, { x: 218.91, y: 20.36 }, { x: 263.64, y: 71.27 },
+                          { x: 308.36, y: 98.88 }, { x: 353.09, y: 67.11 }, { x: 397.82, y: 65.36 },
+                          { x: 442.55, y: 70.33 }, { x: 487.27, y: 33.72 }, { x: 532, y: 72.25 },
+                        ];
                         const pt = coords[hoveredMilestone];
                         return (
                           <g>
-                            <line x1={pt.x} y1={pt.y} x2={pt.x} y2="190"
-                              stroke="rgb(17, 145, 247)" strokeWidth="1.5" strokeDasharray="3 3" />
-                            <circle cx={pt.x} cy={pt.y} r="6.5"
-                              fill="rgb(17, 145, 247)" stroke="white" strokeWidth="2.5" />
+                            <line x1={pt.x} y1={pt.y} x2={pt.x} y2="190" stroke="rgb(17,145,247)" strokeWidth="1.5" strokeDasharray="3 3" />
+                            <circle cx={pt.x} cy={pt.y} r="6.5" fill="rgb(17,145,247)" stroke="white" strokeWidth="2.5" />
                           </g>
                         );
                       })()}
 
-                      {/* X-Axis Labels */}
+                      {/* X-Axis Labels — Jan–Dec exact Framer positions */}
                       {[
-                        { label: 'Start', x: 40 },
-                        { label: 'M3',    x: 120 },
-                        { label: 'M6',    x: 240 },
-                        { label: 'M9',    x: 360 },
-                        { label: 'M12',   x: 480 },
+                        { label: 'Jan', x: 40 }, { label: 'Feb', x: 84.73 }, { label: 'Mar', x: 129.45 },
+                        { label: 'Apr', x: 174.18 }, { label: 'May', x: 218.91 }, { label: 'Jun', x: 263.64 },
+                        { label: 'Jul', x: 308.36 }, { label: 'Aug', x: 353.09 }, { label: 'Sep', x: 397.82 },
+                        { label: 'Oct', x: 442.55 }, { label: 'Nov', x: 487.27 }, { label: 'Dec', x: 532 },
                       ].map((lbl, i) => (
                         <g key={i}>
-                          <rect x={lbl.x - 22} y="198" width="44" height="26" rx="7"
+                          <rect x={lbl.x - 22} y="198" width="44" height="28" rx="8"
                             fill={hoveredMilestone === i ? 'rgba(17,145,247,0.08)' : 'transparent'} />
-                          <text
-                            x={lbl.x} y="212"
-                            fontSize="13" textAnchor="middle" alignmentBaseline="central"
-                            fill={hoveredMilestone === i ? 'rgb(17, 145, 247)' : 'rgb(34, 34, 34)'}
+                          <text x={lbl.x} y="212" fontSize="13" textAnchor="middle" alignmentBaseline="central"
+                            fill={hoveredMilestone === i ? 'rgb(17,145,247)' : 'rgb(34,34,34)'}
                             fontWeight={hoveredMilestone === i ? '700' : '500'}
                             opacity={hoveredMilestone === i ? 1 : 0.7}
-                            style={{ fontFamily: 'var(--font-system)', pointerEvents: 'none' }}
-                          >{lbl.label}</text>
+                            style={{ fontFamily: 'var(--font-system)', pointerEvents: 'none' }}>
+                            {lbl.label}
+                          </text>
                         </g>
                       ))}
                     </svg>
-                  </div>
 
-                  {/* Framer-style floating Milestone Tooltip */}
-                  <div className="services-chart-tooltip">
-                    {hoveredMilestone === null ? (
-                      <div className="services-chart-tooltip-hint">
-                        <HelpCircle size={14} /> Hover over points on the chart to see milestone details.
-                      </div>
-                    ) : (
-                      <div>
-                        <div className="services-chart-tooltip-header">
-                          <span className="services-chart-tooltip-month">{milestones[hoveredMilestone].month} • {milestones[hoveredMilestone].label}</span>
-                          <span className="services-chart-tooltip-revenue">${milestones[hoveredMilestone].revenue}k generated</span>
+                    {/* Floating Tooltip */}
+                    {hoveredMilestone !== null && (() => {
+                      const coords = [
+                        { x: 40, y: 92.46 }, { x: 84.73, y: 87.37 }, { x: 129.45, y: 85.91 },
+                        { x: 174.18, y: 84.28 }, { x: 218.91, y: 20.36 }, { x: 263.64, y: 71.27 },
+                        { x: 308.36, y: 98.88 }, { x: 353.09, y: 67.11 }, { x: 397.82, y: 65.36 },
+                        { x: 442.55, y: 70.33 }, { x: 487.27, y: 33.72 }, { x: 532, y: 72.25 },
+                      ];
+                      const labels = ['Jan 2025','Feb 2025','Mar 2025','Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025'];
+                      const values = [62000, 89000, 112000, 145000, 188000, 225000, 271000, 320000, 415000, 680000, 980000, 1250000];
+                      const pt = coords[hoveredMilestone];
+                      return (
+                        <div style={{
+                          position: 'absolute',
+                          left: `${(pt.x / 572) * 100}%`,
+                          top: `${(pt.y / 235) * 100}%`,
+                          transform: 'translate(-50%, -120%)',
+                          pointerEvents: 'none',
+                          zIndex: 20,
+                        }}>
+                          <div style={{
+                            background: 'white',
+                            borderRadius: '14px',
+                            padding: '8px 14px',
+                            minWidth: '120px',
+                            textAlign: 'center',
+                            boxShadow: '0 8px 30px rgba(0,0,0,0.12)',
+                            border: '1px solid rgba(229,229,229,0.8)'
+                          }}>
+                            <span style={{ display: 'block', fontSize: '11px', fontWeight: 500, color: '#94a3b8', marginBottom: '2px', fontFamily: 'var(--font-system)' }}>
+                              {labels[hoveredMilestone]}
+                            </span>
+                            <span style={{ display: 'block', fontSize: '15px', fontWeight: 700, color: 'rgb(34,34,34)', fontFamily: 'var(--font-system)' }}>
+                              ${values[hoveredMilestone].toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            </span>
+                          </div>
                         </div>
-                        <p className="services-chart-tooltip-detail">{milestones[hoveredMilestone].details}</p>
-                      </div>
-                    )}
+                      );
+                    })()}
                   </div>
                 </div>
               </motion.div>
