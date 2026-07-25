@@ -9,6 +9,14 @@
 .apple-emoji {
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
+
+/* ---------- Global: Hide Scrollbars ---------- */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
 /* ---------- CSS Custom Properties (Design Tokens) ---------- */
 :root {
   /* ----- Typography ----- */

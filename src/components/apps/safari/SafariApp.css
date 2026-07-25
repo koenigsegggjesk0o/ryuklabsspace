@@ -197,9 +197,12 @@
   width: 100%;
   height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
   position: relative;
   background: linear-gradient(160deg, #e8f0fe 0%, #f5e6ff 40%, #fde8f0 70%, #e6f7ff 100%);
 }
+.sf-startpage::-webkit-scrollbar { display: none; }
 
 [data-theme='dark'] .sf-startpage {
   background: linear-gradient(160deg, #0d1a2e 0%, #1a0d2e 40%, #2e0d1a 70%, #0d2e2e 100%);
@@ -322,6 +325,9 @@
   justify-content: center;
   flex-shrink: 0;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  padding: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .sf-fav-title {
