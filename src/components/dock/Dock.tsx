@@ -133,18 +133,29 @@ function DockItem({
       <motion.button
         id={`app-icon-${app.id}`}
         ref={ref}
-        className={`dock-item ${isBouncing ? 'bouncing' : ''}`}
+        className="dock-item"
         style={{ width: size, height: size, y }}
-        whileTap={{ scale: 0.9 }}
+        whileTap={{ scale: 0.88 }}
         onClick={onClick}
         onMouseEnter={() => onHover(app.id)}
         onMouseLeave={() => onHover(null)}
         aria-label={app.label}
       >
-        <div className="dock-icon-inner">
+        <motion.div
+          className="dock-icon-inner"
+          animate={isBouncing ? {
+            y: [0, -18, 0, -8, 0],
+            scale: [1, 1.06, 0.95, 1.02, 1],
+          } : { y: 0, scale: 1 }}
+          transition={isBouncing ? {
+            duration: 0.55,
+            ease: [0.33, 1, 0.68, 1],
+            times: [0, 0.35, 0.6, 0.8, 1],
+          } : { duration: 0.15 }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={app.iconSrc} alt={app.label} className="dock-svg-icon" draggable={false} />
-        </div>
+        </motion.div>
       </motion.button>
       {isOpen && (
         <motion.div
