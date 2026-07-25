@@ -828,3 +828,213 @@
   margin-top: 4px;
   line-height: 1.25;
 }
+
+/* ============================================
+   NotchNook / Dynamic Island Pro & Calendar Widget
+   ============================================ */
+.di-pro-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding-bottom: 6px;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 8px;
+}
+
+.di-pro-tab {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.di-pro-tab:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.di-pro-tab.active {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.di-pulse-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #34c759;
+  box-shadow: 0 0 5px #34c759;
+}
+
+/* ── Calendar Pro View (1:1 Screenshot 1) ── */
+.di-calendar-pro-view {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+  padding: 0 4px;
+}
+
+.di-cal-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 110px;
+}
+
+.di-cal-day-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ff3b30;
+  letter-spacing: 0.5px;
+}
+
+.di-cal-big-num {
+  font-size: 34px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1;
+  margin: 2px 0 6px;
+}
+
+.di-cal-events-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.di-cal-events-sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.di-cal-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.di-cal-month-header {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ff3b30;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.di-cal-week-labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+  margin-bottom: 3px;
+}
+
+.di-cal-week-labels span {
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.di-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.di-cal-cell {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.75);
+  height: 18px;
+  width: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  border-radius: 50%;
+}
+
+.di-cal-cell.empty {
+  visibility: hidden;
+}
+
+.di-cal-cell.is-today {
+  background: #ffffff;
+  color: #000000;
+  font-weight: 700;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+/* System Pro View */
+.di-system-pro-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.di-system-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.di-sys-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  display: block;
+}
+
+.di-sys-sub {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  display: block;
+}
+
+.di-system-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.di-stat-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.di-stat-label {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+}
+
+.di-stat-val {
+  font-size: 10px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.di-stat-val.green {
+  color: #34c759;
+}

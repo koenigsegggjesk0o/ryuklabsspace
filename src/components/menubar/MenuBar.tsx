@@ -265,12 +265,13 @@ export default function MenuBar() {
   const batteryPct = Math.round(battery.level * 100);
 
   // Dynamic Island responsive sizing
+  const [activeDiTab, setActiveDiTab] = useState<'calendar' | 'music' | 'system'>('calendar');
   const diCompactWidth = isMobile ? Math.min(120, viewportWidth * 0.32) : 156;
-  const diExpandedWidth = isMobile ? Math.min(220, viewportWidth * 0.58) : 280;
+  const diExpandedWidth = isMobile ? Math.min(340, viewportWidth - 24) : 400;
   const diCompactHeight = isMobile ? 26 : 32;
   const isSpotifyOpen = windows.some(w => w.id === 'spotify' && w.isOpen);
   const showMusicDi = isPlaying || isSpotifyOpen;
-  const diExpandedHeight = isMobile ? (showMusicDi ? 80 : 40) : (showMusicDi ? 95 : 48);
+  const diExpandedHeight = isMobile ? 220 : 205;
 
   // Get the SVG app icon for the Dynamic Island
   const ActiveAppIcon = activeWindowId ? APP_ICON_MAP[activeWindowId] : null;
@@ -515,10 +516,86 @@ export default function MenuBar() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.95 }}
                   transition={{ duration: 0.25, ease: 'easeOut' }}
-                  style={{ display: 'flex', flexDirection: showMusicDi ? 'column' : 'row', alignItems: 'center', gap: showMusicDi ? 12 : 10, width: '100%' }}
                 >
-                  {showMusicDi ? (
-                    /* Music Expanded View */
+                  {/* Top NotchNook Tab Switcher Bar */}
+                  <div className="di-pro-navbar">
+                    <button 
+                      className={`di-pro-tab ${activeDiTab === 'calendar' ? 'active' : ''}`}
+                      onClick={(e) => { e.stopPropagation(); setActiveDiTab('calendar'); playSystemSound('click'); }}
+                    >
+                      📅 Calendar
+                    </button>
+                    <button 
+                      className={`di-pro-tab ${activeDiTab === 'music' ? 'active' : ''}`}
+                      onClick={(e) => { e.stopPropagation(); setActiveDiTab('music'); playSystemSound('click'); }}
+                    >
+                      🎵 Music {isPlaying && <span className="di-pulse-dot" />}
+                    </button>
+                    <button 
+                      className={`di-pro-tab ${activeDiTab === 'system' ? 'active' : ''}`}
+                      onClick={(e) => { e.stopPropagation(); setActiveDiTab('system'); playSystemSound('click'); }}
+                    >
+                      ⚡ System
+                    </button>
+                  </div>
+
+                  {/* Tab Contents */}
+                  {activeDiTab === 'calendar' && (
+                    <div className="di-calendar-pro-view">
+                      {/* Left: Large Date & Event Status */}
+                      <div className="di-cal-left">
+                        <div className="di-cal-day-name">
+                          {new Date().toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
+                        </div>
+                        <div className="di-cal-big-num">
+                          {new Date().getDate()}
+                        </div>
+                        <div className="di-cal-events-text">
+                          No events
+                        </div>
+                        <div className="di-cal-events-sub">
+                          This day is clear
+                        </div>
+                      </div>
+
+                      {/* Right: Full Monthly Grid */}
+                      <div className="di-cal-right">
+                        <div className="di-cal-month-header">
+                          {new Date().toLocaleDateString('en-US', { month: 'long' }).toUpperCase()}
+                        </div>
+                        <div className="di-cal-week-labels">
+                          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                        </div>
+                        <div className="di-cal-grid">
+                          {(() => {
+                            const now = new Date();
+                            const year = now.getFullYear();
+                            const month = now.getMonth();
+                            const today = now.getDate();
+                            const firstDay = new Date(year, month, 1).getDay();
+                            const startingCol = firstDay === 0 ? 6 : firstDay - 1;
+                            const totalDays = new Date(year, month + 1, 0).getDate();
+                            
+                            const cells = [];
+                            for (let i = 0; i < startingCol; i++) {
+                              cells.push(<span key={`empty-${i}`} className="di-cal-cell empty" />);
+                            }
+                            for (let d = 1; d <= totalDays; d++) {
+                              const isToday = d === today;
+                              cells.push(
+                                <span key={`day-${d}`} className={`di-cal-cell ${isToday ? 'is-today' : ''}`}>
+                                  {d}
+                                </span>
+                              );
+                            }
+                            return cells;
+                          })()}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {activeDiTab === 'music' && (
                     <div className="di-music-expanded">
                       <div className="di-music-top">
                         <img src={currentTrack.coverUrl} className="di-music-cover" alt="" />
@@ -568,10 +645,11 @@ export default function MenuBar() {
                         </div>
                       </div>
                     </div>
-                  ) : (
-                    /* App Info Expanded View */
-                    <>
-                      {activeWindowId && (
+                  )}
+
+                  {activeDiTab === 'system' && (
+                    <div className="di-system-pro-view">
+                      <div className="di-system-row">
                         <div className="di-app-icon">
                           {ActiveAppIcon ? <ActiveAppIcon /> : (
                             <svg viewBox="0 0 120 120" width="24" height="24">
@@ -579,19 +657,31 @@ export default function MenuBar() {
                             </svg>
                           )}
                         </div>
-                      )}
-                      <div className="di-app-info">
-                        <span>
-                          {activeWindowId ? windows.find(w => w.id === activeWindowId)?.title : 'Ryuk OS'}
-                        </span>
-                        <span>
-                          {battery.charging ? `Charging • ${Math.round(battery.level * 100)}%` : 'System Active'}
-                        </span>
+                        <div className="di-app-info">
+                          <span className="di-sys-title">
+                            {activeWindowId ? windows.find(w => w.id === activeWindowId)?.title : 'Ryuk OS'}
+                          </span>
+                          <span className="di-sys-sub">
+                            {battery.charging ? `Charging • ${batteryPct}%` : `Battery • ${batteryPct}%`}
+                          </span>
+                        </div>
                       </div>
-                      <div className="di-sensor-cluster" style={{ position: 'relative', transform: 'none', left: 'auto', marginLeft: 'auto', opacity: 0.4 }}>
-                        <div className="di-camera" />
+
+                      <div className="di-system-stats-grid">
+                        <div className="di-stat-box">
+                          <span className="di-stat-label">CPU</span>
+                          <span className="di-stat-val">Apple M3 Max</span>
+                        </div>
+                        <div className="di-stat-box">
+                          <span className="di-stat-label">RAM</span>
+                          <span className="di-stat-val">36 GB Unified</span>
+                        </div>
+                        <div className="di-stat-box">
+                          <span className="di-stat-label">Status</span>
+                          <span className="di-stat-val green">Optimal ⚡</span>
+                        </div>
                       </div>
-                    </>
+                    </div>
                   )}
                 </motion.div>
               )}
