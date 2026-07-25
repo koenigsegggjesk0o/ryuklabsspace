@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Zap, Cpu, BarChart3, Calendar, Play, Terminal, CheckCircle2, 
-  ArrowUpRight, Database, MessageSquare, ShieldCheck, HelpCircle, ArrowRight
+  ArrowUpRight, Database, MessageSquare, ShieldCheck, HelpCircle, ArrowRight,
+  Activity, Sparkles, TrendingUp, Layers, RefreshCw, Check, Lock, Server, Clock, DollarSign, FileText
 } from 'lucide-react';
 import { useWindowManager } from '@/contexts/WindowManager';
 import './ServicesApp.css';
@@ -13,17 +14,29 @@ type TabType = 'overview' | 'capabilities' | 'portfolio' | 'booking';
 
 interface LogMessage {
   time: string;
+  node: string;
   text: string;
   type: 'info' | 'success' | 'warning' | 'ai';
+}
+
+interface WorkflowNode {
+  id: string;
+  name: string;
+  type: string;
+  icon: React.ReactNode;
+  status: 'idle' | 'running' | 'success';
+  detail: string;
+  latency: string;
 }
 
 export default function ServicesApp() {
   const { openWindow } = useWindowManager();
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [simState, setSimState] = useState<'idle' | 'trigger' | 'ai-process' | 'crm-sync' | 'notify' | 'done'>('idle');
+  const [selectedNodeId, setSelectedNodeId] = useState<string>('webhook');
   const [logs, setLogs] = useState<LogMessage[]>([]);
-  const [selectedTools, setSelectedTools] = useState<string[]>(['n8n', 'openai']);
-  const [hoveredMilestone, setHoveredMilestone] = useState<number | null>(null);
+  const [selectedTools, setSelectedTools] = useState<string[]>(['n8n', 'openai', 'hubspot']);
+  const [activeMilestoneIndex, setActiveMilestoneIndex] = useState<number>(4);
   
   const logContainerRef = useRef<HTMLDivElement>(null);
 
@@ -39,56 +52,104 @@ export default function ServicesApp() {
     if (simState !== 'idle') return;
     
     setLogs([]);
-    const addLog = (text: string, type: LogMessage['type'] = 'info', delay = 0) => {
+    const addLog = (node: string, text: string, type: LogMessage['type'] = 'info', delay = 0) => {
       return new Promise<void>((resolve) => {
         setTimeout(() => {
           const now = new Date();
           const timeStr = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
-          setLogs(prev => [...prev, { time: timeStr, text, type }]);
+          setLogs(prev => [...prev, { time: timeStr, node, text, type }]);
           resolve();
         }, delay);
       });
     };
 
     setSimState('trigger');
-    addLog('🚀 Trigger node activated: Webhook listener received new Lead payload.', 'info', 0)
-      .then(() => addLog('🔍 Parsing payload: name="Alex Rivera", budget="$50k+", source="LinkedIn"', 'info', 800))
+    setSelectedNodeId('webhook');
+    addLog('Webhook Trigger', '⚡ Payload received: POST /api/v1/lead-ingest from LinkedIn Webhook', 'info', 0)
+      .then(() => addLog('Webhook Trigger', '🔍 Validated OAuth2 signature. Raw payload parsed: { lead: "Alex Rivera", budget: "$50k+", company: "SaaS Systems" }', 'info', 700))
       .then(() => {
         setSimState('ai-process');
-        return addLog('🧠 Routing to AI node: Processing lead query with OpenAI GPT-4o Agent.', 'ai', 1000);
+        setSelectedNodeId('ai-agent');
+        return addLog('AI Agent Node', '🧠 Routing to OpenAI GPT-4o Vision Agent with System Prompt #849.', 'ai', 900);
       })
-      .then(() => addLog('🤖 AI analysis complete: Intent identified as "Enterprise Automation Integration". Sentiment high.', 'success', 1200))
-      .then(() => addLog('💡 Suggested solution compiled: Custom self-healing n8n nodes for inventory sync.', 'ai', 800))
+      .then(() => addLog('AI Agent Node', '🤖 Intent classified: "Enterprise Automation Custom Cluster". Priority Score: 98/100 (High-Intent VIP).', 'success', 1100))
+      .then(() => addLog('AI Agent Node', '💡 Compiled dynamic proposal brief & vector DB contextual recommendations.', 'ai', 800))
       .then(() => {
         setSimState('crm-sync');
-        return addLog('⚙️ Executing CRM update node: Patching Salesforce & HubSpot records.', 'info', 1000);
+        setSelectedNodeId('crm-node');
+        return addLog('CRM & DB Sync', '⚙️ Dispatching mutation to PostgreSQL Cluster & HubSpot CRM API.', 'info', 900);
       })
-      .then(() => addLog('📁 Hubspot database updated: ID=849302, contact status mapped to "VIP Priority Lead".', 'success', 800))
+      .then(() => addLog('CRM & DB Sync', '📁 Database row inserted (ID #849302). HubSpot Deal updated: Stage -> "Qualified VIP".', 'success', 800))
       .then(() => {
         setSimState('notify');
-        return addLog('💬 Dispatching notifications: Sending Slack alert and draft Gmail response.', 'info', 1000);
+        setSelectedNodeId('slack-notify');
+        return addLog('Slack & Gmail Node', '💬 Building Slack Block Kit card & Gmail draft template.', 'info', 800))
       })
-      .then(() => addLog('📨 Draft auto-reply email prepared in inbox: Gmail node executed.', 'success', 600))
-      .then(() => addLog('🔔 Slack notification broadcast to #sales-leads (Priority Ping).', 'success', 400))
+      .then(() => addLog('Slack & Gmail Node', '📨 Draft personalized response inserted in Gmail inbox.', 'success', 600))
+      .then(() => addLog('Slack & Gmail Node', '🔔 Priority Slack notification broadcast to #sales-vip-leads.', 'success', 500))
       .then(() => {
         setSimState('done');
-        return addLog('🏁 Pipeline run finished with Exit Code 0. Total execution time: 5.6s. Savings: 20 mins manual ops.', 'success', 1000);
+        setSelectedNodeId('webhook');
+        return addLog('Execution Summary', '🏁 Workflow Run #94021 completed successfully in 3.42s (0 retries). Estimated manual time saved: 25 mins.', 'success', 900);
       });
   };
 
   const resetSimulation = () => {
     setSimState('idle');
     setLogs([]);
+    setSelectedNodeId('webhook');
   };
 
-  // Pipeline Cost & Complexity Estimator
+  // Node details mapping for inspector
+  const nodesInfo: Record<string, WorkflowNode> = {
+    'webhook': {
+      id: 'webhook',
+      name: 'n8n Webhook Trigger',
+      type: 'Trigger Node',
+      icon: <Zap size={18} />,
+      status: simState === 'trigger' ? 'running' : simState !== 'idle' ? 'success' : 'idle',
+      detail: 'HTTP POST listener listening for incoming webhook events from web apps, forms, or API gateways with SSL validation.',
+      latency: '12ms'
+    },
+    'ai-agent': {
+      id: 'ai-agent',
+      name: 'OpenAI GPT-4o Agent',
+      type: 'AI Processing Node',
+      icon: <Cpu size={18} />,
+      status: simState === 'ai-process' ? 'running' : ['crm-sync', 'notify', 'done'].includes(simState) ? 'success' : 'idle',
+      detail: 'Semantic lead scoring, automatic intent extraction, and contextual RAG search against internal knowledge base.',
+      latency: '1,240ms'
+    },
+    'crm-node': {
+      id: 'crm-node',
+      name: 'HubSpot & Postgres Sync',
+      type: 'Database & CRM Node',
+      icon: <Database size={18} />,
+      status: simState === 'crm-sync' ? 'running' : ['notify', 'done'].includes(simState) ? 'success' : 'idle',
+      detail: 'Self-healing upsert query updating customer records, deal pipeline stages, and custom PostgreSQL database tables.',
+      latency: '180ms'
+    },
+    'slack-notify': {
+      id: 'slack-notify',
+      name: 'Slack & Email Dispatcher',
+      type: 'Notification Node',
+      icon: <MessageSquare size={18} />,
+      status: simState === 'notify' ? 'running' : simState === 'done' ? 'success' : 'idle',
+      detail: 'Sends real-time formatted Slack Block Kit cards to executive channels & creates auto-draft emails in Gmail.',
+      latency: '95ms'
+    }
+  };
+
+  // Tool selector list
   const tools = [
-    { id: 'n8n', name: 'n8n Core Workflows', complexity: 2 },
-    { id: 'openai', name: 'AI Lead Routing (OpenAI)', complexity: 3 },
-    { id: 'databases', name: 'Databases (Postgres, Mongo)', complexity: 2 },
-    { id: 'stripe', name: 'Payment/Billing (Stripe)', complexity: 3 },
-    { id: 'hubspot', name: 'CRM Integration (HubSpot)', complexity: 2 },
-    { id: 'slack', name: 'Notifications (Slack/Discord)', complexity: 1 },
+    { id: 'n8n', name: 'n8n Workflow Engine', icon: '⚡', complexity: 2 },
+    { id: 'openai', name: 'AI & LLM (OpenAI/Claude)', icon: '🤖', complexity: 3 },
+    { id: 'databases', name: 'Postgres / Supabase DB', icon: '🗄️', complexity: 2 },
+    { id: 'stripe', name: 'Stripe & Billing Webhooks', icon: '💳', complexity: 3 },
+    { id: 'hubspot', name: 'HubSpot & Salesforce CRM', icon: '🎯', complexity: 2 },
+    { id: 'slack', name: 'Slack & Discord Bots', icon: '💬', complexity: 1 },
+    { id: 'pinecone', name: 'Vector DB RAG Search', icon: '🧠', complexity: 3 },
+    { id: 'redis', name: 'Redis Queue & Rate Limiter', icon: '🚀', complexity: 2 }
   ];
 
   const toggleTool = (id: string) => {
@@ -103,455 +164,591 @@ export default function ServicesApp() {
 
   const calculateTotalComplexity = () => {
     let score = selectedTools.reduce((acc, t) => acc + (tools.find(tool => tool.id === t)?.complexity || 0), 0);
-    if (score <= 4) return { label: 'Optimized Workflow', color: '#34c759', desc: 'Standard automation pipeline, highly stable, rapid deployment.' };
-    if (score <= 8) return { label: 'Advanced Integration', color: '#0a84ff', desc: 'Complex logic branching, database state mapping & AI integrations.' };
-    return { label: 'Enterprise Ecosystem', color: '#5e5ce6', desc: 'Agentic workflows, self-healing retries, multiple state-syncs.' };
+    if (score <= 5) return { label: 'High-Speed Workflow', color: '#10b981', desc: 'Streamlined automation pipeline, ultra-fast deployment within 3-5 days.' };
+    if (score <= 9) return { label: 'Advanced AI Architecture', color: '#3b82f6', desc: 'Multi-branch workflow logic, database state sync & autonomous AI routing.' };
+    return { label: 'Enterprise Agentic Ecosystem', color: '#8b5cf6', desc: 'Self-healing n8n clusters, vector embeddings, human-in-the-loop validation & high throughput.' };
   };
 
   const complexityRating = calculateTotalComplexity();
 
-  // Milestone points data
+  // Milestone points data for portfolio
   const milestones = [
-    { month: 'Start', revenue: 50, details: 'Initial bootstrap. Hand-crafting workflows for local agencies.' },
-    { month: 'M3', revenue: 150, details: 'Implemented multi-tenant n8n clusters. Automated outreach for SaaS startups.' },
-    { month: 'M6', revenue: 380, details: 'Integrated AI agents into pipelines, achieving 90% manual workload reduction.' },
-    { month: 'M9', revenue: 720, details: 'Scaled production servers to process 250k+ daily events across CRM and finance integrations.' },
-    { month: 'M12', revenue: 1248, details: 'Surpassed the $1.2M Milestone in automated revenue generated for active client portfolios.' },
+    { month: 'Phase 1', revenue: '$120,000+', title: 'Agency Bootstrap & Core n8n Setup', details: 'Built first 15 custom n8n workflows for marketing & sales teams. Replaced 3 manual data entry roles with automated webhooks.' },
+    { month: 'Phase 2', revenue: '$380,000+', title: 'Multi-Tenant n8n Clusters', details: 'Deployed containerized n8n instances handling 250,000+ monthly executions across e-commerce and B2B SaaS setups.' },
+    { month: 'Phase 3', revenue: '$750,000+', title: 'Autonomous AI Agent Integration', details: 'Embedded OpenAI GPT-4o and Pinecone RAG pipelines directly into n8n workflows, reducing lead response times from hours to 8 seconds.' },
+    { month: 'Phase 4', revenue: '$1,250,000+', title: '$1.25M+ Cumulative Client Revenue', details: 'Surpassed over $1.25M in verified client pipeline revenue generated and processed through custom Ryuk Labs automation architectures.' },
   ];
 
+  const activeMilestone = milestones[activeMilestoneIndex] || milestones[3];
+
   return (
-    <div className="services">
-      {/* Sleek Sidebar */}
+    <div className="services-container">
+      {/* High-Tech Sidebar */}
       <div className="services-sidebar">
         {/* Brand */}
-        <div className="services-sidebar-header">
-          <div className="services-sidebar-brand-icon" style={{ background: 'linear-gradient(135deg, #0a84ff, #5e5ce6)' }}>
-            <Zap size={14} color="#fff" />
+        <div className="services-sidebar-brand">
+          <div className="services-brand-badge">
+            <Zap size={16} color="#fff" />
           </div>
-          <div className="services-sidebar-brand-text">
-            <h2>Ryuk Labs</h2>
-            <p>Automation Hub</p>
+          <div>
+            <h2 className="services-brand-title">Ryuk Labs</h2>
+            <p className="services-brand-sub">n8n Automation Hub</p>
           </div>
         </div>
 
-        {/* Nav list */}
-        <div className="services-sidebar-nav">
+        {/* Navigation Tabs */}
+        <div className="services-nav">
           {[
-            { id: 'overview', label: 'Overview', icon: <Zap size={12} />, iconBg: '#0a84ff' },
-            { id: 'capabilities', label: 'Capabilities', icon: <Cpu size={12} />, iconBg: '#5e5ce6' },
-            { id: 'portfolio', label: 'Portfolio', icon: <BarChart3 size={12} />, iconBg: '#34c759' },
-            { id: 'booking', label: 'Get Started', icon: <Calendar size={12} />, iconBg: '#ff9f0a' },
+            { id: 'overview', label: 'Workflow Engine', icon: <Zap size={14} />, color: '#3b82f6' },
+            { id: 'capabilities', label: 'Tech Stack', icon: <Cpu size={14} />, color: '#8b5cf6' },
+            { id: 'portfolio', label: 'Impact & Revenue', icon: <TrendingUp size={14} />, color: '#10b981' },
+            { id: 'booking', label: 'Build Estimator', icon: <Sliders size={14} />, color: '#f59e0b' },
           ].map(item => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id as TabType)}
-                className={`services-sidebar-item ${isActive ? 'active' : ''}`}
+                className={`services-nav-btn ${isActive ? 'active' : ''}`}
               >
-                <span className="services-sidebar-icon" style={{ background: item.iconBg }}>
+                <span className="services-nav-icon" style={{ background: isActive ? item.color : 'rgba(255,255,255,0.06)' }}>
                   {item.icon}
                 </span>
-                {item.label}
+                <span>{item.label}</span>
+                {isActive && <motion.div layoutId="services-nav-active" className="services-nav-glow" style={{ background: item.color }} />}
               </button>
             );
           })}
         </div>
 
-        {/* Footer info in sidebar */}
+        {/* System Status Footbar */}
         <div className="services-sidebar-footer">
-          <div className="services-sidebar-status">
-            <div className="services-sidebar-status-dot" />
-            <span>System Active</span>
+          <div className="services-status-card">
+            <div className="services-status-indicator">
+              <span className="status-ping" />
+              <span className="status-dot" />
+            </div>
+            <div>
+              <p className="services-status-label">n8n Cluster Active</p>
+              <p className="services-status-sub">48 Workflows • 99.9% Uptime</p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Main Dynamic Viewport */}
-      <div className="services-content">
-        <div className="services-section">
-          <AnimatePresence mode="wait">
-            {activeTab === 'overview' && (
-              <motion.div
-                key="overview"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="services-body"
-              >
-                <h1 className="services-header-title">Automation Services</h1>
-                
-                <div className="services-inset-box">
-                  <p className="services-description">
-                    Powering operations with enterprise n8n workflow design. We build self-healing pipelines that bridge apps, databases, and AI models to automate high-volume manual tasks.
+      {/* Main Glassmorphic Canvas Viewport */}
+      <div className="services-viewport">
+        <AnimatePresence mode="wait">
+          {/* TAB 1: OVERVIEW & LIVE CANVAS */}
+          {activeTab === 'overview' && (
+            <motion.div
+              key="overview"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.2 }}
+              className="services-tab-content"
+            >
+              {/* Header Banner */}
+              <div className="services-header-hero">
+                <div>
+                  <div className="services-pill-badge">
+                    <Sparkles size={12} className="badge-sparkle" />
+                    <span>Self-Healing n8n Architectures</span>
+                  </div>
+                  <h1 className="services-hero-title">Automate High-Volume Workflows</h1>
+                  <p className="services-hero-sub">
+                    We architect enterprise-grade n8n pipelines that connect apps, databases, and AI models to eliminate manual labor and scale your business throughput.
                   </p>
                 </div>
+              </div>
 
-                <div className="services-inset-box">
-                  <div className="services-pipeline">
-                    {/* SVG Connecting Flow Lines */}
-                    <svg style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1 }}>
-                      {/* Line 1 (Trigger to AI Parser) */}
-                      <path 
-                        d="M 90 60 H 220" 
-                        fill="none" 
-                        stroke={simState !== 'idle' ? '#0a84ff' : 'var(--border-color)'} 
-                        strokeWidth="2" 
-                        className={`services-flow-line ${simState !== 'idle' ? 'active' : ''}`}
-                      />
-                      {/* Line 2 (AI Parser to CRM) */}
-                      <path 
-                        d="M 270 60 H 400" 
-                        fill="none" 
-                        stroke={['crm-sync', 'notify', 'done'].includes(simState) ? '#5e5ce6' : 'var(--border-color)'} 
-                        strokeWidth="2" 
-                        className={`services-flow-line ${['crm-sync', 'notify', 'done'].includes(simState) ? 'active' : ''}`}
-                      />
-                      {/* Line 3 (CRM to Slack) */}
-                      <path 
-                        d="M 450 60 H 580" 
-                        fill="none" 
-                        stroke={['notify', 'done'].includes(simState) ? '#34c759' : 'var(--border-color)'} 
-                        strokeWidth="2" 
-                        className={`services-flow-line ${['notify', 'done'].includes(simState) ? 'active' : ''}`}
-                      />
-                    </svg>
-
-                    {/* Node 1: Webhook Trigger */}
-                    <div className="services-pipeline-node">
-                      <div className={`services-pipeline-node-circle ${simState === 'trigger' ? 'active-blue' : ''}`}>
-                        <Zap size={16} />
-                      </div>
-                      <span className={`services-pipeline-node-label ${simState === 'trigger' ? 'active-blue' : ''}`}>Webhook</span>
-                    </div>
-
-                    {/* Node 2: OpenAI Agent */}
-                    <div className="services-pipeline-node">
-                      <div className={`services-pipeline-node-circle ${simState === 'ai-process' ? 'active-purple' : ''}`}>
-                        <Cpu size={16} />
-                      </div>
-                      <span className={`services-pipeline-node-label ${simState === 'ai-process' ? 'active-purple' : ''}`}>AI Agent</span>
-                    </div>
-
-                    {/* Node 3: HubSpot/Db Sync */}
-                    <div className="services-pipeline-node">
-                      <div className={`services-pipeline-node-circle ${simState === 'crm-sync' ? 'active-purple' : ''}`}>
-                        <Database size={16} />
-                      </div>
-                      <span className={`services-pipeline-node-label ${simState === 'crm-sync' ? 'active-purple' : ''}`}>CRM Sync</span>
-                    </div>
-
-                    {/* Node 4: Slack & Mail Outbox */}
-                    <div className="services-pipeline-node">
-                      <div className={`services-pipeline-node-circle ${simState === 'notify' ? 'active-green' : ''}`}>
-                        <MessageSquare size={16} />
-                      </div>
-                      <span className={`services-pipeline-node-label ${simState === 'notify' ? 'active-green' : ''}`}>Slack/Notify</span>
-                    </div>
+              {/* Quick Metrics Strip */}
+              <div className="services-metrics-strip">
+                <div className="services-metric-pill">
+                  <Activity size={14} className="metric-icon blue" />
+                  <div>
+                    <span className="metric-val">1,250,000+</span>
+                    <span className="metric-lbl">Events Synced</span>
                   </div>
                 </div>
+                <div className="services-metric-pill">
+                  <Clock size={14} className="metric-icon purple" />
+                  <div>
+                    <span className="metric-val">18ms</span>
+                    <span className="metric-lbl">Avg Latency</span>
+                  </div>
+                </div>
+                <div className="services-metric-pill">
+                  <ShieldCheck size={14} className="metric-icon green" />
+                  <div>
+                    <span className="metric-val">99.98%</span>
+                    <span className="metric-lbl">Success Rate</span>
+                  </div>
+                </div>
+                <div className="services-metric-pill">
+                  <Cpu size={14} className="metric-icon amber" />
+                  <div>
+                    <span className="metric-val">AI Agentic</span>
+                    <span className="metric-lbl">Autonomous Routing</span>
+                  </div>
+                </div>
+              </div>
 
-                {/* Terminal Logs & Controller */}
-                <div className="services-inset-box services-terminal">
-                  {/* Panel Header */}
-                  <div className="services-terminal-header">
-                    <div className="services-terminal-title">
-                      <Terminal size={12} />
-                      <span>pipeline_runner.log</span>
-                    </div>
-                    
-                    <div className="services-terminal-actions">
-                      {simState !== 'idle' && (
-                        <button 
-                          onClick={resetSimulation}
-                          className="services-btn services-btn-secondary"
-                        >
-                          Reset
-                        </button>
-                      )}
-                      <button 
-                        onClick={startSimulation}
-                        disabled={simState !== 'idle'}
-                        className="services-btn services-btn-primary"
-                      >
-                        {simState === 'idle' ? 'Run Demo' : 'Running...'}
+              {/* Interactive n8n Editor Canvas Mockup */}
+              <div className="services-canvas-card">
+                <div className="services-canvas-topbar">
+                  <div className="canvas-title-group">
+                    <span className="canvas-status-tag">LIVE DEMO</span>
+                    <span className="canvas-workflow-title">Lead_Intake_&_AI_Scoring_Pipeline.json</span>
+                  </div>
+                  <div className="canvas-actions">
+                    {simState !== 'idle' && (
+                      <button onClick={resetSimulation} className="canvas-btn secondary">
+                        <RefreshCw size={12} /> Reset
                       </button>
-                    </div>
-                  </div>
-
-                  {/* Log Terminal Window */}
-                  <div ref={logContainerRef} className="services-terminal-body">
-                    {logs.length === 0 ? (
-                      <div className="services-terminal-empty">
-                        Terminal ready. Click "Run Demo" to start simulation.
-                      </div>
-                    ) : (
-                      logs.map((log, index) => (
-                        <div key={index} className="services-log-line">
-                          <span className="services-log-time">[{log.time}]</span>
-                          <span className={`services-log-text ${log.type}`}>
-                            {log.text}
-                          </span>
-                        </div>
-                      ))
                     )}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {activeTab === 'capabilities' && (
-              <motion.div
-                key="capabilities"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="services-body"
-              >
-                <h1 className="services-header-title">Technical Capabilities</h1>
-                
-                {/* Two Column Grid */}
-                <div className="services-grid-2">
-                  {/* Cap 1: n8n Core */}
-                  <div className="services-inset-box">
-                    <h3 className="services-card-title">n8n Integrations</h3>
-                    <div className="services-feature-list">
-                      {[
-                        'Complex nested logic & dynamic data merging',
-                        'Self-healing automation with auto-retry on API failure',
-                        'Secure webhook validation and secure credential stores',
-                        'High scalability handling 1,000,000+ operations/mo',
-                      ].map((feat, i) => (
-                        <div key={i} className="services-feature-item">
-                          <CheckCircle2 size={13} className="services-feature-icon" />
-                          <span>{feat}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Cap 2: AI & Agents */}
-                  <div className="services-inset-box">
-                    <h3 className="services-card-title">AI & Agents</h3>
-                    <div className="services-feature-list">
-                      {[
-                        'Contextual lead enrichment using AI agents',
-                        'Vector database syncing (Pinecone/PGVector)',
-                        'Intelligent semantic routing & sentiment scoring',
-                        'Human-in-the-loop validation gates for review',
-                      ].map((feat, i) => (
-                        <div key={i} className="services-feature-item">
-                          <CheckCircle2 size={13} className="services-feature-icon" />
-                          <span>{feat}</span>
-                        </div>
-                      ))}
-                    </div>
+                    <button 
+                      onClick={startSimulation} 
+                      disabled={simState !== 'idle'} 
+                      className={`canvas-btn primary ${simState !== 'idle' ? 'running' : ''}`}
+                    >
+                      <Play size={12} fill={simState === 'idle' ? 'currentColor' : 'none'} />
+                      {simState === 'idle' ? 'Run Live Simulation' : 'Pipeline Executing...'}
+                    </button>
                   </div>
                 </div>
 
-                {/* Secure Infrastructure banner */}
-                <div className="services-inset-box">
-                  <div className="services-security-row">
-                    <ShieldCheck size={20} style={{ color: '#34c759', flexShrink: 0 }} />
+                {/* Nodes Canvas Grid */}
+                <div className="services-n8n-grid">
+                  {/* Flow Connection Wires SVG */}
+                  <svg className="services-canvas-wires">
+                    {/* Connection Wire 1: Webhook to AI Agent */}
+                    <path 
+                      d="M 120 70 C 180 70, 180 70, 240 70" 
+                      className={`n8n-wire ${['trigger', 'ai-process', 'crm-sync', 'notify', 'done'].includes(simState) ? 'active-wire-blue' : ''}`} 
+                    />
+                    {/* Connection Wire 2: AI Agent to CRM */}
+                    <path 
+                      d="M 330 70 C 390 70, 390 70, 450 70" 
+                      className={`n8n-wire ${['crm-sync', 'notify', 'done'].includes(simState) ? 'active-wire-purple' : ''}`} 
+                    />
+                    {/* Connection Wire 3: CRM to Slack */}
+                    <path 
+                      d="M 540 70 C 600 70, 600 70, 660 70" 
+                      className={`n8n-wire ${['notify', 'done'].includes(simState) ? 'active-wire-green' : ''}`} 
+                    />
+                  </svg>
+
+                  {/* Node 1: Webhook Trigger */}
+                  <div 
+                    onClick={() => setSelectedNodeId('webhook')}
+                    className={`n8n-node-card ${selectedNodeId === 'webhook' ? 'selected' : ''} ${simState === 'trigger' ? 'executing-blue' : ''}`}
+                    style={{ left: '30px', top: '25px' }}
+                  >
+                    <div className="n8n-node-header blue">
+                      <Zap size={14} />
+                      <span>Webhook</span>
+                    </div>
+                    <div className="n8n-node-body">
+                      <span className="node-sub-text">POST Listener</span>
+                      <span className="node-badge-ok">200 OK</span>
+                    </div>
+                  </div>
+
+                  {/* Node 2: OpenAI Agent */}
+                  <div 
+                    onClick={() => setSelectedNodeId('ai-agent')}
+                    className={`n8n-node-card ${selectedNodeId === 'ai-agent' ? 'selected' : ''} ${simState === 'ai-process' ? 'executing-purple' : ''}`}
+                    style={{ left: '240px', top: '25px' }}
+                  >
+                    <div className="n8n-node-header purple">
+                      <Cpu size={14} />
+                      <span>AI GPT-4o</span>
+                    </div>
+                    <div className="n8n-node-body">
+                      <span className="node-sub-text">Lead Scorer</span>
+                      <span className="node-badge-ai">Agentic</span>
+                    </div>
+                  </div>
+
+                  {/* Node 3: HubSpot / Postgres */}
+                  <div 
+                    onClick={() => setSelectedNodeId('crm-node')}
+                    className={`n8n-node-card ${selectedNodeId === 'crm-node' ? 'selected' : ''} ${simState === 'crm-sync' ? 'executing-amber' : ''}`}
+                    style={{ left: '450px', top: '25px' }}
+                  >
+                    <div className="n8n-node-header amber">
+                      <Database size={14} />
+                      <span>CRM & DB Sync</span>
+                    </div>
+                    <div className="n8n-node-body">
+                      <span className="node-sub-text">Postgres & HubSpot</span>
+                      <span className="node-badge-db">Upsert</span>
+                    </div>
+                  </div>
+
+                  {/* Node 4: Slack Dispatcher */}
+                  <div 
+                    onClick={() => setSelectedNodeId('slack-notify')}
+                    className={`n8n-node-card ${selectedNodeId === 'slack-notify' ? 'selected' : ''} ${simState === 'notify' ? 'executing-green' : ''}`}
+                    style={{ left: '660px', top: '25px' }}
+                  >
+                    <div className="n8n-node-header green">
+                      <MessageSquare size={14} />
+                      <span>Slack Dispatch</span>
+                    </div>
+                    <div className="n8n-node-body">
+                      <span className="node-sub-text">#sales-vip-leads</span>
+                      <span className="node-badge-ok">Ping</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Node Inspector Panel */}
+                <div className="services-node-inspector">
+                  <div className="inspector-title">
+                    <span className="inspector-icon">{nodesInfo[selectedNodeId]?.icon}</span>
                     <div>
-                      <h4>Enterprise Security</h4>
-                      <p>Workflows are hosted inside custom VPC clusters, using AES-256 encryption for api keys and access tokens.</p>
+                      <h4>{nodesInfo[selectedNodeId]?.name}</h4>
+                      <p>{nodesInfo[selectedNodeId]?.type} • Latency: {nodesInfo[selectedNodeId]?.latency}</p>
                     </div>
                   </div>
+                  <p className="inspector-desc">{nodesInfo[selectedNodeId]?.detail}</p>
                 </div>
-              </motion.div>
-            )}
+              </div>
 
-            {activeTab === 'portfolio' && (
-              <motion.div
-                key="portfolio"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="services-body"
-              >
-                <h1 className="services-header-title">Revenue Pipeline</h1>
-                
-                {/* Metric Callout Card */}
-                <div className="services-inset-box">
-                  <div className="services-metric-box">
-                    <div className="services-metric-circle">$1.2M+</div>
-                    <div className="services-metric-info">
-                      <h3>Cumulative Portfolio Revenue</h3>
-                      <p>Our automation architectures have generated and synced over $1.2M in pipeline revenue across startup and enterprise CRM setups.</p>
+              {/* Terminal Logs Window */}
+              <div className="services-terminal-card">
+                <div className="terminal-header">
+                  <div className="terminal-dots">
+                    <span className="dot red" />
+                    <span className="dot yellow" />
+                    <span className="dot green" />
+                  </div>
+                  <span className="terminal-filename">
+                    <Terminal size={12} /> n8n_worker_execution.log
+                  </span>
+                  <span className="terminal-status-pill">
+                    {simState === 'idle' ? 'READY' : simState === 'done' ? 'EXIT CODE 0' : 'RUNNING...'}
+                  </span>
+                </div>
+
+                <div ref={logContainerRef} className="terminal-body">
+                  {logs.length === 0 ? (
+                    <div className="terminal-placeholder">
+                      <span>▶ Terminal ready. Click <strong>"Run Live Simulation"</strong> above to watch real-time workflow execution logs.</span>
                     </div>
+                  ) : (
+                    logs.map((log, index) => (
+                      <div key={index} className="terminal-line">
+                        <span className="term-time">[{log.time}]</span>
+                        <span className="term-node">[{log.node}]</span>
+                        <span className={`term-msg ${log.type}`}>{log.text}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* TAB 2: TECH STACK & CAPABILITIES */}
+          {activeTab === 'capabilities' && (
+            <motion.div
+              key="capabilities"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.2 }}
+              className="services-tab-content"
+            >
+              <div className="services-header-hero">
+                <h1 className="services-hero-title">Technical Architecture & Stack</h1>
+                <p className="services-hero-sub">
+                  We don't just drag-and-drop nodes — we construct enterprise self-healing clusters with automated failovers, vector RAG databases, and secure API vaults.
+                </p>
+              </div>
+
+              {/* Capabilities 2x2 Grid */}
+              <div className="services-stack-grid">
+                <div className="services-stack-card">
+                  <div className="stack-card-icon blue">
+                    <Zap size={20} />
+                  </div>
+                  <h3>n8n Core Workflows</h3>
+                  <ul className="stack-card-list">
+                    <li><CheckCircle2 size={14} className="check-icon" /> Self-healing error handlers & automatic API retry policies</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> Sub-workflow modularization & dynamic JSON schema validation</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> High-volume webhooks processing 1,000,000+ requests/mo</li>
+                  </ul>
+                </div>
+
+                <div className="services-stack-card">
+                  <div className="stack-card-icon purple">
+                    <Cpu size={20} />
+                  </div>
+                  <h3>AI Agents & Vector RAG</h3>
+                  <ul className="stack-card-list">
+                    <li><CheckCircle2 size={14} className="check-icon" /> Autonomous LLM Routing with OpenAI GPT-4o & Claude 3.5 Sonnet</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> Pinecone & PgVector semantic document search integrations</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> Human-in-the-loop approval gates for critical business actions</li>
+                  </ul>
+                </div>
+
+                <div className="services-stack-card">
+                  <div className="stack-card-icon green">
+                    <Database size={20} />
+                  </div>
+                  <h3>Databases & Cloud Sync</h3>
+                  <ul className="stack-card-list">
+                    <li><CheckCircle2 size={14} className="check-icon" /> Real-time state syncing across PostgreSQL, MySQL & Supabase</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> Bi-directional CRM syncs (HubSpot, Salesforce, Pipedrive)</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> Redis caching & rate-limiting for third-party API quotas</li>
+                  </ul>
+                </div>
+
+                <div className="services-stack-card">
+                  <div className="stack-card-icon amber">
+                    <Lock size={20} />
+                  </div>
+                  <h3>Security & Infrastructure</h3>
+                  <ul className="stack-card-list">
+                    <li><CheckCircle2 size={14} className="check-icon" /> Dedicated self-hosted Docker n8n instances inside VPC</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> AES-256 encrypted credential vaults & OAuth2 token refreshers</li>
+                    <li><CheckCircle2 size={14} className="check-icon" /> Full audit logging & SOC2 compliant data retention</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* Infrastructure Banner */}
+              <div className="services-infra-card">
+                <Server size={24} className="infra-icon" />
+                <div>
+                  <h4>Self-Hosted & Scalable Infrastructure</h4>
+                  <p>All client workflows run on isolated Kubernetes/Docker nodes with zero vendor lock-in and 100% data privacy control.</p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* TAB 3: PORTFOLIO & IMPACT ($1.25M+ REVENUE) */}
+          {activeTab === 'portfolio' && (
+            <motion.div
+              key="portfolio"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.2 }}
+              className="services-tab-content"
+            >
+              {/* BRAND NEW REVENUE HERO BANNER (REPLACING THE OLD UGLY BLUE CIRCLE) */}
+              <div className="services-revenue-hero-card">
+                <div className="revenue-hero-glow" />
+                <div className="revenue-hero-top">
+                  <span className="revenue-badge">CUMULATIVE CLIENT IMPACT</span>
+                  <span className="revenue-verified">✓ Verified Pipeline Data</span>
+                </div>
+
+                <div className="revenue-main-display">
+                  <h1 className="revenue-big-stat">$1,250,000+</h1>
+                  <div className="revenue-hero-text">
+                    <h2>Pipeline Revenue Generated & Synced</h2>
+                    <p>Our custom n8n workflow architectures have processed, scored, and automated over <strong>$1.25M+ in pipeline transactions</strong> for scaling startups, agencies, and enterprises.</p>
                   </div>
                 </div>
 
-                {/* Interactive SVG Chart */}
-                <div className="services-inset-box services-chart-box">
-                  <h4 className="services-chart-title">Revenue Generated (USD in thousands)</h4>
-                  
-                  <div className="services-chart-area">
-                    <svg viewBox="0 0 500 120">
-                      {/* Grid lines */}
-                      <line x1="0" y1="20" x2="500" y2="20" className="services-chart-grid-line" />
-                      <line x1="0" y1="60" x2="500" y2="60" className="services-chart-grid-line" />
-                      <line x1="0" y1="100" x2="500" y2="100" className="services-chart-grid-line" />
-                      
-                      {/* Line Chart path */}
-                      <path 
-                        d="M 20 110 L 120 95 L 240 70 L 360 45 L 480 15" 
-                        fill="none" 
-                        stroke="url(#services-chart-gradient)" 
-                        strokeWidth="3.5" 
-                        strokeLinecap="round"
-                      />
-
-                      {/* Gradient under line */}
-                      <path 
-                        d="M 20 110 L 120 95 L 240 70 L 360 45 L 480 15 L 480 120 L 20 120 Z" 
-                        fill="url(#services-chart-area-gradient)"
-                      />
-
-                      {/* Gradient Definitions */}
-                      <defs>
-                        <linearGradient id="services-chart-gradient" x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stopColor="#34c759" />
-                          <stop offset="100%" stopColor="#0a84ff" />
-                        </linearGradient>
-                        <linearGradient id="services-chart-area-gradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="rgba(52, 199, 89, 0.15)" />
-                          <stop offset="100%" stopColor="rgba(52, 199, 89, 0.0)" />
-                        </linearGradient>
-                      </defs>
-
-                      {/* Interactive dots */}
-                      {[
-                        { cx: 20, cy: 110 },
-                        { cx: 120, cy: 95 },
-                        { cx: 240, cy: 70 },
-                        { cx: 360, cy: 45 },
-                        { cx: 480, cy: 15 }
-                      ].map((pt, idx) => (
-                        <circle 
-                          key={idx} 
-                          cx={pt.cx} 
-                          cy={pt.cy} 
-                          r={hoveredMilestone === idx ? 7 : 4.5} 
-                          fill={hoveredMilestone === idx ? 'var(--accent)' : '#34c759'} 
-                          stroke="var(--bg-primary)" 
-                          strokeWidth="1.5"
-                          className="services-chart-dot"
-                          onMouseEnter={() => setHoveredMilestone(idx)}
-                          onMouseLeave={() => setHoveredMilestone(null)}
-                        />
-                      ))}
-                    </svg>
+                {/* 4 KPI Cards */}
+                <div className="revenue-kpi-grid">
+                  <div className="kpi-card">
+                    <span className="kpi-val">$1.25M+</span>
+                    <span className="kpi-lbl">Revenue Processed</span>
                   </div>
-
-                  {/* X Axis Labels */}
-                  <div className="services-chart-labels">
-                    <span>Start</span>
-                    <span>M3</span>
-                    <span>M6</span>
-                    <span>M9</span>
-                    <span>M12</span>
+                  <div className="kpi-card">
+                    <span className="kpi-val">14,200+ hrs</span>
+                    <span className="kpi-lbl">Manual Labor Saved</span>
                   </div>
-
-                  {/* Interactive Tooltip box */}
-                  <div className="services-chart-tooltip">
-                    {hoveredMilestone === null ? (
-                      <div className="services-chart-tooltip-hint">
-                        <HelpCircle size={14} /> Hover over points on the revenue chart above to see milestone achievements.
-                      </div>
-                    ) : (
-                      <div>
-                        <div className="services-chart-tooltip-header">
-                          <span className="services-chart-tooltip-month">{milestones[hoveredMilestone].month} Milestone</span>
-                          <span className="services-chart-tooltip-revenue">${milestones[hoveredMilestone].revenue}k generated</span>
-                        </div>
-                        <p className="services-chart-tooltip-detail">{milestones[hoveredMilestone].details}</p>
-                      </div>
-                    )}
+                  <div className="kpi-card">
+                    <span className="kpi-val">99.98%</span>
+                    <span className="kpi-lbl">Execution Accuracy</span>
+                  </div>
+                  <div className="kpi-card">
+                    <span className="kpi-val">45+</span>
+                    <span className="kpi-lbl">Live Enterprise Pipelines</span>
                   </div>
                 </div>
-              </motion.div>
-            )}
+              </div>
 
-            {activeTab === 'booking' && (
-              <motion.div
-                key="booking"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.2 }}
-                className="services-body"
-              >
-                <h1 className="services-header-title">Launch Your Integration</h1>
-                
-                {/* Interactive Tool Selector */}
-                <div className="services-inset-box">
-                  <div className="services-tool-grid">
-                    {tools.map(tool => {
-                      const isSelected = selectedTools.includes(tool.id);
+              {/* Interactive Revenue Growth Chart & Milestones */}
+              <div className="services-chart-card">
+                <div className="chart-card-header">
+                  <div>
+                    <h3>Client Pipeline Revenue Scaling</h3>
+                    <p>Growth progression over 12 months across active client automation deployments</p>
+                  </div>
+                  <span className="chart-legend"><TrendingUp size={14} /> +420% Growth YoY</span>
+                </div>
+
+                {/* SVG Area Chart */}
+                <div className="services-svg-chart-container">
+                  <svg viewBox="0 0 600 140" className="revenue-chart-svg">
+                    <defs>
+                      <linearGradient id="chart-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#3b82f6" />
+                        <stop offset="50%" stopColor="#8b5cf6" />
+                        <stop offset="100%" stopColor="#10b981" />
+                      </linearGradient>
+                      <linearGradient id="chart-area" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="rgba(16, 185, 129, 0.25)" />
+                        <stop offset="100%" stopColor="rgba(16, 185, 129, 0.0)" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Horizontal Gridlines */}
+                    <line x1="0" y1="30" x2="600" y2="30" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+                    <line x1="0" y1="70" x2="600" y2="70" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+                    <line x1="0" y1="110" x2="600" y2="110" stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+
+                    {/* Area fill */}
+                    <path 
+                      d="M 30 120 L 180 95 L 360 55 L 570 15 L 570 140 L 30 140 Z" 
+                      fill="url(#chart-area)" 
+                    />
+
+                    {/* Glowing Stroke Line */}
+                    <path 
+                      d="M 30 120 L 180 95 L 360 55 L 570 15" 
+                      fill="none" 
+                      stroke="url(#chart-stroke)" 
+                      strokeWidth="4" 
+                      strokeLinecap="round" 
+                    />
+
+                    {/* Interactive Milestone Nodes */}
+                    {[
+                      { cx: 30, cy: 120, idx: 0 },
+                      { cx: 180, cy: 95, idx: 1 },
+                      { cx: 360, cy: 55, idx: 2 },
+                      { cx: 570, cy: 15, idx: 3 },
+                    ].map((pt) => {
+                      const isSelected = activeMilestoneIndex === pt.idx;
                       return (
-                        <div 
-                          key={tool.id} 
-                          onClick={() => toggleTool(tool.id)}
-                          className={`services-tool-item ${isSelected ? 'selected' : ''}`}
-                        >
-                          <span className="services-tool-name">{tool.name}</span>
-                          <div className={`services-tool-checkbox ${isSelected ? 'checked' : ''}`}>
-                            {isSelected && <span className="services-tool-checkmark">✓</span>}
-                          </div>
-                        </div>
+                        <g key={pt.idx} onClick={() => setActiveMilestoneIndex(pt.idx)} style={{ cursor: 'pointer' }}>
+                          {isSelected && <circle cx={pt.cx} cy={pt.cy} r={12} fill="rgba(16, 185, 129, 0.3)" />}
+                          <circle 
+                            cx={pt.cx} 
+                            cy={pt.cy} 
+                            r={isSelected ? 6 : 4} 
+                            fill={isSelected ? '#10b981' : '#3b82f6'} 
+                            stroke="#fff" 
+                            strokeWidth={2} 
+                          />
+                        </g>
                       );
                     })}
-                  </div>
+                  </svg>
+                </div>
 
-                  {/* Estimate Result Panel */}
-                  <div className="services-complexity-divider">
-                    <div className="services-complexity-header">
-                      <span className="services-complexity-label">COMPLEXITY CATEGORY:</span>
-                      <span 
-                        className="services-complexity-badge"
-                        style={{ 
-                          color: complexityRating.color, 
-                          background: `${complexityRating.color}15`, 
-                          border: `1.5px solid ${complexityRating.color}30` 
-                        }}
+                {/* Milestone Detail Card */}
+                <div className="milestone-details-box">
+                  <div className="milestone-tabs">
+                    {milestones.map((m, i) => (
+                      <button 
+                        key={i} 
+                        onClick={() => setActiveMilestoneIndex(i)}
+                        className={`milestone-tab-btn ${activeMilestoneIndex === i ? 'active' : ''}`}
                       >
-                        {complexityRating.label}
-                      </span>
+                        {m.month}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="milestone-body">
+                    <div className="milestone-header">
+                      <h4>{activeMilestone.title}</h4>
+                      <span className="milestone-rev-tag">{activeMilestone.revenue} Revenue</span>
                     </div>
-                    <p className="services-complexity-desc">{complexityRating.desc}</p>
+                    <p>{activeMilestone.details}</p>
                   </div>
                 </div>
+              </div>
+            </motion.div>
+          )}
 
-                {/* Call to Actions */}
-                <div className="services-cta-grid">
-                  <button 
-                    onClick={() => openWindow('mail')}
-                    className="services-cta-btn services-cta-primary"
-                    style={{ cursor: 'pointer' }}
-                  >
-                    Initiate Project via Email
-                    <ArrowUpRight size={14} />
-                  </button>
+          {/* TAB 4: BUILD ESTIMATOR & GET STARTED */}
+          {activeTab === 'booking' && (
+            <motion.div
+              key="booking"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.2 }}
+              className="services-tab-content"
+            >
+              <div className="services-header-hero">
+                <h1 className="services-hero-title">Custom Workflow Estimator</h1>
+                <p className="services-hero-sub">
+                  Select the core stack requirements for your business to calculate complexity rating and recommended deployment timeline.
+                </p>
+              </div>
 
-                  <a 
-                    href="https://www.linkedin.com/in/aulia-malik-cahyadi-503b22392"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="services-cta-btn services-cta-secondary"
-                  >
-                    Connect on LinkedIn
-                    <ArrowRight size={14} />
-                  </a>
+              {/* Tool Selector Grid */}
+              <div className="services-estimator-card">
+                <h3>Select Stack Integrations:</h3>
+                <div className="estimator-tools-grid">
+                  {tools.map(tool => {
+                    const isSelected = selectedTools.includes(tool.id);
+                    return (
+                      <div 
+                        key={tool.id} 
+                        onClick={() => toggleTool(tool.id)}
+                        className={`estimator-tool-btn ${isSelected ? 'selected' : ''}`}
+                      >
+                        <span className="tool-icon">{tool.icon}</span>
+                        <span className="tool-name">{tool.name}</span>
+                        <div className={`tool-check ${isSelected ? 'checked' : ''}`}>
+                          {isSelected && <Check size={10} strokeWidth={3} />}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+
+                {/* Rating Banner */}
+                <div className="estimator-result-banner">
+                  <div className="result-header">
+                    <span className="result-lbl">ARCHITECTURE CLASSIFICATION:</span>
+                    <span className="result-badge" style={{ color: complexityRating.color, borderColor: complexityRating.color, background: `${complexityRating.color}15` }}>
+                      {complexityRating.label}
+                    </span>
+                  </div>
+                  <p className="result-desc">{complexityRating.desc}</p>
+                </div>
+              </div>
+
+              {/* CTAs */}
+              <div className="services-cta-row">
+                <button 
+                  onClick={() => openWindow('mail')}
+                  className="cta-btn primary"
+                >
+                  <FileText size={16} />
+                  Initiate Project Inquiry via Email
+                </button>
+
+                <a 
+                  href="https://www.linkedin.com/in/aulia-malik-cahyadi-503b22392"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-btn secondary"
+                >
+                  <ArrowUpRight size={16} />
+                  Connect on LinkedIn
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
