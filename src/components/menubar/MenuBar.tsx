@@ -265,12 +265,21 @@ export default function MenuBar() {
   const batteryPct = Math.round(battery.level * 100);
 
   // Dynamic Island responsive sizing
+  const [isHovered, setIsHovered] = useState(false);
   const diCompactWidth = isMobile ? Math.min(120, viewportWidth * 0.32) : 156;
   const diCompactHeight = isMobile ? 26 : 32;
   const isSpotifyOpen = windows.some(w => w.id === 'spotify' && w.isOpen);
   const showMusicDi = isPlaying || isSpotifyOpen;
-  const diExpandedWidth = isMobile ? Math.min(320, viewportWidth - 24) : 360;
-  const diExpandedHeight = isMobile ? (showMusicDi ? 90 : 170) : (showMusicDi ? 95 : 160);
+  
+  const isEventFlash = !!diMessage && !isHovered;
+
+  const diExpandedWidth = isEventFlash
+    ? (isMobile ? Math.min(240, viewportWidth - 24) : 260)
+    : (isMobile ? Math.min(320, viewportWidth - 24) : 360);
+
+  const diExpandedHeight = isEventFlash
+    ? (isMobile ? 42 : 46)
+    : (showMusicDi ? (isMobile ? 90 : 95) : (isMobile ? 170 : 160));
 
   // Get the SVG app icon for the Dynamic Island
   const ActiveAppIcon = activeWindowId ? APP_ICON_MAP[activeWindowId] : null;
@@ -469,8 +478,18 @@ export default function MenuBar() {
       <div className="dynamic-island-wrapper">
         <motion.div 
           className={`dynamic-island ${diExpanded ? 'expanded' : ''}`}
-          onMouseEnter={() => !isMobile && setDiExpanded(true)}
-          onMouseLeave={() => !isMobile && setDiExpanded(false)}
+          onMouseEnter={() => {
+            if (!isMobile) {
+              setIsHovered(true);
+              setDiExpanded(true);
+            }
+          }}
+          onMouseLeave={() => {
+            if (!isMobile) {
+              setIsHovered(false);
+              if (!diMessage) setDiExpanded(false);
+            }
+          }}
           onClick={() => isMobile && setDiExpanded(prev => !prev)}
           initial={false}
           animate={{
@@ -516,7 +535,25 @@ export default function MenuBar() {
                   exit={{ opacity: 0, y: 6, scale: 0.95 }}
                   transition={{ duration: 0.25, ease: 'easeOut' }}
                 >
-                  {showMusicDi ? (
+                  {diMessage && !isHovered ? (
+                    /* App Open / System Event Pop-up Banner */
+                    <div className="di-event-banner">
+                      <div className="di-app-icon">
+                        {ActiveAppIcon ? <ActiveAppIcon /> : (
+                          <svg viewBox="0 0 120 120" width="24" height="24">
+                            <rect width="120" height="120" rx="27" fill="rgba(255,255,255,0.2)" />
+                          </svg>
+                        )}
+                      </div>
+                      <div className="di-event-text">
+                        <span className="di-event-title">{diMessage}</span>
+                        <span className="di-event-sub">System Event</span>
+                      </div>
+                      <div className="di-sensor-cluster" style={{ position: 'relative', transform: 'none', left: 'auto', marginLeft: 'auto', opacity: 0.35 }}>
+                        <div className="di-camera" />
+                      </div>
+                    </div>
+                  ) : showMusicDi ? (
                     /* Music Player View (Screenshot 2) */
                     <div className="di-music-expanded">
                       <div className="di-music-top">

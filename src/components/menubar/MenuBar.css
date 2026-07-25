@@ -829,6 +829,33 @@
   line-height: 1.25;
 }
 
+/* App Open / System Event Pop-up Banner */
+.di-event-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 4px;
+}
+
+.di-event-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.di-event-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.di-event-sub {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 500;
+}
+
 /* ============================================
    NotchNook / Dynamic Island Pro & Calendar Widget
    ============================================ */
