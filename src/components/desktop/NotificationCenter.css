@@ -7,7 +7,7 @@
   top: 38px; /* Below MenuBar */
   right: 12px;
   bottom: 86px; /* Above Dock */
-  width: 320px;
+  width: 360px;
   background: rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(40px) saturate(200%);
   -webkit-backdrop-filter: blur(40px) saturate(200%);
@@ -25,7 +25,7 @@
   overflow-y: auto;
   gap: 16px;
   user-select: none;
-  scrollbar-width: none; /* Hide default scrollbars */
+  scrollbar-width: none;
 }
 
 .notification-center::-webkit-scrollbar {
@@ -194,7 +194,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1.5px solid #ff9500; /* Reminders Orange */
+  border: 1.5px solid #ff9500;
   background: transparent;
   cursor: pointer;
   box-sizing: border-box;
@@ -278,7 +278,7 @@
 .nc-notifications-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .nc-empty {
@@ -297,129 +297,150 @@
   color: rgba(255, 255, 255, 0.3);
 }
 
-/* Custom Notification Crisp PNG Icons */
-.nc-notif-app-icon-img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  border-radius: 4px;
-  flex-shrink: 0;
-  display: block;
-}
+/* =========================================================
+   Framer Notification Cards (Exact 1:1 Match)
+   ========================================================= */
 
-/* Real Frosted Glass Notification Card */
-.nc-notification-card {
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-radius: 16px;
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  text-align: left;
+.framer-notif-card-wrapper {
   position: relative;
-  transition: background-color 0.2s;
+  display: block;
+  overflow: hidden;
+  border-radius: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-[data-theme='dark'] .nc-notification-card {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.nc-notification-card:hover {
-  background: rgba(255, 255, 255, 0.35);
-}
-
-[data-theme='dark'] .nc-notification-card:hover {
-  background: rgba(40, 40, 40, 0.55);
-}
-
-.nc-notification-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.nc-notification-app-name {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.55);
-}
-
-[data-theme='dark'] .nc-notification-app-name {
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.nc-notification-time {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  color: rgba(0, 0, 0, 0.4);
-  margin-left: auto;
-  padding-right: 18px; /* space for close button */
-}
-
-[data-theme='dark'] .nc-notification-time {
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.nc-notification-close-btn {
+.framer-notif-action-bg {
   position: absolute;
-  right: 10px;
-  top: 10px;
-  background: rgba(0, 0, 0, 0.05);
-  border: none;
-  color: rgba(0, 0, 0, 0.4);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  font-size: 10px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 85px;
+  background-color: rgba(247, 247, 247, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 0;
+  border-radius: 20px;
+  color: #000000;
+  font-size: 13.5px;
+  font-weight: 400;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.2s, background-color 0.15s, color 0.15s;
+  user-select: none;
+  padding-left: 10px;
 }
 
-[data-theme='dark'] .nc-notification-close-btn {
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.5);
-}
-
-.nc-notification-card:hover .nc-notification-close-btn {
-  opacity: 1;
-}
-
-.nc-notification-close-btn:hover {
-  background: rgba(255, 59, 48, 0.2) !important;
-  color: #ff3b30 !important;
-}
-
-.nc-notification-title {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1d1d1f;
-  margin-top: 1px;
-}
-
-[data-theme='dark'] .nc-notification-title {
+[data-theme='dark'] .framer-notif-action-bg {
+  background-color: rgba(50, 50, 55, 0.92);
   color: #ffffff;
 }
 
-.nc-notification-body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-  font-size: 11.5px;
-  color: rgba(0, 0, 0, 0.6);
-  line-height: 1.35;
+.framer-notif-front-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background-color: rgba(247, 247, 247, 0.92);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  transform: translateX(0);
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-sizing: border-box;
+  text-align: left;
 }
 
-[data-theme='dark'] .nc-notification-body {
-  color: rgba(255, 255, 255, 0.65);
+[data-theme='dark'] .framer-notif-front-card {
+  background-color: rgba(38, 38, 42, 0.88);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.framer-notif-card-wrapper:hover .framer-notif-front-card {
+  transform: translateX(-75px);
+}
+
+.framer-notif-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.framer-notif-icon-img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.framer-notif-icon-sales {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgb(0, 216, 86);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.framer-notif-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.framer-notif-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000000;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+[data-theme='dark'] .framer-notif-title {
+  color: #ffffff;
+}
+
+.framer-notif-body {
+  font-size: 14px;
+  font-weight: 400;
+  color: #000000;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+[data-theme='dark'] .framer-notif-body {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.framer-notif-time {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8E8E93;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  align-self: flex-start;
+  flex-shrink: 0;
+  letter-spacing: -0.01em;
 }

@@ -8,21 +8,46 @@ import './NotificationCenter.css';
 interface Notification {
   id: number;
   app: string;
-  icon: 'desktop' | 'mail' | 'terminal';
+  iconType: 'framer' | 'uidesign' | 'sales' | 'ryuk' | 'mail' | 'terminal';
+  iconSrc?: string;
   title: string;
   body: string;
   time: string;
+  actionLabel: string;
 }
 
 const INITIAL_NOTIFICATIONS: Notification[] = [
-  { id: 1, app: 'Ryuk OS', icon: 'desktop', title: 'Welcome Back', body: 'Your system is up to date and running smoothly.', time: 'Now' },
-  { id: 2, app: 'Mail', icon: 'mail', title: 'New Message', body: 'You have 3 unread emails in your inbox.', time: '2m ago' },
-  { id: 3, app: 'Terminal', icon: 'terminal', title: 'Process Complete', body: 'summer.exe has finished execution.', time: '5m ago' },
+  {
+    id: 1,
+    app: 'Framer',
+    iconType: 'framer',
+    iconSrc: 'https://framerusercontent.com/images/bjMLHo7TjG1SIb9ceXQ06E1R5g.png?width=1200&height=1200',
+    title: 'Framer',
+    body: 'Remix and make it shine! ☀️',
+    time: 'now',
+    actionLabel: 'Open',
+  },
+  {
+    id: 2,
+    app: 'UI Design',
+    iconType: 'uidesign',
+    iconSrc: 'https://framerusercontent.com/images/tTf5teiqblA16ZzKhyr1C99u9kI.png?width=1200&height=1200',
+    title: 'UI Design',
+    body: 'Someone has liked your post',
+    time: '4 min',
+    actionLabel: 'View',
+  },
+  {
+    id: 3,
+    app: 'Sales Team',
+    iconType: 'sales',
+    title: 'Sales Team',
+    body: 'We need to talk',
+    time: '19 min',
+    actionLabel: 'Read',
+  },
 ];
 
-/* ============================================
-   SVG Icons (Replicating Native macOS Icons)
-   ============================================ */
 const RemindersIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
     <rect width="24" height="24" rx="5.5" fill="#FF9500" />
@@ -50,7 +75,6 @@ export default function NotificationCenter() {
   ]);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Toggle via custom event (from menubar clock click)
   useEffect(() => {
     const toggle = () => {
       setIsOpen(prev => {
@@ -62,7 +86,6 @@ export default function NotificationCenter() {
     return () => window.removeEventListener('toggle-notification-center', toggle);
   }, []);
 
-  // Close on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
@@ -82,11 +105,9 @@ export default function NotificationCenter() {
 
   const clearAll = async () => {
     playSystemSound('click');
-    
-    // Smooth staggered slide-out animation to the right
     const idsToClear = [...notifications];
     for (let i = 0; i < idsToClear.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 100)); // 100ms staggered delay
+      await new Promise(resolve => setTimeout(resolve, 80));
       setNotifications(prev => prev.filter(n => n.id !== idsToClear[i].id));
     }
   };
@@ -98,19 +119,41 @@ export default function NotificationCenter() {
     );
   };
 
-  const getAppIcon = (iconName: 'desktop' | 'mail' | 'terminal') => {
-    if (iconName === 'desktop') return <img src="/icons/ryuk-apple.png" alt="Ryuk OS" className="nc-notif-app-icon-img" />;
-    if (iconName === 'mail') return <img src="/icons/mail.png" alt="Mail" className="nc-notif-app-icon-img" />;
-    if (iconName === 'terminal') return <img src="/icons/terminal.png" alt="Terminal" className="nc-notif-app-icon-img" />;
-    return null;
-  };
-
   const now = new Date();
   const dateFormatted = now.toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
   });
+
+  const renderNotifIcon = (notif: Notification) => {
+    if (notif.iconSrc) {
+      return (
+        <img
+          src={notif.iconSrc}
+          alt={notif.title}
+          className="framer-notif-icon-img"
+        />
+      );
+    }
+    if (notif.iconType === 'sales') {
+      return (
+        <div className="framer-notif-icon-sales">
+          <svg width="24" height="24" viewBox="0 0 30 30" fill="none">
+            <path
+              d="M15 4C8.5 4 3 8.5 3 15C3 17.5 4 19.8 5.5 21.5L3.5 26.5L8.5 24.5C10.2 25.5 12.5 26 15 26C21.5 26 27 21.5 27 15C27 8.5 21.5 4 15 4Z"
+              fill="white"
+            />
+          </svg>
+        </div>
+      );
+    }
+    return (
+      <div className="framer-notif-icon-sales" style={{ background: '#007aff' }}>
+        <BellIcon />
+      </div>
+    );
+  };
 
   return (
     <AnimatePresence>
@@ -131,11 +174,11 @@ export default function NotificationCenter() {
           {/* Authentic macOS Calendar Widget */}
           <div className="nc-widget-card calendar-widget-authentic">
             <div className="calendar-widget-top">
-              <span className="calendar-widget-day-name">{now.toLocaleDateString('en-US', { weekday: 'long' })}</span>
+              <span className="calendar-widget-day-name">
+                {now.toLocaleDateString('en-US', { weekday: 'long' })}
+              </span>
             </div>
-            <div className="calendar-widget-date">
-              {now.getDate()}
-            </div>
+            <div className="calendar-widget-date">{now.getDate()}</div>
             <div className="calendar-widget-events">
               <div className="calendar-widget-event-line"></div>
               <span className="calendar-widget-event-text">No Events Today</span>
@@ -179,7 +222,7 @@ export default function NotificationCenter() {
           <div className="nc-notifications-container">
             <AnimatePresence>
               {notifications.length === 0 ? (
-                <motion.div 
+                <motion.div
                   className="nc-empty"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -192,26 +235,32 @@ export default function NotificationCenter() {
                 notifications.map(notif => (
                   <motion.div
                     key={notif.id}
-                    className="nc-notification-card"
+                    className="framer-notif-card-wrapper"
                     layout
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 280, scale: 0.95 }}
                     transition={{ type: 'spring', stiffness: 220, damping: 22 }}
                   >
-                    <div className="nc-notification-header">
-                      {getAppIcon(notif.icon)}
-                      <span className="nc-notification-app-name">{notif.app}</span>
-                      <span className="nc-notification-time">{notif.time}</span>
-                      <button
-                        className="nc-notification-close-btn"
-                        onClick={() => dismissNotification(notif.id)}
-                      >
-                        ×
-                      </button>
+                    {/* Action reveal background layer ("Open", "View", "Read") */}
+                    <div
+                      className="framer-notif-action-bg"
+                      onClick={() => dismissNotification(notif.id)}
+                    >
+                      <span>{notif.actionLabel}</span>
                     </div>
-                    <div className="nc-notification-title">{notif.title}</div>
-                    <div className="nc-notification-body">{notif.body}</div>
+
+                    {/* Sliding main notification card */}
+                    <div className="framer-notif-front-card">
+                      <div className="framer-notif-icon-box">
+                        {renderNotifIcon(notif)}
+                      </div>
+                      <div className="framer-notif-content">
+                        <div className="framer-notif-title">{notif.title}</div>
+                        <div className="framer-notif-body">{notif.body}</div>
+                      </div>
+                      <div className="framer-notif-time">{notif.time}</div>
+                    </div>
                   </motion.div>
                 ))
               )}
