@@ -200,6 +200,6 @@ export function ServicesIconSVG() {
 export function ContactIconSVG() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/icons/mail.png" alt="Contact" width={58} height={48} style={{ objectFit: 'contain' }} draggable={false} />
+    <img src="/icons/contact me.png" alt="Contact" width={58} height={48} style={{ objectFit: 'contain' }} draggable={false} />
   );
 }

@@ -19,9 +19,14 @@
   border-right: 0.5px solid var(--border-color);
   padding: 8px 0;
   overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   transition: background 0.4s ease;
+}
+
+.services-sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 [data-theme='dark'] .services-sidebar {
@@ -140,7 +145,12 @@
   flex: 1;
   background: #f5f5f7;
   overflow-y: auto;
+  scrollbar-width: none;
   position: relative;
+}
+
+.services-content::-webkit-scrollbar {
+  display: none;
 }
 
 [data-theme='dark'] .services-content {
@@ -343,11 +353,16 @@
   min-height: 100px;
   max-height: 140px;
   overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-family: 'SF Mono', 'Menlo', 'Monaco', 'Consolas', monospace;
   font-size: 11px;
+}
+
+.services-terminal-body::-webkit-scrollbar {
+  display: none;
 }
 
 .services-terminal-empty {

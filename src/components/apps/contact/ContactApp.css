@@ -9,6 +9,11 @@
   background: #f5f5f7;
   font-family: var(--font-system);
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.contact::-webkit-scrollbar {
+  display: none;
 }
 
 [data-theme='dark'] .contact {

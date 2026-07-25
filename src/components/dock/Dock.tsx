@@ -184,6 +184,7 @@ export const ICON_PATHS: Record<string, string> = {
   folder: '/icons/folder.png',
   github: '/icons/github.png',
   trash: '/icons/trash.png',
+  contact: '/icons/contact me.png',
 };
 
 export function FinderIcon() {
