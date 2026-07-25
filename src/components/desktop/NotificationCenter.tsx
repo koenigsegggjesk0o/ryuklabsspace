@@ -19,13 +19,13 @@ interface Notification {
 const INITIAL_NOTIFICATIONS: Notification[] = [
   {
     id: 1,
-    app: 'Framer',
+    app: 'Telegram',
     iconType: 'framer',
-    iconSrc: 'https://framerusercontent.com/images/bjMLHo7TjG1SIb9ceXQ06E1R5g.png?width=1200&height=1200',
-    title: 'Framer',
-    body: 'Remix and make it shine! ☀️',
+    iconSrc: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Telegram_logo.svg/512px-Telegram_logo.svg.png',
+    title: 'Telegram',
+    body: 'You have a new message from Ryuk Labs 🚀',
     time: 'now',
-    actionLabel: 'Open',
+    actionLabel: 'Reply',
   },
   {
     id: 2,
