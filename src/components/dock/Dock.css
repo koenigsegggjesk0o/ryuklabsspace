@@ -1,10 +1,10 @@
 /* ============================================
-   Dock — macOS Dock
+   Dock — Framer Mac Dock Styles Navigation
    ============================================ */
 
 .dock-wrapper {
   position: fixed;
-  bottom: 6px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 9998;
@@ -13,28 +13,40 @@
   pointer-events: none;
 }
 
-.dock {
+.framer-mac-dock {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
-  padding: 4px 8px 5px;
-  background: var(--dock-bg);
-  backdrop-filter: blur(var(--dock-blur)) saturate(200%);
-  -webkit-backdrop-filter: blur(var(--dock-blur)) saturate(200%);
-  border: 0.5px solid var(--dock-border);
-  border-radius: 18px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.1);
-  pointer-events: all;
-  transition: background 0.4s ease, border-color 0.4s ease;
+  gap: 10px;
+  padding: 10px 14px;
+  background-color: rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  pointer-events: auto;
+  overflow: visible;
+  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
-.dock-separator {
-  width: 1px;
+/* Dark mode dock theme adaptation */
+[data-theme='dark'] .framer-mac-dock {
+  background-color: rgba(25, 25, 25, 0.45);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.framer-dock-separator {
+  width: 2px;
   height: 32px;
-  background: var(--border-color);
-  margin: 0 4px;
+  background-color: rgba(255, 255, 255, 0.35);
   align-self: center;
-  opacity: 0.5;
+  flex-shrink: 0;
+  border-radius: 1px;
+}
+
+[data-theme='dark'] .framer-dock-separator {
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .dock-item-wrapper {
@@ -50,8 +62,7 @@
   justify-content: center;
   background: none;
   border: none;
-  cursor: default;
-  border-radius: 12px;
+  cursor: pointer;
   padding: 0;
   position: relative;
   will-change: width, height;
@@ -74,88 +85,97 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  background: rgba(156, 156, 156, 0.23);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-radius: 28%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 2px;
   overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dock-item:hover .dock-icon-inner {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(180, 180, 180, 0.3);
 }
 
 .dock-svg-icon {
   width: 100%;
   height: 100%;
   display: block;
-  border-radius: 12px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+  object-fit: contain;
+  border-radius: 22%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
 }
 
-/* Active Indicator */
+/* Active Indicator Dot */
 .dock-indicator {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--text-primary);
-  opacity: 0.5;
-  margin-top: 2px;
+  background: var(--text-primary, #ffffff);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  opacity: 0.85;
+  margin-top: 4px;
 }
 
 /* Tooltip */
 .dock-tooltip {
   position: absolute;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
-  padding: 4px 12px;
-  background: var(--window-bg);
-  backdrop-filter: blur(20px);
-  border: 0.5px solid var(--border-color-strong);
-  border-radius: 6px;
+  padding: 5px 12px;
+  background: rgba(20, 20, 20, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
   font-family: var(--font-system);
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: #ffffff;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   pointer-events: none;
   z-index: 10;
 }
 
 /* ============================================
-   Mobile Responsive Dock
+   Mobile Responsive Framer Dock
    ============================================ */
 @media (max-width: 768px) {
   .dock-wrapper {
-    bottom: 4px;
+    bottom: 6px;
     width: calc(100% - 16px);
-    max-width: 400px;
+    max-width: 420px;
   }
 
-  .dock {
-    gap: 0;
-    padding: 4px 6px 4px;
-    border-radius: 16px;
+  .framer-mac-dock {
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 18px;
     width: 100%;
     justify-content: space-evenly;
-    backdrop-filter: blur(40px) saturate(180%);
-    -webkit-backdrop-filter: blur(40px) saturate(180%);
   }
 
-  .dock-separator {
+  .framer-dock-separator {
     display: none;
   }
 
-  .dock-item {
-    border-radius: 10px;
-  }
-
   .dock-icon-inner {
-    border-radius: 10px;
+    border-radius: 25%;
+    padding: 1px;
   }
 
   .dock-indicator {
     width: 3px;
     height: 3px;
-    margin-top: 1px;
+    margin-top: 2px;
   }
 
-  /* No tooltips on mobile */
   .dock-tooltip {
     display: none;
   }

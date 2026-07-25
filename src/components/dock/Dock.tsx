@@ -38,7 +38,7 @@ export default function Dock() {
   ];
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (isMobile) return; // No magnification on mobile
+    if (isMobile) return;
     mouseX.set(e.clientX);
   }, [mouseX, isMobile]);
 
@@ -59,13 +59,17 @@ export default function Dock() {
   return (
     <div className="dock-wrapper">
       <motion.div
-        className="dock"
+        className="framer-mac-dock"
+        initial={{ y: 90, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', bounce: 0.2, duration: 0.8 }}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
         {apps.map((app, i) => (
           <React.Fragment key={app.id}>
-            {i === 1 && <div className="dock-separator" />}
+            {/* Framer-style dock separators */}
+            {(i === 3 || i === 7) && <div className="framer-dock-separator" />}
             <DockItem
               app={app}
               mouseX={mouseX}
@@ -103,8 +107,7 @@ function DockItem({
     return val - rect.left - rect.width / 2;
   });
 
-  // On mobile: fixed size 44px, on desktop: magnify 48-68
-  const sizeRaw = useTransform(distance, [-150, 0, 150], isMobile ? [44, 44, 44] : [48, 68, 48]);
+  const sizeRaw = useTransform(distance, [-150, 0, 150], isMobile ? [40, 40, 40] : [44, 64, 44]);
   const size = useSpring(sizeRaw, { mass: 0.08, stiffness: 180, damping: 14 });
 
   return (
@@ -149,9 +152,7 @@ function DockItem({
 }
 
 /* ===== CUSTOM PNG APP ICONS ===== */
-/* These are also exported for Dynamic Island use */
 
-/* Icon path mapping for app IDs */
 export const ICON_PATHS: Record<string, string> = {
   finder: '/icons/finder.png',
   safari: '/icons/safari.png',
@@ -237,4 +238,3 @@ export function TrashIcon() {
     </div>
   );
 }
-
