@@ -266,6 +266,7 @@ export default function MenuBar() {
 
   // Dynamic Island responsive sizing
   const diCompactWidth = isMobile ? Math.min(120, viewportWidth * 0.32) : 156;
+  const diCompactHeight = isMobile ? 26 : 32;
   const isSpotifyOpen = windows.some(w => w.id === 'spotify' && w.isOpen);
   const showMusicDi = isPlaying || isSpotifyOpen;
   const diExpandedWidth = isMobile ? Math.min(320, viewportWidth - 24) : 360;
