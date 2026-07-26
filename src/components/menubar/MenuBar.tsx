@@ -280,7 +280,10 @@ export default function MenuBar() {
 
   // Dynamic Island responsive sizing
   const [isHovered, setIsHovered] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
   const [diTab, setDiTab] = useState<'calendar' | 'stopwatch'>('calendar');
+  const diWrapperRef = useRef<HTMLDivElement>(null);
+
   const diCompactWidth = isMobile ? Math.min(120, viewportWidth * 0.32) : 156;
   const diCompactHeight = isMobile ? 26 : 32;
   const isSpotifyOpen = windows.some(w => w.id === 'spotify' && w.isOpen);
@@ -294,7 +297,22 @@ export default function MenuBar() {
 
   const diExpandedHeight = isEventFlash
     ? (isMobile ? 42 : 46)
-    : (showMusicDi ? (isMobile ? 90 : 95) : (diTab === 'stopwatch' ? 160 : (isMobile ? 170 : 160)));
+    : (showMusicDi ? (isMobile ? 95 : 100) : (diTab === 'stopwatch' ? (isMobile ? 165 : 160) : (isMobile ? 215 : 205)));
+
+  // Outside click handler to collapse Dynamic Island when pinned
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (diWrapperRef.current && !diWrapperRef.current.contains(e.target as Node)) {
+        setIsPinned(false);
+        setIsHovered(false);
+        if (!diMessage) {
+          setDiExpanded(false);
+        }
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [diMessage]);
 
   // Get the SVG app icon for the Dynamic Island
   const ActiveAppIcon = activeWindowId ? APP_ICON_MAP[activeWindowId] : null;
@@ -554,22 +572,24 @@ export default function MenuBar() {
       </div>
 
       {/* Dynamic Island */}
-      <div className="dynamic-island-wrapper">
+      <div className="dynamic-island-wrapper" ref={diWrapperRef}>
         <motion.div 
-          className={`dynamic-island ${diExpanded ? 'expanded' : ''}`}
+          className={`dynamic-island ${diExpanded ? 'expanded' : ''} ${isPinned ? 'pinned' : ''}`}
           onMouseEnter={() => {
-            if (!isMobile) {
-              setIsHovered(true);
-              setDiExpanded(true);
-            }
+            setIsHovered(true);
+            setDiExpanded(true);
           }}
           onMouseLeave={() => {
-            if (!isMobile) {
-              setIsHovered(false);
-              if (!diMessage) setDiExpanded(false);
+            setIsHovered(false);
+            if (!isPinned && !diMessage) {
+              setDiExpanded(false);
             }
           }}
-          onClick={() => isMobile && setDiExpanded(prev => !prev)}
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsPinned(true);
+            setDiExpanded(true);
+          }}
           initial={false}
           animate={{
             width: diExpanded ? diExpandedWidth : diCompactWidth,
@@ -578,9 +598,9 @@ export default function MenuBar() {
           }}
           transition={{ 
             type: 'spring', 
-            stiffness: 350, 
-            damping: 30, 
-            mass: 0.8,
+            stiffness: 380, 
+            damping: 32, 
+            mass: 0.7,
           }}
         >
           <motion.div className="dynamic-island-content">
@@ -757,10 +777,10 @@ export default function MenuBar() {
                           <div className="di-sw-display">{formatSw(swMs)}</div>
                           <div className="di-sw-controls">
                             <button
-                              className={`di-sw-btn ${swRunning ? 'pause' : 'start'}`}
+                              className={`di-sw-btn ${swRunning ? 'stop' : 'start'}`}
                               onClick={(e) => { e.stopPropagation(); swToggle(); }}
                             >
-                              {swRunning ? 'Pause' : (swMs > 0 ? 'Resume' : 'Start')}
+                              {swRunning ? 'Stop' : (swMs > 0 ? 'Resume' : 'Start')}
                             </button>
                             <button
                               className="di-sw-btn reset"
