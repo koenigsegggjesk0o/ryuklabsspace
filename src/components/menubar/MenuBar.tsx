@@ -707,113 +707,134 @@ export default function MenuBar() {
                       /* Calendar / Stopwatch tabs */
                       <div className="di-tab-container">
 
-                        {/* ── Tab Pills ── */}
+                        {/* ── Tab Pills (Jelly Spring Slider) ── */}
                         <div className="di-tab-pills">
                           <button
                             className={`di-tab-pill ${diTab === 'calendar' ? 'active' : ''}`}
                             onClick={(e) => { e.stopPropagation(); setDiTab('calendar'); }}
-                          >Calendar</button>
+                          >
+                            {diTab === 'calendar' && (
+                              <motion.div
+                                className="di-tab-pill-active"
+                                layoutId="activeDiTabPill"
+                                transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                              />
+                            )}
+                            <span className="di-tab-pill-label">Calendar</span>
+                          </button>
                           <button
                             className={`di-tab-pill ${diTab === 'stopwatch' ? 'active' : ''}`}
                             onClick={(e) => { e.stopPropagation(); setDiTab('stopwatch'); }}
-                          >Stopwatch</button>
+                          >
+                            {diTab === 'stopwatch' && (
+                              <motion.div
+                                className="di-tab-pill-active"
+                                layoutId="activeDiTabPill"
+                                transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                              />
+                            )}
+                            <span className="di-tab-pill-label">Stopwatch</span>
+                          </button>
                         </div>
 
-                        <AnimatePresence mode="wait" initial={false}>
-                          {diTab === 'calendar' ? (
-                            <motion.div 
-                              key="calendar-tab"
-                              className="di-calendar-pro-view"
-                              initial={{ opacity: 0, scale: 0.98 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.98 }}
-                              transition={{ duration: 0.15 }}
-                            >
-                              {/* Left: Large Date & Event Status */}
-                              <div className="di-cal-left">
-                                <div className="di-cal-day-name">
-                                  {nowForCal.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
+                        {/* ── Tab Body (Fluid Motion Transition) ── */}
+                        <div className="di-tab-body">
+                          <AnimatePresence mode="wait" initial={false}>
+                            {diTab === 'calendar' ? (
+                              <motion.div 
+                                key="calendar-tab"
+                                className="di-calendar-pro-view"
+                                initial={{ opacity: 0, x: -12, filter: 'blur(3px)' }}
+                                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                                exit={{ opacity: 0, x: 12, filter: 'blur(3px)' }}
+                                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                              >
+                                {/* Left: Large Date & Event Status */}
+                                <div className="di-cal-left">
+                                  <div className="di-cal-day-name">
+                                    {nowForCal.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
+                                  </div>
+                                  <div className="di-cal-big-num">
+                                    {nowForCal.getDate()}
+                                  </div>
+                                  {todayEvent ? (
+                                    <>
+                                      <div className="di-cal-events-text" style={{ fontSize: '8.5px', color: '#ff6b6b' }}>{todayEvent}</div>
+                                      <div className="di-cal-events-sub">Special day!</div>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div className="di-cal-events-text">No events</div>
+                                      <div className="di-cal-events-sub">This day is clear</div>
+                                    </>
+                                  )}
                                 </div>
-                                <div className="di-cal-big-num">
-                                  {nowForCal.getDate()}
-                                </div>
-                                {todayEvent ? (
-                                  <>
-                                    <div className="di-cal-events-text" style={{ fontSize: '8.5px', color: '#ff6b6b' }}>{todayEvent}</div>
-                                    <div className="di-cal-events-sub">Special day!</div>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div className="di-cal-events-text">No events</div>
-                                    <div className="di-cal-events-sub">This day is clear</div>
-                                  </>
-                                )}
-                              </div>
 
-                              {/* Right: Full Monthly Grid */}
-                              <div className="di-cal-right">
-                                <div className="di-cal-month-header">
-                                  {nowForCal.toLocaleDateString('en-US', { month: 'long' }).toUpperCase()}
+                                {/* Right: Full Monthly Grid */}
+                                <div className="di-cal-right">
+                                  <div className="di-cal-month-header">
+                                    {nowForCal.toLocaleDateString('en-US', { month: 'long' }).toUpperCase()}
+                                  </div>
+                                  <div className="di-cal-week-labels">
+                                    <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                                  </div>
+                                  <div className="di-cal-grid">
+                                    {(() => {
+                                      const year = nowForCal.getFullYear();
+                                      const month = nowForCal.getMonth();
+                                      const today = nowForCal.getDate();
+                                      const firstDay = new Date(year, month, 1).getDay();
+                                      const startingCol = firstDay === 0 ? 6 : firstDay - 1;
+                                      const totalDays = new Date(year, month + 1, 0).getDate();
+                                      const cells = [];
+                                      for (let i = 0; i < startingCol; i++) {
+                                        cells.push(<span key={`empty-${i}`} className="di-cal-cell empty" />);
+                                      }
+                                      for (let d = 1; d <= totalDays; d++) {
+                                        const isToday = d === today;
+                                        const dayKey = `${month + 1}-${d}`;
+                                        const hasEvent = !!HOLIDAYS[dayKey];
+                                        cells.push(
+                                          <span key={`day-${d}`} className={`di-cal-cell ${isToday ? 'is-today' : ''} ${hasEvent && !isToday ? 'has-event' : ''}`}>
+                                            {d}
+                                          </span>
+                                        );
+                                      }
+                                      return cells;
+                                    })()}
+                                  </div>
                                 </div>
-                                <div className="di-cal-week-labels">
-                                  <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                              </motion.div>
+                            ) : (
+                              /* ── Stopwatch ── */
+                              <motion.div 
+                                key="stopwatch-tab"
+                                className="di-stopwatch"
+                                initial={{ opacity: 0, x: 12, filter: 'blur(3px)' }}
+                                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                                exit={{ opacity: 0, x: -12, filter: 'blur(3px)' }}
+                                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                              >
+                                <div className="di-sw-display">{formatSw(swMs)}</div>
+                                <div className="di-sw-controls">
+                                  <button
+                                    className={`di-sw-btn ${swRunning ? 'stop' : 'start'}`}
+                                    onClick={(e) => { e.stopPropagation(); swToggle(); }}
+                                  >
+                                    {swRunning ? 'Stop' : (swMs > 0 ? 'Resume' : 'Start')}
+                                  </button>
+                                  <button
+                                    className="di-sw-btn reset"
+                                    onClick={(e) => { e.stopPropagation(); swReset(); }}
+                                    disabled={swMs === 0 && !swRunning}
+                                  >
+                                    Reset
+                                  </button>
                                 </div>
-                                <div className="di-cal-grid">
-                                  {(() => {
-                                    const year = nowForCal.getFullYear();
-                                    const month = nowForCal.getMonth();
-                                    const today = nowForCal.getDate();
-                                    const firstDay = new Date(year, month, 1).getDay();
-                                    const startingCol = firstDay === 0 ? 6 : firstDay - 1;
-                                    const totalDays = new Date(year, month + 1, 0).getDate();
-                                    const cells = [];
-                                    for (let i = 0; i < startingCol; i++) {
-                                      cells.push(<span key={`empty-${i}`} className="di-cal-cell empty" />);
-                                    }
-                                    for (let d = 1; d <= totalDays; d++) {
-                                      const isToday = d === today;
-                                      const dayKey = `${month + 1}-${d}`;
-                                      const hasEvent = !!HOLIDAYS[dayKey];
-                                      cells.push(
-                                        <span key={`day-${d}`} className={`di-cal-cell ${isToday ? 'is-today' : ''} ${hasEvent && !isToday ? 'has-event' : ''}`}>
-                                          {d}
-                                        </span>
-                                      );
-                                    }
-                                    return cells;
-                                  })()}
-                                </div>
-                              </div>
-                            </motion.div>
-                          ) : (
-                            /* ── Stopwatch ── */
-                            <motion.div 
-                              key="stopwatch-tab"
-                              className="di-stopwatch"
-                              initial={{ opacity: 0, scale: 0.98 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.98 }}
-                              transition={{ duration: 0.15 }}
-                            >
-                              <div className="di-sw-display">{formatSw(swMs)}</div>
-                              <div className="di-sw-controls">
-                                <button
-                                  className={`di-sw-btn ${swRunning ? 'stop' : 'start'}`}
-                                  onClick={(e) => { e.stopPropagation(); swToggle(); }}
-                                >
-                                  {swRunning ? 'Stop' : (swMs > 0 ? 'Resume' : 'Start')}
-                                </button>
-                                <button
-                                  className="di-sw-btn reset"
-                                  onClick={(e) => { e.stopPropagation(); swReset(); }}
-                                  disabled={swMs === 0 && !swRunning}
-                                >
-                                  Reset
-                                </button>
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
                       </div>
                     )}
                   </motion.div>

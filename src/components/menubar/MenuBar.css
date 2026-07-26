@@ -1101,10 +1101,13 @@
   width: 100%;
   box-sizing: border-box;
   backdrop-filter: blur(10px);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 5;
 }
 
 .di-tab-pill {
+  position: relative;
   flex: 1;
   font-size: 11px;
   font-weight: 500;
@@ -1112,23 +1115,48 @@
   background: transparent;
   border: none;
   border-radius: 9.5px;
-  padding: 4px 0;
+  padding: 5px 0;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
   letter-spacing: 0.01em;
   text-transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
 }
 
 .di-tab-pill.active {
-  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.di-tab-pill-label {
+  position: relative;
+  z-index: 2;
+}
+
+.di-tab-pill-active {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 9.5px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3), inset 0 0.5px 1px rgba(255, 255, 255, 0.2);
+  z-index: 1;
 }
 
 .di-tab-pill:hover:not(.active) {
   color: rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ─── DI Tab Body ─────────────────────────────────────────── */
+.di-tab-body {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
 }
 
 /* ─── DI Calendar — has-event dot ───────────────────────────── */
@@ -1154,10 +1182,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex: 1;
-  gap: 14px;
-  padding: 4px 0 8px;
+  width: 100%;
+  gap: 18px;
+  padding: 14px 0 8px;
 }
 
 .di-sw-display {
