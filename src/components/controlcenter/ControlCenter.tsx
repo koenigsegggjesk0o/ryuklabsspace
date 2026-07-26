@@ -6,23 +6,23 @@ import { useWindowManager } from '@/contexts/WindowManager';
 import { useSpotify } from '@/contexts/SpotifyContext';
 import {
   Wifi, Bluetooth, Radio,
-  Sun, Moon, BellOff,
+  Moon, Sun, BellOff,
   Airplay, Layers,
   Volume1, Volume2, Monitor,
   SkipBack, Play, Pause, SkipForward,
-  Music2,
+  Music2, Calculator, Timer, Camera, Contrast
 } from 'lucide-react';
 import './ControlCenter.css';
 
 export default function ControlCenter() {
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, toggleTheme } = useWindowManager();
+  const { theme, toggleTheme, openWindow } = useWindowManager();
   const {
     currentTrack, isPlaying, togglePlay, nextTrack, prevTrack,
     volume: spotifyVolume, setVolumeLevel,
   } = useSpotify();
 
-  const [brightness, setBrightness]   = useState(70);
+  const [brightness, setBrightness]   = useState(75);
   const [volume, setVolume]           = useState(65);
   const [wifiOn, setWifiOn]           = useState(true);
   const [bluetoothOn, setBluetoothOn] = useState(true);
@@ -30,6 +30,8 @@ export default function ControlCenter() {
   const [focusOn, setFocusOn]         = useState(false);
   const [mirroringOn, setMirroringOn] = useState(false);
   const [stageOn, setStageOn]         = useState(false);
+  const [contrastOn, setContrastOn]   = useState(false);
+  const [timerOn, setTimerOn]         = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,33 +66,49 @@ export default function ControlCenter() {
         <motion.div
           ref={panelRef}
           className="cc"
-          initial={{ opacity: 0, scale: 0.91, y: -10, filter: 'blur(16px)' }}
+          initial={{ opacity: 0, scale: 0.92, y: -12, filter: 'blur(16px)' }}
           animate={{ opacity: 1, scale: 1,    y: 0,   filter: 'blur(0px)'  }}
-          exit={{    opacity: 0, scale: 0.91, y: -8,  filter: 'blur(16px)' }}
+          exit={{    opacity: 0, scale: 0.92, y: -8,  filter: 'blur(16px)' }}
           transition={{ type: 'spring', stiffness: 550, damping: 36, mass: 0.1 }}
         >
+          {/* ══ TOP SECTION: Grid of Connectivity + Now Playing ══ */}
+          <div className="cc-top-grid">
 
-          {/* ══ ROW 1: Wi-Fi (left) | Now Playing (right) ══ */}
-          <div className="cc-row1">
-
-            {/* Wi-Fi tile */}
+            {/* Top-Left: Wi-Fi Pill (Spans 2 columns) */}
             <div
-              className={`cc-tile cc-wifi-tile ${wifiOn ? 'cc-active' : ''}`}
+              className={`cc-pill-tile cc-wifi-tile ${wifiOn ? 'active' : ''}`}
               onClick={() => setWifiOn(!wifiOn)}
             >
-              <div className="cc-tile-icon-circle">
-                <Wifi size={18} strokeWidth={2.3} />
+              <div className="cc-circle-icon">
+                <Wifi size={17} strokeWidth={2.4} />
               </div>
-              <div className="cc-tile-label">
-                <span className="cc-tile-name">Wi-Fi</span>
-                <span className="cc-tile-sub">{wifiOn ? 'Ryuk_5G' : 'Off'}</span>
+              <div className="cc-pill-text">
+                <span className="cc-pill-title">Wi-Fi</span>
+                <span className="cc-pill-sub">{wifiOn ? 'Home' : 'Off'}</span>
               </div>
             </div>
 
-            {/* Now Playing tile */}
-            <div className="cc-tile cc-np-tile">
-              {/* Album art */}
-              <div className="cc-np-art-box">
+            {/* Below Wi-Fi: Bluetooth & AirDrop Circular Buttons */}
+            <div className="cc-circ-buttons-row">
+              <button
+                className={`cc-circ-btn ${bluetoothOn ? 'active' : ''}`}
+                onClick={() => setBluetoothOn(!bluetoothOn)}
+                title="Bluetooth"
+              >
+                <Bluetooth size={19} strokeWidth={2.2} />
+              </button>
+              <button
+                className={`cc-circ-btn ${airdropOn ? 'active' : ''}`}
+                onClick={() => setAirdropOn(!airdropOn)}
+                title="AirDrop"
+              >
+                <Radio size={19} strokeWidth={2.2} />
+              </button>
+            </div>
+
+            {/* Right Side: Now Playing Box (Spans 2 rows vertically) */}
+            <div className="cc-np-box">
+              <div className="cc-np-art">
                 {currentTrack.coverUrl ? (
                   <img
                     src={currentTrack.coverUrl}
@@ -98,130 +116,147 @@ export default function ControlCenter() {
                     className={`cc-np-art-img ${isPlaying ? 'spinning' : ''}`}
                   />
                 ) : (
-                  <Music2 size={28} strokeWidth={1.3} opacity={0.2} />
+                  <div className="cc-np-placeholder">
+                    <Music2 size={32} strokeWidth={1.3} opacity={0.35} />
+                  </div>
                 )}
               </div>
-              {/* Song info */}
-              <div className="cc-np-info">
-                <div className="cc-np-song">{currentTrack.title || 'Not Playing'}</div>
-                <div className="cc-np-artist">{currentTrack.artist || ''}</div>
+              <div className="cc-np-details">
+                <div className="cc-np-title">{currentTrack.title || 'Not Playing'}</div>
+                <div className="cc-np-artist">{currentTrack.artist || 'Select a track'}</div>
               </div>
-              {/* Controls */}
-              <div className="cc-np-btns">
-                <button className="cc-np-btn" onClick={prevTrack}>
-                  <SkipBack  size={17} strokeWidth={2} fill="currentColor" />
+              <div className="cc-np-controls">
+                <button className="cc-np-ctrl-btn" onClick={prevTrack}>
+                  <SkipBack size={15} strokeWidth={2.2} fill="currentColor" />
                 </button>
-                <button className="cc-np-btn play" onClick={togglePlay}>
+                <button className="cc-np-ctrl-btn play" onClick={togglePlay}>
                   {isPlaying
-                    ? <Pause size={20} strokeWidth={2} fill="currentColor" />
-                    : <Play  size={20} strokeWidth={2} fill="currentColor" />
+                    ? <Pause size={18} strokeWidth={2.2} fill="currentColor" />
+                    : <Play size={18} strokeWidth={2.2} fill="currentColor" />
                   }
                 </button>
-                <button className="cc-np-btn" onClick={nextTrack}>
-                  <SkipForward size={17} strokeWidth={2} fill="currentColor" />
+                <button className="cc-np-ctrl-btn" onClick={nextTrack}>
+                  <SkipForward size={15} strokeWidth={2.2} fill="currentColor" />
                 </button>
               </div>
             </div>
+
           </div>
 
-          {/* ══ ROW 2: Bluetooth (left) | AirDrop (right) ══ */}
-          <div className="cc-row2">
-
-            {/* Bluetooth tile */}
+          {/* ══ ROW 3: Focus Pill + 2 Square/Circ Icon Buttons ══ */}
+          <div className="cc-mid-row">
             <div
-              className={`cc-tile cc-bt-tile ${bluetoothOn ? 'cc-active' : ''}`}
-              onClick={() => setBluetoothOn(!bluetoothOn)}
-            >
-              <div className="cc-tile-icon-circle">
-                <Bluetooth size={17} strokeWidth={2.3} />
-              </div>
-              <div className="cc-tile-label">
-                <span className="cc-tile-name">Bluetooth</span>
-                <span className="cc-tile-sub">{bluetoothOn ? 'On' : 'Off'}</span>
-              </div>
-            </div>
-
-            {/* AirDrop tile */}
-            <div
-              className={`cc-tile cc-ad-tile ${airdropOn ? 'cc-active' : ''}`}
-              onClick={() => setAirdropOn(!airdropOn)}
-            >
-              <div className="cc-tile-icon-circle">
-                <Radio size={17} strokeWidth={2.3} />
-              </div>
-              <div className="cc-tile-label">
-                <span className="cc-tile-name">AirDrop</span>
-                <span className="cc-tile-sub">{airdropOn ? 'Everyone' : 'Off'}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* ══ ROW 3: Focus pill + Screen Mirror + Stage ══ */}
-          <div className="cc-row3">
-
-            {/* Focus pill */}
-            <div
-              className={`cc-tile cc-focus-tile ${focusOn ? 'cc-active' : ''}`}
+              className={`cc-pill-tile cc-focus-tile ${focusOn ? 'active' : ''}`}
               onClick={() => setFocusOn(!focusOn)}
             >
-              <div className="cc-tile-icon-circle" style={{ width: 28, height: 28, marginBottom: 0 }}>
-                {focusOn
-                  ? <Moon    size={14} strokeWidth={2} fill="currentColor" />
-                  : <BellOff size={14} strokeWidth={2} />
-                }
+              <div className="cc-circle-icon">
+                {focusOn ? <Moon size={16} strokeWidth={2.2} fill="currentColor" /> : <BellOff size={16} strokeWidth={2.2} />}
               </div>
-              <span className="cc-tile-name" style={{ fontSize: 12 }}>
-                {focusOn ? 'Focus' : 'Do Not Disturb'}
-              </span>
+              <span className="cc-focus-title">Focus</span>
             </div>
 
-            {/* Screen Mirroring square */}
             <button
-              className={`cc-sq-tile ${mirroringOn ? 'cc-active' : ''}`}
-              onClick={() => setMirroringOn(!mirroringOn)}
-              title="Screen Mirroring"
-            >
-              <Airplay size={20} strokeWidth={1.8} />
-            </button>
-
-            {/* Stage Manager square */}
-            <button
-              className={`cc-sq-tile ${stageOn ? 'cc-active' : ''}`}
+              className={`cc-icon-sq-btn ${stageOn ? 'active' : ''}`}
               onClick={() => setStageOn(!stageOn)}
               title="Stage Manager"
             >
-              <Layers size={20} strokeWidth={1.8} />
+              <Layers size={19} strokeWidth={2} />
+            </button>
+
+            <button
+              className={`cc-icon-sq-btn ${mirroringOn ? 'active' : ''}`}
+              onClick={() => setMirroringOn(!mirroringOn)}
+              title="Screen Mirroring"
+            >
+              <Airplay size={19} strokeWidth={2} />
             </button>
           </div>
 
-          {/* ══ ROW 4: Display slider ══ */}
-          <div className="cc-slider-block">
-            <div className="cc-slider-label">Display</div>
-            <div className={`cc-slider-rail ${brightness > 15 ? 'filled' : ''}`}>
-              <div className="cc-slider-icon-l"><Monitor size={14} strokeWidth={2.2} /></div>
-              <div className="cc-slider-fill" style={{ width: `${Math.max(10, brightness)}%` }} />
-              <input
-                type="range" className="cc-slider-input"
-                min="5" max="100" value={brightness}
-                onChange={e => setBrightness(Number(e.target.value))}
-              />
-              <div className="cc-slider-icon-r"><Sun size={14} strokeWidth={2} /></div>
+          {/* ══ ROW 4: Display Slider ══ */}
+          <div className="cc-slider-card">
+            <div className="cc-slider-title">Display</div>
+            <div className="cc-slider-row">
+              <Sun size={13} strokeWidth={2.2} className="cc-slider-min-icon" />
+              <div className="cc-slider-track">
+                <div className="cc-slider-fill" style={{ width: `${brightness}%` }} />
+                <input
+                  type="range"
+                  className="cc-range-input"
+                  min="10"
+                  max="100"
+                  value={brightness}
+                  onChange={e => setBrightness(Number(e.target.value))}
+                />
+              </div>
+              <Sun size={17} strokeWidth={2.2} className="cc-slider-max-icon" />
             </div>
           </div>
 
-          {/* ══ ROW 5: Sound slider ══ */}
-          <div className="cc-slider-block">
-            <div className="cc-slider-label">Sound</div>
-            <div className={`cc-slider-rail ${volume > 15 ? 'filled' : ''}`}>
-              <div className="cc-slider-icon-l"><Volume1 size={14} strokeWidth={2.2} /></div>
-              <div className="cc-slider-fill" style={{ width: `${Math.max(10, volume)}%` }} />
-              <input
-                type="range" className="cc-slider-input"
-                min="0" max="100" value={volume}
-                onChange={e => handleVolume(Number(e.target.value))}
-              />
-              <div className="cc-slider-icon-r"><Volume2 size={14} strokeWidth={2} /></div>
+          {/* ══ ROW 5: Sound Slider ══ */}
+          <div className="cc-slider-card">
+            <div className="cc-slider-title">Sound</div>
+            <div className="cc-slider-row">
+              <Volume1 size={14} strokeWidth={2.2} className="cc-slider-min-icon" />
+              <div className="cc-slider-track">
+                <div className="cc-slider-fill" style={{ width: `${volume}%` }} />
+                <input
+                  type="range"
+                  className="cc-range-input"
+                  min="0"
+                  max="100"
+                  value={volume}
+                  onChange={e => handleVolume(Number(e.target.value))}
+                />
+              </div>
+              <Volume2 size={17} strokeWidth={2.2} className="cc-slider-max-icon" />
+              <button className="cc-airplay-btn" title="AirPlay Options">
+                <Airplay size={14} strokeWidth={2} />
+              </button>
             </div>
+          </div>
+
+          {/* ══ ROW 6: 4 Quick Circular Action Buttons ══ */}
+          <div className="cc-quick-actions-row">
+            <button
+              className={`cc-action-circ-btn ${theme === 'dark' ? 'active' : ''}`}
+              onClick={toggleTheme}
+              title="Toggle Theme / Dark Mode"
+            >
+              <Contrast size={18} strokeWidth={2} />
+            </button>
+            <button
+              className="cc-action-circ-btn"
+              onClick={() => openWindow('calculator')}
+              title="Calculator"
+            >
+              <Calculator size={18} strokeWidth={2} />
+            </button>
+            <button
+              className={`cc-action-circ-btn ${timerOn ? 'active' : ''}`}
+              onClick={() => setTimerOn(!timerOn)}
+              title="Timer / Stopwatch"
+            >
+              <Timer size={18} strokeWidth={2} />
+            </button>
+            <button
+              className="cc-action-circ-btn"
+              onClick={() => {
+                const nav = window.navigator as any;
+                if (nav.mediaDevices?.getDisplayMedia) {
+                  nav.mediaDevices.getDisplayMedia({ video: true }).catch(() => {});
+                }
+              }}
+              title="Screenshot / Screen Recording"
+            >
+              <Camera size={18} strokeWidth={2} />
+            </button>
+          </div>
+
+          {/* ══ ROW 7: Edit Controls Pill ══ */}
+          <div className="cc-edit-controls-wrap">
+            <button className="cc-edit-controls-btn">
+              Edit Controls
+            </button>
           </div>
 
         </motion.div>
