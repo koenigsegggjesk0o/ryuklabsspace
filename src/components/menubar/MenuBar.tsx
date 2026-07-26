@@ -71,7 +71,7 @@ export default function MenuBar() {
       prevCharging.current = battery.charging;
       playSystemSound('jiji-beep');
       const pct = Math.round(battery.level * 100);
-      setDiMessage(battery.charging ? `⚡ Power Connected · ${pct}%` : `🔋 On Battery · ${pct}%`);
+      setDiMessage(battery.charging ? `Power Connected · ${pct}%` : `On Battery · ${pct}%`);
       setDiExpanded(true);
       const t = setTimeout(() => {
         setDiExpanded(false);
@@ -280,6 +280,7 @@ export default function MenuBar() {
 
   // Dynamic Island responsive sizing
   const [isHovered, setIsHovered] = useState(false);
+  const [diTab, setDiTab] = useState<'calendar' | 'stopwatch'>('calendar');
   const diCompactWidth = isMobile ? Math.min(120, viewportWidth * 0.32) : 156;
   const diCompactHeight = isMobile ? 26 : 32;
   const isSpotifyOpen = windows.some(w => w.id === 'spotify' && w.isOpen);
@@ -293,10 +294,74 @@ export default function MenuBar() {
 
   const diExpandedHeight = isEventFlash
     ? (isMobile ? 42 : 46)
-    : (showMusicDi ? (isMobile ? 90 : 95) : (isMobile ? 170 : 160));
+    : (showMusicDi ? (isMobile ? 90 : 95) : (diTab === 'stopwatch' ? 160 : (isMobile ? 170 : 160)));
 
   // Get the SVG app icon for the Dynamic Island
   const ActiveAppIcon = activeWindowId ? APP_ICON_MAP[activeWindowId] : null;
+
+  // ── Holidays / Special Events ──────────────────────────────────────
+  // Key format: "M-D" (month 1-based, day)
+  const HOLIDAYS: Record<string, string> = {
+    '1-1':   'New Year\'s Day 🎉',
+    '2-14':  'Valentine\'s Day 💝',
+    '3-8':   'International Women\'s Day 💐',
+    '4-1':   'April Fools\' Day 🃏',
+    '4-22':  'Earth Day 🌍',
+    '5-1':   'Labour Day 🛠️',
+    '5-2':   'Eid al-Fitr 🌙',
+    '6-1':   'Children\'s Day 🧒',
+    '6-5':   'World Environment Day 🌿',
+    '8-17':  'Indonesia Independence Day 🇮🇩',
+    '10-2':  'Batik Day 🎨',
+    '10-31': 'Halloween 🎃',
+    '11-10': 'National Heroes\' Day 🦸',
+    '12-25': 'Christmas Day 🎄',
+    '12-31': 'New Year\'s Eve 🥂',
+  };
+  const nowForCal = new Date();
+  const calKey = `${nowForCal.getMonth() + 1}-${nowForCal.getDate()}`;
+  const todayEvent = HOLIDAYS[calKey] || null;
+
+  // ── Stopwatch ──────────────────────────────────────────────────────
+  const [swRunning, setSwRunning] = useState(false);
+  const [swMs, setSwMs] = useState(0);
+  const swRef = useRef<NodeJS.Timeout | null>(null);
+  const swStartRef = useRef<number>(0);
+
+  const swStart = useCallback(() => {
+    if (swRunning) return;
+    swStartRef.current = Date.now() - swMs;
+    setSwRunning(true);
+    swRef.current = setInterval(() => {
+      setSwMs(Date.now() - swStartRef.current);
+    }, 47);
+  }, [swRunning, swMs]);
+
+  const swPause = useCallback(() => {
+    setSwRunning(false);
+    if (swRef.current) clearInterval(swRef.current);
+  }, []);
+
+  const swReset = useCallback(() => {
+    swPause();
+    setSwMs(0);
+  }, [swPause]);
+
+  const swToggle = useCallback(() => {
+    if (swRunning) swPause(); else swStart();
+  }, [swRunning, swPause, swStart]);
+
+  useEffect(() => () => { if (swRef.current) clearInterval(swRef.current); }, []);
+
+  const formatSw = (ms: number) => {
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const cs = Math.floor((ms % 1000) / 10);
+    if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+  };
 
   return (
     <>
@@ -613,58 +678,100 @@ export default function MenuBar() {
                       </div>
                     </div>
                   ) : (
-                    /* 1:1 Authentic Calendar Card (Screenshot 1) */
-                    <div className="di-calendar-pro-view">
-                      {/* Left: Large Date & Event Status */}
-                      <div className="di-cal-left">
-                        <div className="di-cal-day-name">
-                          {new Date().toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
-                        </div>
-                        <div className="di-cal-big-num">
-                          {new Date().getDate()}
-                        </div>
-                        <div className="di-cal-events-text">
-                          No events
-                        </div>
-                        <div className="di-cal-events-sub">
-                          This day is clear
-                        </div>
+                    /* Calendar / Stopwatch tabs */
+                    <div className="di-tab-container">
+
+                      {/* ── Tab Pills ── */}
+                      <div className="di-tab-pills">
+                        <button
+                          className={`di-tab-pill ${diTab === 'calendar' ? 'active' : ''}`}
+                          onClick={(e) => { e.stopPropagation(); setDiTab('calendar'); }}
+                        >Calendar</button>
+                        <button
+                          className={`di-tab-pill ${diTab === 'stopwatch' ? 'active' : ''}`}
+                          onClick={(e) => { e.stopPropagation(); setDiTab('stopwatch'); }}
+                        >Stopwatch</button>
                       </div>
 
-                      {/* Right: Full Monthly Grid */}
-                      <div className="di-cal-right">
-                        <div className="di-cal-month-header">
-                          {new Date().toLocaleDateString('en-US', { month: 'long' }).toUpperCase()}
+                      {diTab === 'calendar' ? (
+                        <div className="di-calendar-pro-view">
+                          {/* Left: Large Date & Event Status */}
+                          <div className="di-cal-left">
+                            <div className="di-cal-day-name">
+                              {nowForCal.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
+                            </div>
+                            <div className="di-cal-big-num">
+                              {nowForCal.getDate()}
+                            </div>
+                            {todayEvent ? (
+                              <>
+                                <div className="di-cal-events-text" style={{ fontSize: '8.5px', color: '#ff6b6b' }}>{todayEvent}</div>
+                                <div className="di-cal-events-sub">Special day!</div>
+                              </>
+                            ) : (
+                              <>
+                                <div className="di-cal-events-text">No events</div>
+                                <div className="di-cal-events-sub">This day is clear</div>
+                              </>
+                            )}
+                          </div>
+
+                          {/* Right: Full Monthly Grid */}
+                          <div className="di-cal-right">
+                            <div className="di-cal-month-header">
+                              {nowForCal.toLocaleDateString('en-US', { month: 'long' }).toUpperCase()}
+                            </div>
+                            <div className="di-cal-week-labels">
+                              <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                            </div>
+                            <div className="di-cal-grid">
+                              {(() => {
+                                const year = nowForCal.getFullYear();
+                                const month = nowForCal.getMonth();
+                                const today = nowForCal.getDate();
+                                const firstDay = new Date(year, month, 1).getDay();
+                                const startingCol = firstDay === 0 ? 6 : firstDay - 1;
+                                const totalDays = new Date(year, month + 1, 0).getDate();
+                                const cells = [];
+                                for (let i = 0; i < startingCol; i++) {
+                                  cells.push(<span key={`empty-${i}`} className="di-cal-cell empty" />);
+                                }
+                                for (let d = 1; d <= totalDays; d++) {
+                                  const isToday = d === today;
+                                  const dayKey = `${month + 1}-${d}`;
+                                  const hasEvent = !!HOLIDAYS[dayKey];
+                                  cells.push(
+                                    <span key={`day-${d}`} className={`di-cal-cell ${isToday ? 'is-today' : ''} ${hasEvent && !isToday ? 'has-event' : ''}`}>
+                                      {d}
+                                    </span>
+                                  );
+                                }
+                                return cells;
+                              })()}
+                            </div>
+                          </div>
                         </div>
-                        <div className="di-cal-week-labels">
-                          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                      ) : (
+                        /* ── Stopwatch ── */
+                        <div className="di-stopwatch">
+                          <div className="di-sw-display">{formatSw(swMs)}</div>
+                          <div className="di-sw-controls">
+                            <button
+                              className={`di-sw-btn ${swRunning ? 'pause' : 'start'}`}
+                              onClick={(e) => { e.stopPropagation(); swToggle(); }}
+                            >
+                              {swRunning ? 'Pause' : (swMs > 0 ? 'Resume' : 'Start')}
+                            </button>
+                            <button
+                              className="di-sw-btn reset"
+                              onClick={(e) => { e.stopPropagation(); swReset(); }}
+                              disabled={swMs === 0 && !swRunning}
+                            >
+                              Reset
+                            </button>
+                          </div>
                         </div>
-                        <div className="di-cal-grid">
-                          {(() => {
-                            const now = new Date();
-                            const year = now.getFullYear();
-                            const month = now.getMonth();
-                            const today = now.getDate();
-                            const firstDay = new Date(year, month, 1).getDay();
-                            const startingCol = firstDay === 0 ? 6 : firstDay - 1;
-                            const totalDays = new Date(year, month + 1, 0).getDate();
-                            
-                            const cells = [];
-                            for (let i = 0; i < startingCol; i++) {
-                              cells.push(<span key={`empty-${i}`} className="di-cal-cell empty" />);
-                            }
-                            for (let d = 1; d <= totalDays; d++) {
-                              const isToday = d === today;
-                              cells.push(
-                                <span key={`day-${d}`} className={`di-cal-cell ${isToday ? 'is-today' : ''}`}>
-                                  {d}
-                                </span>
-                              );
-                            }
-                            return cells;
-                          })()}
-                        </div>
-                      </div>
+                      )}
                     </div>
                   )}
                 </motion.div>
