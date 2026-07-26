@@ -297,7 +297,7 @@ export default function MenuBar() {
 
   const diExpandedHeight = isEventFlash
     ? (isMobile ? 42 : 46)
-    : (showMusicDi ? (isMobile ? 95 : 100) : (diTab === 'stopwatch' ? (isMobile ? 165 : 160) : (isMobile ? 215 : 205)));
+    : (showMusicDi ? (isMobile ? 95 : 100) : (isMobile ? 205 : 195));
 
   // Outside click handler to collapse Dynamic Island when pinned
   useEffect(() => {
@@ -573,232 +573,260 @@ export default function MenuBar() {
 
       {/* Dynamic Island */}
       <div className="dynamic-island-wrapper" ref={diWrapperRef}>
-        <motion.div 
-          className={`dynamic-island ${diExpanded ? 'expanded' : ''} ${isPinned ? 'pinned' : ''}`}
-          onMouseEnter={() => {
-            setIsHovered(true);
-            setDiExpanded(true);
-          }}
-          onMouseLeave={() => {
-            setIsHovered(false);
-            if (!isPinned && !diMessage) {
-              setDiExpanded(false);
-            }
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsPinned(true);
-            setDiExpanded(true);
-          }}
-          initial={false}
-          animate={{
-            width: diExpanded ? diExpandedWidth : diCompactWidth,
-            height: diExpanded ? diExpandedHeight : diCompactHeight,
-            borderRadius: diExpanded ? '0px 0px 22px 22px' : '0px 0px 18px 18px',
-          }}
-          transition={{ 
-            type: 'spring', 
-            stiffness: 380, 
-            damping: 32, 
-            mass: 0.7,
-          }}
-        >
-          <motion.div className="dynamic-island-content">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {!diExpanded ? (
-                <motion.div 
-                  key="sensor-compact"
-                  className="di-sensor-cluster"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  transition={{ duration: 0.2, ease: 'easeInOut' }}
-                >
-                  <div className="di-faceid" />
-                  <div className="di-camera" />
-                  {activeWindowId && <div className="di-privacy-dot" />}
-                  {isPlaying && (
-                    <div className="di-wave-compact">
-                      <div className="di-wave-bar" />
-                      <div className="di-wave-bar" />
-                      <div className="di-wave-bar" />
-                    </div>
-                  )}
-                </motion.div>
-              ) : (
-                <motion.div 
-                  key="info-expanded"
-                  className="di-info-expanded"
-                  initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                  transition={{ duration: 0.25, ease: 'easeOut' }}
-                >
-                  {diMessage && !isHovered ? (
-                    /* App Open / System Event Pop-up Banner */
-                    <div className="di-event-banner">
-                      {ActiveAppIcon && (
-                        <div className="di-app-icon">
-                          <ActiveAppIcon />
-                        </div>
-                      )}
-                      <div className="di-event-text">
-                        <span className="di-event-title">{diMessage}</span>
+        <div className="di-flex-container">
+          {/* Liquid notch ear SVG left */}
+          <svg className="di-ear di-ear-left" width="8" height="8" viewBox="0 0 8 8">
+            <path d="M0,0 L8,0 L8,8 C8,3.58 4.42,0 0,0 Z" fill="#000000" />
+          </svg>
+
+          <motion.div 
+            className={`dynamic-island ${diExpanded ? 'expanded' : ''} ${isPinned ? 'pinned' : ''}`}
+            onMouseEnter={() => {
+              setIsHovered(true);
+              setDiExpanded(true);
+            }}
+            onMouseLeave={() => {
+              setIsHovered(false);
+              if (!isPinned && !diMessage) {
+                setDiExpanded(false);
+              }
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsPinned(true);
+              setDiExpanded(true);
+            }}
+            initial={false}
+            animate={{
+              width: diExpanded ? diExpandedWidth : diCompactWidth,
+              height: diExpanded ? diExpandedHeight : diCompactHeight,
+              borderRadius: diExpanded ? '0px 0px 22px 22px' : '0px 0px 18px 18px',
+            }}
+            transition={{ 
+              type: 'spring', 
+              stiffness: 380, 
+              damping: 32, 
+              mass: 0.7,
+            }}
+          >
+            <motion.div className="dynamic-island-content">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {!diExpanded ? (
+                  <motion.div 
+                    key="sensor-compact"
+                    className="di-sensor-cluster"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.2, ease: 'easeInOut' }}
+                  >
+                    <div className="di-faceid" />
+                    <div className="di-camera" />
+                    {activeWindowId && <div className="di-privacy-dot" />}
+                    {isPlaying && (
+                      <div className="di-wave-compact">
+                        <div className="di-wave-bar" />
+                        <div className="di-wave-bar" />
+                        <div className="di-wave-bar" />
                       </div>
-                    </div>
-                  ) : showMusicDi ? (
-                    /* Music Player View (Screenshot 2) */
-                    <div className="di-music-expanded">
-                      <div className="di-music-top">
-                        <img src={currentTrack.coverUrl} className="di-music-cover" alt="" />
-                        <div className="di-music-info">
-                          <span className="di-music-title">{currentTrack.title}</span>
-                          <span className="di-music-artist">{currentTrack.artist}</span>
-                        </div>
-                        {isPlaying && (
-                          <div className="di-wave">
-                            <div className="di-wave-bar" />
-                            <div className="di-wave-bar" />
-                            <div className="di-wave-bar" />
-                            <div className="di-wave-bar" />
-                            <div className="di-wave-bar" />
+                    )}
+                  </motion.div>
+                ) : (
+                  <motion.div 
+                    key="info-expanded"
+                    className="di-info-expanded"
+                    initial={{ opacity: 0, y: 6, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.95 }}
+                    transition={{ duration: 0.25, ease: 'easeOut' }}
+                  >
+                    {diMessage && !isHovered ? (
+                      /* App Open / System Event Pop-up Banner */
+                      <div className="di-event-banner">
+                        {ActiveAppIcon && (
+                          <div className="di-app-icon">
+                            <ActiveAppIcon />
                           </div>
                         )}
-                      </div>
-                      
-                      <div className="di-music-controls">
-                        <span className="di-time-small">{formatMinSec(currentTime)}</span>
-                        <div className="di-progress-container">
-                          <input 
-                            type="range"
-                            className="di-progress-slider"
-                            min="0"
-                            max="1"
-                            step="0.001"
-                            value={isNaN(currentTime / duration) ? 0 : currentTime / duration}
-                            onChange={(e) => {
-                              const val = parseFloat(e.target.value);
-                              seek(val);
-                            }}
-                            style={{ '--p': `${(isNaN(currentTime / duration) ? 0 : currentTime / duration) * 100}%` } as React.CSSProperties}
-                          />
-                        </div>
-                        <span className="di-time-small">-{formatMinSec(duration - currentTime)}</span>
-                        <div className="di-ctrl-btns">
-                          <button className="di-ctrl-btn" onClick={(e) => { e.stopPropagation(); prevTrack(); }}>
-                            <SkipBack size={18} fill="white" />
-                          </button>
-                          <button className="di-ctrl-btn" onClick={(e) => { e.stopPropagation(); togglePlay(); }}>
-                            {isPlaying ? <Pause size={18} fill="white" /> : <Play size={18} fill="white" />}
-                          </button>
-                          <button className="di-ctrl-btn" onClick={(e) => { e.stopPropagation(); nextTrack(); }}>
-                            <SkipForward size={18} fill="white" />
-                          </button>
+                        <div className="di-event-text">
+                          <span className="di-event-title">{diMessage}</span>
                         </div>
                       </div>
-                    </div>
-                  ) : (
-                    /* Calendar / Stopwatch tabs */
-                    <div className="di-tab-container">
-
-                      {/* ── Tab Pills ── */}
-                      <div className="di-tab-pills">
-                        <button
-                          className={`di-tab-pill ${diTab === 'calendar' ? 'active' : ''}`}
-                          onClick={(e) => { e.stopPropagation(); setDiTab('calendar'); }}
-                        >Calendar</button>
-                        <button
-                          className={`di-tab-pill ${diTab === 'stopwatch' ? 'active' : ''}`}
-                          onClick={(e) => { e.stopPropagation(); setDiTab('stopwatch'); }}
-                        >Stopwatch</button>
-                      </div>
-
-                      {diTab === 'calendar' ? (
-                        <div className="di-calendar-pro-view">
-                          {/* Left: Large Date & Event Status */}
-                          <div className="di-cal-left">
-                            <div className="di-cal-day-name">
-                              {nowForCal.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
-                            </div>
-                            <div className="di-cal-big-num">
-                              {nowForCal.getDate()}
-                            </div>
-                            {todayEvent ? (
-                              <>
-                                <div className="di-cal-events-text" style={{ fontSize: '8.5px', color: '#ff6b6b' }}>{todayEvent}</div>
-                                <div className="di-cal-events-sub">Special day!</div>
-                              </>
-                            ) : (
-                              <>
-                                <div className="di-cal-events-text">No events</div>
-                                <div className="di-cal-events-sub">This day is clear</div>
-                              </>
-                            )}
+                    ) : showMusicDi ? (
+                      /* Music Player View (Screenshot 2) */
+                      <div className="di-music-expanded">
+                        <div className="di-music-top">
+                          <img src={currentTrack.coverUrl} className="di-music-cover" alt="" />
+                          <div className="di-music-info">
+                            <span className="di-music-title">{currentTrack.title}</span>
+                            <span className="di-music-artist">{currentTrack.artist}</span>
                           </div>
-
-                          {/* Right: Full Monthly Grid */}
-                          <div className="di-cal-right">
-                            <div className="di-cal-month-header">
-                              {nowForCal.toLocaleDateString('en-US', { month: 'long' }).toUpperCase()}
+                          {isPlaying && (
+                            <div className="di-wave">
+                              <div className="di-wave-bar" />
+                              <div className="di-wave-bar" />
+                              <div className="di-wave-bar" />
+                              <div className="di-wave-bar" />
+                              <div className="di-wave-bar" />
                             </div>
-                            <div className="di-cal-week-labels">
-                              <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
-                            </div>
-                            <div className="di-cal-grid">
-                              {(() => {
-                                const year = nowForCal.getFullYear();
-                                const month = nowForCal.getMonth();
-                                const today = nowForCal.getDate();
-                                const firstDay = new Date(year, month, 1).getDay();
-                                const startingCol = firstDay === 0 ? 6 : firstDay - 1;
-                                const totalDays = new Date(year, month + 1, 0).getDate();
-                                const cells = [];
-                                for (let i = 0; i < startingCol; i++) {
-                                  cells.push(<span key={`empty-${i}`} className="di-cal-cell empty" />);
-                                }
-                                for (let d = 1; d <= totalDays; d++) {
-                                  const isToday = d === today;
-                                  const dayKey = `${month + 1}-${d}`;
-                                  const hasEvent = !!HOLIDAYS[dayKey];
-                                  cells.push(
-                                    <span key={`day-${d}`} className={`di-cal-cell ${isToday ? 'is-today' : ''} ${hasEvent && !isToday ? 'has-event' : ''}`}>
-                                      {d}
-                                    </span>
-                                  );
-                                }
-                                return cells;
-                              })()}
-                            </div>
-                          </div>
+                          )}
                         </div>
-                      ) : (
-                        /* ── Stopwatch ── */
-                        <div className="di-stopwatch">
-                          <div className="di-sw-display">{formatSw(swMs)}</div>
-                          <div className="di-sw-controls">
-                            <button
-                              className={`di-sw-btn ${swRunning ? 'stop' : 'start'}`}
-                              onClick={(e) => { e.stopPropagation(); swToggle(); }}
-                            >
-                              {swRunning ? 'Stop' : (swMs > 0 ? 'Resume' : 'Start')}
+                        
+                        <div className="di-music-controls">
+                          <span className="di-time-small">{formatMinSec(currentTime)}</span>
+                          <div className="di-progress-container">
+                            <input 
+                              type="range"
+                              className="di-progress-slider"
+                              min="0"
+                              max="1"
+                              step="0.001"
+                              value={isNaN(currentTime / duration) ? 0 : currentTime / duration}
+                              onChange={(e) => {
+                                const val = parseFloat(e.target.value);
+                                seek(val);
+                              }}
+                              style={{ '--p': `${(isNaN(currentTime / duration) ? 0 : currentTime / duration) * 100}%` } as React.CSSProperties}
+                            />
+                          </div>
+                          <span className="di-time-small">-{formatMinSec(duration - currentTime)}</span>
+                          <div className="di-ctrl-btns">
+                            <button className="di-ctrl-btn" onClick={(e) => { e.stopPropagation(); prevTrack(); }}>
+                              <SkipBack size={18} fill="white" />
                             </button>
-                            <button
-                              className="di-sw-btn reset"
-                              onClick={(e) => { e.stopPropagation(); swReset(); }}
-                              disabled={swMs === 0 && !swRunning}
-                            >
-                              Reset
+                            <button className="di-ctrl-btn" onClick={(e) => { e.stopPropagation(); togglePlay(); }}>
+                              {isPlaying ? <Pause size={18} fill="white" /> : <Play size={18} fill="white" />}
+                            </button>
+                            <button className="di-ctrl-btn" onClick={(e) => { e.stopPropagation(); nextTrack(); }}>
+                              <SkipForward size={18} fill="white" />
                             </button>
                           </div>
                         </div>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                      </div>
+                    ) : (
+                      /* Calendar / Stopwatch tabs */
+                      <div className="di-tab-container">
+
+                        {/* ── Tab Pills ── */}
+                        <div className="di-tab-pills">
+                          <button
+                            className={`di-tab-pill ${diTab === 'calendar' ? 'active' : ''}`}
+                            onClick={(e) => { e.stopPropagation(); setDiTab('calendar'); }}
+                          >Calendar</button>
+                          <button
+                            className={`di-tab-pill ${diTab === 'stopwatch' ? 'active' : ''}`}
+                            onClick={(e) => { e.stopPropagation(); setDiTab('stopwatch'); }}
+                          >Stopwatch</button>
+                        </div>
+
+                        <AnimatePresence mode="wait" initial={false}>
+                          {diTab === 'calendar' ? (
+                            <motion.div 
+                              key="calendar-tab"
+                              className="di-calendar-pro-view"
+                              initial={{ opacity: 0, scale: 0.98 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.98 }}
+                              transition={{ duration: 0.15 }}
+                            >
+                              {/* Left: Large Date & Event Status */}
+                              <div className="di-cal-left">
+                                <div className="di-cal-day-name">
+                                  {nowForCal.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}
+                                </div>
+                                <div className="di-cal-big-num">
+                                  {nowForCal.getDate()}
+                                </div>
+                                {todayEvent ? (
+                                  <>
+                                    <div className="di-cal-events-text" style={{ fontSize: '8.5px', color: '#ff6b6b' }}>{todayEvent}</div>
+                                    <div className="di-cal-events-sub">Special day!</div>
+                                  </>
+                                ) : (
+                                  <>
+                                    <div className="di-cal-events-text">No events</div>
+                                    <div className="di-cal-events-sub">This day is clear</div>
+                                  </>
+                                )}
+                              </div>
+
+                              {/* Right: Full Monthly Grid */}
+                              <div className="di-cal-right">
+                                <div className="di-cal-month-header">
+                                  {nowForCal.toLocaleDateString('en-US', { month: 'long' }).toUpperCase()}
+                                </div>
+                                <div className="di-cal-week-labels">
+                                  <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                                </div>
+                                <div className="di-cal-grid">
+                                  {(() => {
+                                    const year = nowForCal.getFullYear();
+                                    const month = nowForCal.getMonth();
+                                    const today = nowForCal.getDate();
+                                    const firstDay = new Date(year, month, 1).getDay();
+                                    const startingCol = firstDay === 0 ? 6 : firstDay - 1;
+                                    const totalDays = new Date(year, month + 1, 0).getDate();
+                                    const cells = [];
+                                    for (let i = 0; i < startingCol; i++) {
+                                      cells.push(<span key={`empty-${i}`} className="di-cal-cell empty" />);
+                                    }
+                                    for (let d = 1; d <= totalDays; d++) {
+                                      const isToday = d === today;
+                                      const dayKey = `${month + 1}-${d}`;
+                                      const hasEvent = !!HOLIDAYS[dayKey];
+                                      cells.push(
+                                        <span key={`day-${d}`} className={`di-cal-cell ${isToday ? 'is-today' : ''} ${hasEvent && !isToday ? 'has-event' : ''}`}>
+                                          {d}
+                                        </span>
+                                      );
+                                    }
+                                    return cells;
+                                  })()}
+                                </div>
+                              </div>
+                            </motion.div>
+                          ) : (
+                            /* ── Stopwatch ── */
+                            <motion.div 
+                              key="stopwatch-tab"
+                              className="di-stopwatch"
+                              initial={{ opacity: 0, scale: 0.98 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.98 }}
+                              transition={{ duration: 0.15 }}
+                            >
+                              <div className="di-sw-display">{formatSw(swMs)}</div>
+                              <div className="di-sw-controls">
+                                <button
+                                  className={`di-sw-btn ${swRunning ? 'stop' : 'start'}`}
+                                  onClick={(e) => { e.stopPropagation(); swToggle(); }}
+                                >
+                                  {swRunning ? 'Stop' : (swMs > 0 ? 'Resume' : 'Start')}
+                                </button>
+                                <button
+                                  className="di-sw-btn reset"
+                                  onClick={(e) => { e.stopPropagation(); swReset(); }}
+                                  disabled={swMs === 0 && !swRunning}
+                                >
+                                  Reset
+                                </button>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
           </motion.div>
-        </motion.div>
+
+          {/* Liquid notch ear SVG right */}
+          <svg className="di-ear di-ear-right" width="8" height="8" viewBox="0 0 8 8">
+            <path d="M8,0 L0,0 L0,8 C0,3.58 3.58,0 8,0 Z" fill="#000000" />
+          </svg>
+        </div>
       </div>
     </>
   );
