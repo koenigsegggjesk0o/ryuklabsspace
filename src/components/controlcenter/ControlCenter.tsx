@@ -4,20 +4,30 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWindowManager } from '@/contexts/WindowManager';
 import { useSpotify } from '@/contexts/SpotifyContext';
+import {
+  Wifi, Bluetooth, Radio, Sun, Moon, BellOff,
+  Airplay, Layers, Volume1, Volume2, Monitor,
+  SkipBack, Play, Pause, SkipForward,
+  Music2,
+} from 'lucide-react';
 import './ControlCenter.css';
 
 export default function ControlCenter() {
   const [isOpen, setIsOpen] = useState(false);
   const { theme, toggleTheme } = useWindowManager();
-  const { currentTrack, isPlaying, togglePlay, nextTrack, prevTrack, volume: spotifyVolume, setVolumeLevel } = useSpotify();
-  
-  const [brightness, setBrightness] = useState(100);
+  const {
+    currentTrack, isPlaying, togglePlay, nextTrack, prevTrack,
+    volume: spotifyVolume, setVolumeLevel,
+  } = useSpotify();
+
+  const [brightness, setBrightness] = useState(80);
   const [volume, setVolume] = useState(65);
   const [wifiOn, setWifiOn] = useState(true);
   const [bluetoothOn, setBluetoothOn] = useState(true);
   const [airdropOn, setAirdropOn] = useState(false);
   const [focusOn, setFocusOn] = useState(false);
   const [stageManagerOn, setStageManagerOn] = useState(false);
+  const [mirroringOn, setMirroringOn] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +52,6 @@ export default function ControlCenter() {
     document.documentElement.style.setProperty('--wallpaper-brightness', `${brightness / 100}`);
   }, [brightness]);
 
-  // Synchronize internal slider volume state with real Spotify audio engine volume
   useEffect(() => {
     setVolume(Math.round(spotifyVolume * 100));
   }, [spotifyVolume]);
@@ -52,9 +61,8 @@ export default function ControlCenter() {
     setVolumeLevel(newVal / 100);
   };
 
-  // Determine if slider icons need to be inverted (if slider is > ~25%)
-  const brightInvert = brightness > 15;
-  const volInvert = volume > 15;
+  const brightFilled = brightness > 15;
+  const volFilled = volume > 15;
 
   return (
     <AnimatePresence>
@@ -62,31 +70,40 @@ export default function ControlCenter() {
         <motion.div
           ref={panelRef}
           className="cc"
-          initial={{ opacity: 0, scale: 0.97, y: -10, filter: 'blur(10px)' }}
+          initial={{ opacity: 0, scale: 0.94, y: -8, filter: 'blur(12px)' }}
           animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, scale: 0.97, y: -5, filter: 'blur(10px)' }}
-          transition={{ type: 'spring', stiffness: 500, damping: 40, mass: 0.15 }}
+          exit={{ opacity: 0, scale: 0.94, y: -6, filter: 'blur(12px)' }}
+          transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.12 }}
         >
-          {/* Top Grid: Connectivity & Now Playing */}
+          {/* ── Row 1: Connectivity + Now Playing ── */}
           <div className="cc-grid">
-            {/* Left: Connectivity */}
-            <div className="cc-module cc-connectivity">
+
+            {/* Left: Wi-Fi, Bluetooth, AirDrop */}
+            <div className="cc-tile cc-connectivity">
               <button className="cc-conn-item" onClick={() => setWifiOn(!wifiOn)}>
-                <div className={`cc-conn-icon ${wifiOn ? 'active' : ''}`}><WifiSVG /></div>
+                <div className={`cc-conn-icon ${wifiOn ? 'active' : ''}`}>
+                  <Wifi size={16} strokeWidth={2.2} />
+                </div>
                 <div className="cc-conn-text">
                   <span className="cc-conn-title">Wi-Fi</span>
-                  <span className="cc-conn-sub">{wifiOn ? 'Home' : 'Off'}</span>
+                  <span className="cc-conn-sub">{wifiOn ? 'Ryuk_5G' : 'Off'}</span>
                 </div>
               </button>
+
               <button className="cc-conn-item" onClick={() => setBluetoothOn(!bluetoothOn)}>
-                <div className={`cc-conn-icon ${bluetoothOn ? 'active' : ''}`}><BluetoothSVG /></div>
+                <div className={`cc-conn-icon ${bluetoothOn ? 'active' : ''}`}>
+                  <Bluetooth size={16} strokeWidth={2.2} />
+                </div>
                 <div className="cc-conn-text">
                   <span className="cc-conn-title">Bluetooth</span>
                   <span className="cc-conn-sub">{bluetoothOn ? 'On' : 'Off'}</span>
                 </div>
               </button>
+
               <button className="cc-conn-item" onClick={() => setAirdropOn(!airdropOn)}>
-                <div className={`cc-conn-icon ${airdropOn ? 'active' : ''}`}><AirdropSVG /></div>
+                <div className={`cc-conn-icon ${airdropOn ? 'active' : ''}`}>
+                  <Radio size={16} strokeWidth={2.2} />
+                </div>
                 <div className="cc-conn-text">
                   <span className="cc-conn-title">AirDrop</span>
                   <span className="cc-conn-sub">{airdropOn ? 'Everyone' : 'Contacts'}</span>
@@ -95,78 +112,135 @@ export default function ControlCenter() {
             </div>
 
             {/* Right: Now Playing */}
-            <div className="cc-module cc-now-playing">
+            <div className="cc-tile cc-now-playing">
               <div className="cc-np-header">
                 {currentTrack.coverUrl ? (
-                  <img 
-                    src={currentTrack.coverUrl} 
+                  <img
+                    src={currentTrack.coverUrl}
                     alt={currentTrack.title}
                     className={`cc-np-art-img ${isPlaying ? 'spinning' : ''}`}
                   />
                 ) : (
                   <div className="cc-np-art">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" opacity="0.4">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-7.5c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-                    </svg>
+                    <Music2 size={20} strokeWidth={1.5} opacity={0.3} />
                   </div>
                 )}
-                
-                {/* Meta details */}
                 <div className="cc-np-meta">
-                  <div className="cc-np-title">{currentTrack.title}</div>
-                  <div className="cc-np-artist">{currentTrack.artist}</div>
+                  <div className="cc-np-title">{currentTrack.title || 'Not Playing'}</div>
+                  <div className="cc-np-artist">{currentTrack.artist || ''}</div>
                 </div>
-
                 <div className="cc-np-waveform">
-                  <SpeakerWaveSVG />
+                  {isPlaying && (
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" opacity="0.6">
+                      <rect x="0" y="4" width="2.5" height="6" rx="1.2">
+                        <animate attributeName="height" values="6;10;4;8;6" dur="1.1s" repeatCount="indefinite" />
+                        <animate attributeName="y" values="4;2;5;3;4" dur="1.1s" repeatCount="indefinite" />
+                      </rect>
+                      <rect x="4" y="2" width="2.5" height="10" rx="1.2">
+                        <animate attributeName="height" values="10;4;8;6;10" dur="0.9s" repeatCount="indefinite" />
+                        <animate attributeName="y" values="2;5;3;4;2" dur="0.9s" repeatCount="indefinite" />
+                      </rect>
+                      <rect x="8" y="3" width="2.5" height="8" rx="1.2">
+                        <animate attributeName="height" values="8;12;5;9;8" dur="1.3s" repeatCount="indefinite" />
+                        <animate attributeName="y" values="3;1;4.5;2.5;3" dur="1.3s" repeatCount="indefinite" />
+                      </rect>
+                    </svg>
+                  )}
                 </div>
               </div>
+
               <div className="cc-np-controls">
-                <button className="cc-np-btn" onClick={prevTrack}><PrevSVG /></button>
-                <button className="cc-np-btn cc-play-pause" onClick={togglePlay}>
-                  {isPlaying ? <PauseSVG /> : <PlaySVG />}
+                <button className="cc-np-btn" onClick={prevTrack}>
+                  <SkipBack size={20} strokeWidth={2} fill="currentColor" />
                 </button>
-                <button className="cc-np-btn" onClick={nextTrack}><NextSVG /></button>
+                <button className="cc-np-btn cc-play-pause" onClick={togglePlay}>
+                  {isPlaying
+                    ? <Pause size={22} strokeWidth={2} fill="currentColor" />
+                    : <Play size={22} strokeWidth={2} fill="currentColor" />
+                  }
+                </button>
+                <button className="cc-np-btn" onClick={nextTrack}>
+                  <SkipForward size={20} strokeWidth={2} fill="currentColor" />
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Mini Squares: Screen Mirroring & Stage Manager */}
+          {/* ── Row 2: Screen Mirroring + Stage Manager ── */}
           <div className="cc-mini-row">
-            <button className="cc-mini-sq" >
-              <ScreenMirroringSVG />
+            <button
+              className={`cc-mini-sq ${mirroringOn ? 'active' : ''}`}
+              onClick={() => setMirroringOn(!mirroringOn)}
+              title="Screen Mirroring"
+            >
+              <Airplay size={22} strokeWidth={1.8} />
             </button>
-            <button className={`cc-mini-sq ${stageManagerOn ? 'active' : ''}`} style={{ background: stageManagerOn ? 'var(--accent)' : ''}} onClick={() => setStageManagerOn(!stageManagerOn)}>
-              <StageManagerSVG />
+            <button
+              className={`cc-mini-sq ${stageManagerOn ? 'active' : ''}`}
+              onClick={() => setStageManagerOn(!stageManagerOn)}
+              title="Stage Manager"
+            >
+              <Layers size={22} strokeWidth={1.8} />
             </button>
           </div>
 
-          {/* Focus & Dark Mode Pills */}
+          {/* ── Row 3: Do Not Disturb + Dark Mode ── */}
           <div className="cc-pills-row">
             <button className={`cc-pill ${focusOn ? 'active' : ''}`} onClick={() => setFocusOn(!focusOn)}>
-              <div className="cc-pill-icon"><FocusSVG /></div>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Do Not Disturb</span>
+              <div className="cc-pill-icon">
+                <BellOff size={16} strokeWidth={2} />
+              </div>
+              <span>Do Not Disturb</span>
             </button>
             <button className={`cc-pill ${theme === 'dark' ? 'active' : ''}`} onClick={toggleTheme}>
-              <div className="cc-pill-icon">{theme === 'dark' ? <MoonSVG /> : <SunSVG />}</div>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Dark Mode</span>
+              <div className="cc-pill-icon">
+                {theme === 'dark'
+                  ? <Moon size={16} strokeWidth={2} fill="currentColor" />
+                  : <Sun size={16} strokeWidth={2} />
+                }
+              </div>
+              <span>Dark Mode</span>
             </button>
           </div>
 
-          {/* Sliders Area */}
+          {/* ── Row 4: Display + Sound Sliders ── */}
           <div className="cc-sliders">
-            {/* Display */}
-            <div className={`cc-slider-wrap ${brightInvert ? 'filled' : ''}`}>
-              <div className="cc-slider-icon"><DisplaySVG /></div>
-              <div className="cc-slider-fill" style={{ width: `${Math.max(8, brightness)}%` }} />
-              <input type="range" className="cc-slider-input" min="5" max="100" value={brightness} onChange={e => setBrightness(Number(e.target.value))} />
+            {/* Brightness */}
+            <div className={`cc-slider-wrap ${brightFilled ? 'filled' : ''}`}>
+              <div className="cc-slider-icon">
+                <Monitor size={16} strokeWidth={2.2} />
+              </div>
+              <div className="cc-slider-fill" style={{ width: `${Math.max(10, brightness)}%` }} />
+              <input
+                type="range"
+                className="cc-slider-input"
+                min="5"
+                max="100"
+                value={brightness}
+                onChange={e => setBrightness(Number(e.target.value))}
+              />
+              <div className="cc-slider-icon-right">
+                <Sun size={14} strokeWidth={2} />
+              </div>
             </div>
 
-            {/* Sound */}
-            <div className={`cc-slider-wrap ${volInvert ? 'filled' : ''}`}>
-              <div className="cc-slider-icon"><SoundSVG /></div>
-              <div className="cc-slider-fill" style={{ width: `${Math.max(8, volume)}%` }} />
-              <input type="range" className="cc-slider-input" min="0" max="100" value={volume} onChange={e => handleVolumeChange(Number(e.target.value))} />
+            {/* Volume */}
+            <div className={`cc-slider-wrap ${volFilled ? 'filled' : ''}`}>
+              <div className="cc-slider-icon">
+                <Volume1 size={16} strokeWidth={2.2} />
+              </div>
+              <div className="cc-slider-fill" style={{ width: `${Math.max(10, volume)}%` }} />
+              <input
+                type="range"
+                className="cc-slider-input"
+                min="0"
+                max="100"
+                value={volume}
+                onChange={e => handleVolumeChange(Number(e.target.value))}
+              />
+              <div className="cc-slider-icon-right">
+                <Volume2 size={14} strokeWidth={2} />
+              </div>
             </div>
           </div>
         </motion.div>
@@ -174,26 +248,3 @@ export default function ControlCenter() {
     </AnimatePresence>
   );
 }
-
-import { 
-  Wifi, Bluetooth, Radio, Monitor, Volume2, 
-  Sun, Moon, Target, Layers, Airplay, Speaker,
-  SkipBack, Play, Pause, SkipForward
-} from 'lucide-react';
-
-/* ===== Exact Lucide Premium SVGs ===== */
-function WifiSVG() { return <Wifi size={20} strokeWidth={2} />; }
-function BluetoothSVG() { return <Bluetooth size={20} strokeWidth={2} />; }
-function AirdropSVG() { return <Radio size={20} strokeWidth={2} />; }
-function DisplaySVG() { return <Monitor size={20} strokeWidth={2} />; }
-function SoundSVG() { return <Volume2 size={20} strokeWidth={2} />; }
-function SunSVG() { return <Sun size={20} strokeWidth={2} />; }
-function MoonSVG() { return <Moon size={20} strokeWidth={2} fill="currentColor" />; }
-function FocusSVG() { return <Target size={20} strokeWidth={2} />; }
-function StageManagerSVG() { return <Layers size={20} strokeWidth={1.5} />; }
-function ScreenMirroringSVG() { return <Airplay size={20} strokeWidth={1.5} />; }
-function SpeakerWaveSVG() { return <Speaker size={18} strokeWidth={2} />; }
-function PrevSVG() { return <SkipBack size={18} strokeWidth={2} fill="currentColor" />; }
-function PlaySVG() { return <Play size={22} strokeWidth={2} fill="currentColor" />; }
-function PauseSVG() { return <Pause size={22} strokeWidth={2} fill="currentColor" />; }
-function NextSVG() { return <SkipForward size={18} strokeWidth={2} fill="currentColor" />; }
