@@ -44,6 +44,7 @@ const COMMANDS: Record<string, () => TerminalLine[]> = {
     { type: 'output', content: '  skills       \x1b[36m—\x1b[0m View my skills' },
     { type: 'output', content: '  contact      \x1b[36m—\x1b[0m Get in touch' },
     { type: 'output', content: '  neofetch     \x1b[36m—\x1b[0m System info' },
+    { type: 'output', content: '  remote       \x1b[36m—\x1b[0m Remote HP untuk presentasi PKL' },
     { type: 'output', content: '  pkl          \x1b[36m—\x1b[0m Buka presentasi PKL' },
     { type: 'output', content: '  clear        \x1b[36m—\x1b[0m Clear terminal' },
     { type: 'output', content: '  help         \x1b[36m—\x1b[0m Show this help' },
@@ -382,6 +383,15 @@ export default function TerminalApp() {
       };
       
       askAi();
+      return;
+    }
+
+    if (cmd === 'remote') {
+      setLines(prev => [...prev, inputLine, { type: 'output', content: '  Membuka remote PKL...' }, { type: 'output', content: '' }]);
+      setInput('');
+      setCommandHistory(prev => [cmd, ...prev]);
+      setHistoryIndex(-1);
+      openWindow('remote');
       return;
     }
 

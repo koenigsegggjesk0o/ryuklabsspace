@@ -76,6 +76,12 @@ const APP_DEFAULTS: Record<string, { title: string; icon: string; size: { width:
     size: { width: 780, height: 520 },
     minSize: { width: 600, height: 400 },
   },
+  remote: {
+    title: 'Remote PKL',
+    icon: '📱',
+    size: { width: 380, height: 520 },
+    minSize: { width: 300, height: 380 },
+  },
   pkl: {
     title: 'PKL',
     icon: '🎓',

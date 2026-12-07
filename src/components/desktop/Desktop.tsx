@@ -28,6 +28,7 @@ const PhotosApp = React.lazy(() => import('@/components/apps/photos/PhotosApp'))
 const MessageApp = React.lazy(() => import('@/components/apps/messages/MessageApp'));
 const NotesApp = React.lazy(() => import('@/components/apps/notes/NotesApp'));
 const PklApp = React.lazy(() => import('@/components/apps/pkl/PklApp'));
+const RemoteApp = React.lazy(() => import('@/components/apps/pkl/RemoteApp'));
 const ServicesApp = React.lazy(() => import('@/components/apps/services/ServicesApp'));
 const ContactApp = React.lazy(() => import('@/components/apps/contact/ContactApp'));
 // Paint and Trash apps removed
@@ -887,6 +888,10 @@ export default function Desktop() {
 
       <Window id="messages">
         <MessageApp />
+      </Window>
+
+      <Window id="remote">
+        <RemoteApp />
       </Window>
 
       <Window id="pkl">

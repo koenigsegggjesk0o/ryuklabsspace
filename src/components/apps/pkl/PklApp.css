@@ -1,8 +1,15 @@
 .pkl-app { display:flex; flex-direction:column; width:100%; height:100%; background:#f2f2f2; outline:none; }
 .pkl-stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; background:#f2f2f2; }
 .pkl-stage { position:relative; }
-.pkl-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; visibility:hidden; }
-.pkl-slide.active { visibility:visible; }
+.pkl-stage { overflow:hidden; }
+.pkl-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; transition:transform .65s cubic-bezier(.65,.05,.25,1); will-change:transform; }
+.pkl-slide.active { transform:translateX(0); }
+.pkl-slide.before { transform:translateX(-100%); }
+.pkl-slide.after { transform:translateX(100%); }
+@media (prefers-reduced-motion: reduce) { .pkl-slide { transition:none; } }
+.pkl-remote { margin-left:10px; font-size:12px; opacity:.8; }
+.pkl-remote.connected { color:#1a7f37; }
+.pkl-remote.error { color:#c0392b; }
 .pkl-bar { display:flex; align-items:center; justify-content:center; gap:10px; padding:7px; background:#f2f2f2; border-top:1px solid rgba(0,0,0,.08); color:#333; font-size:13px; }
 .pkl-bar button { background:rgba(0,0,0,.07); color:#222; border:0; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:14px; }
 .pkl-bar button:hover:not(:disabled) { background:rgba(0,0,0,.14); }

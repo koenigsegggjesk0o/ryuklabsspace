@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import './PklApp.css';
+import { makeCode, publish, subscribe, RelayStatus } from './remote';
 
 import { PKL_TOTAL as TOTAL, pklSlideSrc as slideSrc } from './preload';
 
@@ -9,6 +10,10 @@ export default function PklApp() {
   const [index, setIndex] = useState(0);
   const [isFull, setIsFull] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const [code, setCode] = useState('');
+  const [relay, setRelay] = useState<RelayStatus>('connecting');
+  const indexRef = useRef(0);
+  indexRef.current = index;
 
   const next = useCallback(() => setIndex(i => Math.min(i + 1, TOTAL - 1)), []);
   const prev = useCallback(() => setIndex(i => Math.max(i - 1, 0)), []);
@@ -29,6 +34,24 @@ export default function PklApp() {
       /* fullscreen not allowed */
     }
   }, []);
+
+  // Remote control: pairing code + relay subscription
+  useEffect(() => { setCode(makeCode()); }, []);
+  useEffect(() => {
+    if (!code) return;
+    return subscribe(
+      code,
+      t => {
+        if (t === 'cmd:next') next();
+        else if (t === 'cmd:prev') prev();
+        else if (t === 'cmd:hello') publish(code, `state:${indexRef.current + 1}/${TOTAL}`);
+      },
+      setRelay,
+    );
+  }, [code, next, prev]);
+  useEffect(() => {
+    if (code && relay === 'connected') publish(code, `state:${index + 1}/${TOTAL}`);
+  }, [index, code, relay]);
 
   // Window's green button and title-bar double-click send this event
   useEffect(() => {
@@ -89,7 +112,7 @@ export default function PklApp() {
             key={i}
             src={slideSrc(i)}
             alt={`Slide ${i + 1}`}
-            className={`pkl-slide ${i === index ? 'active' : ''}`}
+            className={`pkl-slide ${i === index ? 'active' : i < index ? 'before' : 'after'}`}
             draggable={false}
             loading="eager"
             decoding="async"
@@ -102,6 +125,9 @@ export default function PklApp() {
           <span>{index + 1} / {TOTAL}</span>
           <button onClick={next} disabled={index === TOTAL - 1} aria-label="Next">›</button>
           <button className="pkl-fs" onClick={toggleFullscreen}>Layar penuh</button>
+          <span className={`pkl-remote ${relay}`} title="Ketik 'remote' di Terminal HP lalu masukkan kode ini">
+            Remote: <b>{code || '...'}</b> {relay === 'connected' ? '● siap' : relay === 'error' ? '● gagal' : '● menghubungkan'}
+          </span>
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-export const PKL_TOTAL = 10;
+export const PKL_TOTAL = 9;
 export const pklSlideSrc = (i: number) => `/pkl/slide-${String(i + 1).padStart(2, '0')}.jpg`;
 
 let started = false;
