@@ -79,7 +79,7 @@ const APP_DEFAULTS: Record<string, { title: string; icon: string; size: { width:
   pkl: {
     title: 'PKL',
     icon: '🎓',
-    size: { width: 860, height: 560 },
+    size: { width: 940, height: 640 },
     minSize: { width: 560, height: 380 },
   },
   notes: {
