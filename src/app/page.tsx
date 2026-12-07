@@ -4,10 +4,14 @@ import { useState, useEffect } from 'react';
 import Desktop from '@/components/desktop/Desktop';
 import BootScreen from '@/components/BootScreen';
 import { playSystemSound, initAndUnlockAudio } from '@/hooks/useSound';
+import { preloadPkl } from '@/components/apps/pkl/preload';
 
 export default function Home() {
   const [bootReady, setBootReady] = useState(false);
   const [powerState, setPowerState] = useState<'powering-on' | 'booting' | 'on' | 'collapsing-shutdown' | 'collapsing-restart' | 'shutdown'>('shutdown');
+
+  // Preload PKL slides + app chunk while the boot screen is showing
+  useEffect(() => { preloadPkl(); }, []);
 
   useEffect(() => {
     if (powerState !== 'booting') return;

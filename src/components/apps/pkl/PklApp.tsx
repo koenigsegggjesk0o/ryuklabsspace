@@ -3,8 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import './PklApp.css';
 
-const TOTAL = 10;
-const slideSrc = (i: number) => `/pkl/slide-${String(i + 1).padStart(2, '0')}.jpg`;
+import { PKL_TOTAL as TOTAL, pklSlideSrc as slideSrc } from './preload';
 
 export default function PklApp() {
   const [index, setIndex] = useState(0);
@@ -51,14 +50,30 @@ export default function PklApp() {
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
-  const onKeyDown = useCallback((e: React.KeyboardEvent) => {
-    e.stopPropagation();
+  const handleKey = useCallback((e: { key: string; preventDefault: () => void }) => {
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
     else if (e.key === 'Home') setIndex(0);
     else if (e.key === 'End') setIndex(TOTAL - 1);
     else if (e.key === 'F11' && document.fullscreenElement) { e.preventDefault(); document.exitFullscreen(); }
   }, [next, prev]);
+
+  const onKeyDown = useCallback((e: React.KeyboardEvent) => {
+    e.stopPropagation();
+    handleKey(e);
+  }, [handleKey]);
+
+  // In fullscreen, arrow keys must work even if focus is lost
+  useEffect(() => {
+    if (!isFull) return;
+    boxRef.current?.focus();
+    const onWinKey = (e: KeyboardEvent) => handleKey(e);
+    window.addEventListener('keydown', onWinKey);
+    return () => window.removeEventListener('keydown', onWinKey);
+  }, [isFull, handleKey]);
+
+  // Focus on open so arrow keys work right away
+  useEffect(() => { boxRef.current?.focus(); }, []);
 
   return (
     <div
@@ -68,8 +83,18 @@ export default function PklApp() {
       onKeyDown={onKeyDown}
     >
       <div className="pkl-stage" onClick={next}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={slideSrc(index)} alt={`Slide ${index + 1}`} className="pkl-slide" draggable={false} />
+        {Array.from({ length: TOTAL }, (_, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={i}
+            src={slideSrc(i)}
+            alt={`Slide ${i + 1}`}
+            className={`pkl-slide ${i === index ? 'active' : ''}`}
+            draggable={false}
+            loading="eager"
+            decoding="async"
+          />
+        ))}
       </div>
       {!isFull && (
         <div className="pkl-bar" onClick={e => e.stopPropagation()}>
