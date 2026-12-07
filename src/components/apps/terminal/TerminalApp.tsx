@@ -44,6 +44,7 @@ const COMMANDS: Record<string, () => TerminalLine[]> = {
     { type: 'output', content: '  skills       \x1b[36m—\x1b[0m View my skills' },
     { type: 'output', content: '  contact      \x1b[36m—\x1b[0m Get in touch' },
     { type: 'output', content: '  neofetch     \x1b[36m—\x1b[0m System info' },
+    { type: 'output', content: '  pkl          \x1b[36m—\x1b[0m Buka presentasi PKL' },
     { type: 'output', content: '  clear        \x1b[36m—\x1b[0m Clear terminal' },
     { type: 'output', content: '  help         \x1b[36m—\x1b[0m Show this help' },
     { type: 'output', content: '  ask <query>  \x1b[36m—\x1b[0m Ask the AI mainframe' },
@@ -138,7 +139,7 @@ export default function TerminalApp() {
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { unlockJiji } = useJiji();
-  const { activeWindowId } = useWindowManager();
+  const { activeWindowId, openWindow } = useWindowManager();
   const isWindowFocused = activeWindowId === 'terminal';
 
   // Auto-scroll
@@ -384,6 +385,15 @@ export default function TerminalApp() {
       return;
     }
 
+    if (cmd === 'pkl') {
+      setLines(prev => [...prev, inputLine, { type: 'output', content: '  Membuka presentasi PKL...' }, { type: 'output', content: '' }]);
+      setInput('');
+      setCommandHistory(prev => [cmd, ...prev]);
+      setHistoryIndex(-1);
+      openWindow('pkl');
+      return;
+    }
+
     const handler = COMMANDS[cmd];
     if (handler) {
       setLines(prev => [...prev, inputLine, ...handler()]);
@@ -400,7 +410,7 @@ export default function TerminalApp() {
     setCommandHistory(prev => [cmd, ...prev]);
     setHistoryIndex(-1);
     setInput('');
-  }, [input, isBooting, runSummerExe, runYuanExe]);
+  }, [input, isBooting, runSummerExe, runYuanExe, openWindow]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (isBooting) return;

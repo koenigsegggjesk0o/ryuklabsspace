@@ -210,7 +210,7 @@ export default function Window({ id, children, hideTrafficLights, className }: W
           <div
             className="window-titlebar"
             onPointerDown={handleTitleBarPointerDown}
-            onDoubleClick={() => maximizeWindow(id)}
+            onDoubleClick={() => (id === 'pkl' ? window.dispatchEvent(new Event('pkl-fullscreen')) : maximizeWindow(id))}
             style={{ touchAction: 'none' }}
           >
             {!hideTrafficLights && (
@@ -225,7 +225,7 @@ export default function Window({ id, children, hideTrafficLights, className }: W
                 <button className="tl-btn tl-minimize" onClick={(e) => { e.stopPropagation(); minimizeWindow(id); }} aria-label="Minimize">
                   <MinimizeDash />
                 </button>
-                <button className="tl-btn tl-maximize" onClick={(e) => { e.stopPropagation(); maximizeWindow(id); }} aria-label="Maximize">
+                <button className="tl-btn tl-maximize" onClick={(e) => { e.stopPropagation(); if (id === 'pkl') { window.dispatchEvent(new Event('pkl-fullscreen')); } else { maximizeWindow(id); } }} aria-label="Maximize">
                   <MaximizeArrows />
                 </button>
               </div>
